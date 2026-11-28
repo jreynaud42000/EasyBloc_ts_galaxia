@@ -1,0 +1,247 @@
+// simulateur.js : exécute dans la page le programme des blocs (traduit en JavaScript
+// par genererSimulation) sur une carte Galaxia dessinée.
+// Les plages des capteurs simulés sont indicatives : elles n'ont pas été mesurées
+// sur une vraie carte.
+'use strict';
+
+(function () {
+  class Arret extends Error {}
+  const $ = s => document.querySelector(s);
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  const borne = (v, a, b) => Math.max(a, Math.min(b, Number(v) || 0));
+
+  // Écriture façon Python : True/False, entiers sans décimales, listes entre crochets.
+  function texte(v) {
+    if (v === true) return 'True';
+    if (v === false) return 'False';
+    if (v === null || v === undefined) return 'None';
+    if (Array.isArray(v)) return '[' + v.map(x => typeof x === 'string' ? `'${x}'` : texte(x)).join(', ') + ']';
+    if (typeof v === 'number') return Number.isInteger(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
+    return String(v);
+  }
+
+  const etat = {
+    led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100],
+    boutons: { a: false, b: false }, boutonsVus: { a: false, b: false },
+    touches: { n: false, s: false, e: false, w: false }, touchesVues: { n: false, s: false, e: false, w: false },
+    capteurs: {}, broches: {}, entrees: {}, radio: [], chrono: 0,
+  };
+
+  let enCours = false, arretDemande = false, gestionnaires = {}, dernierePause = 0;
+  let audio = null, oscillateur = null, gain = null, volume = 1;
+
+  // ------------------------------------------------------------------ écran
+  const LARGEUR = 240, HAUTEUR = 240, POLICE = 16, MARGE = 6;
+  function dessiner() {
+    const cv = $('#sim-ecran'); if (!cv) return;
+    const c = cv.getContext('2d');
+    c.fillStyle = '#000'; c.fillRect(0, 0, LARGEUR, HAUTEUR);
+    if (etat.mode === 'plot') {
+      const [min, max] = etat.echelle, pts = etat.points;
+      c.strokeStyle = '#444'; c.lineWidth = 1;
+      c.strokeRect(MARGE, MARGE, LARGEUR - 2 * MARGE, HAUTEUR - 2 * MARGE);
+      c.fillStyle = '#aaa'; c.font = '11px monospace';
+      c.fillText(texte(max), MARGE + 3, MARGE + 12); c.fillText(texte(min), MARGE + 3, HAUTEUR - MARGE - 4);
+      if (pts.length > 1) {
+        c.strokeStyle = '#4dabf7'; c.lineWidth = 2; c.beginPath();
+        const pas = (LARGEUR - 2 * MARGE) / 59;
+        pts.forEach((p, i) => {
+          const y = HAUTEUR - MARGE - (borne(p, min, max) - min) / ((max - min) || 1) * (HAUTEUR - 2 * MARGE);
+          i ? c.lineTo(MARGE + i * pas, y) : c.moveTo(MARGE, y);
+        });
+        c.stroke();
+      }
+      return;
+    }
+    c.fillStyle = '#fff'; c.font = POLICE + 'px Consolas, monospace';
+    const parLigne = Math.floor((LARGEUR - 2 * MARGE) / (POLICE * 0.55));
+    const visibles = [];
+    for (const l of etat.lignes) for (let i = 0; i < Math.max(1, l.length); i += parLigne) visibles.push(l.slice(i, i + parLigne));
+    const max = Math.floor((HAUTEUR - 2 * MARGE) / (POLICE + 3));
+    visibles.slice(-max).forEach((l, i) => c.fillText(l, MARGE, MARGE + POLICE + i * (POLICE + 3)));
+  }
+
+  function majLed() {
+    const el = $('#sim-led'); if (!el) return;
+    const [r, g, b] = etat.led, allume = r + g + b > 0;
+    el.style.background = allume ? `rgb(${r},${g},${b})` : '';
+    el.style.boxShadow = allume ? `0 0 14px 4px rgba(${r},${g},${b},.8)` : '';
+    el.classList.toggle('allumee', allume);
+  }
+
+  function majBroches() {
+    const zone = $('#sim-broches'); if (!zone) return;
+    const noms = Object.keys({ ...etat.broches, ...etat.entrees }).sort((a, b) => a.slice(1) - b.slice(1));
+    zone.innerHTML = noms.length ? '' : '<span class="sim-vide">Aucune broche utilisée</span>';
+    for (const n of noms) {
+      const bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'sim-broche';
+      const sortie = n in etat.broches;
+      bt.textContent = sortie ? `${n} : ${etat.broches[n]}` : `${n} ← ${etat.entrees[n] || 0}`;
+      bt.title = sortie ? 'Sortie écrite par le programme' : 'Entrée : cliquer pour basculer entre 0 et 1';
+      if (!sortie) bt.onclick = () => { etat.entrees[n] = etat.entrees[n] ? 0 : 1; majBroches(); };
+      zone.appendChild(bt);
+    }
+  }
+
+  function lireCapteurs() {
+    document.querySelectorAll('[data-capteur]').forEach(el => {
+      etat.capteurs[el.dataset.capteur] = Number(el.value);
+      const sortie = document.querySelector(`[data-sortie="${el.dataset.capteur}"]`);
+      if (sortie) sortie.textContent = el.value;
+    });
+  }
+
+  // ------------------------------------------------------------------ son
+  function son(f) {
+    f = Number(f) || 0;
+    if (f <= 0) { if (oscillateur) { oscillateur.stop(); oscillateur = null; } majSon(0); return; }
+    try {
+      audio = audio || new AudioContext();
+      if (!oscillateur) {
+        gain = audio.createGain(); gain.connect(audio.destination);
+        oscillateur = audio.createOscillator(); oscillateur.type = 'square';
+        oscillateur.connect(gain); oscillateur.start();
+      }
+      gain.gain.value = 0.08 * volume;
+      oscillateur.frequency.value = f;
+    } catch (e) { /* audio indisponible : on garde l'indication visuelle */ }
+    majSon(f);
+  }
+  function majSon(f) { const el = $('#sim-son'); if (el) el.textContent = f ? `♪ ${Math.round(f)} Hz` : ''; }
+
+  // ------------------------------------------------------------------ API vue par le programme
+  function verifier() { if (arretDemande) throw new Arret(); }
+
+  const S = {
+    async boucle() {
+      verifier();
+      if (performance.now() - dernierePause > 15) { dernierePause = performance.now(); await pause(0); verifier(); }
+    },
+    async attendre(ms) {
+      verifier();
+      const fin = performance.now() + Math.max(0, Number(ms) || 0);
+      while (performance.now() < fin) { await pause(Math.min(50, fin - performance.now())); verifier(); }
+      dernierePause = performance.now();
+    },
+    afficher(v) {
+      const t = texte(v);
+      t.split('\n').forEach(l => etat.lignes.push(l));
+      if (etat.lignes.length > 200) etat.lignes.splice(0, etat.lignes.length - 200);
+      if (etat.mode === 'console') dessiner();
+      window.EB_console && window.EB_console(t + '\n', 'sim');
+    },
+    effacer() { etat.lignes = []; dessiner(); },
+    mode(m) { etat.mode = m; dessiner(); },
+    point(v) { etat.points.push(Number(v) || 0); if (etat.points.length > 60) etat.points.shift(); if (etat.mode === 'plot') dessiner(); },
+    echelle(a, b) { etat.echelle = [Number(a) || 0, Number(b) || 0]; dessiner(); },
+    led(r, g, b) { etat.led = [r, g, b].map(x => Math.round(borne(x, 0, 255))); majLed(); },
+    ledLire(c) { return etat.led[{ red: 0, green: 1, blue: 2 }[c]]; },
+    bouton(id, et) {
+      if (et === 'is_') return etat.boutons[id];
+      const vu = etat.boutonsVus[id]; etat.boutonsVus[id] = false; return vu;
+    },
+    touche(id, et) {
+      if (et === 'is_') return etat.touches[id];
+      const vu = etat.touchesVues[id]; etat.touchesVues[id] = false; return vu;
+    },
+    brocheEcrire(p, v) { etat.broches[p] = v ? 1 : 0; majBroches(); },
+    brocheLire(p) { if (!(p in etat.entrees)) { etat.entrees[p] = 0; majBroches(); } return etat.entrees[p]; },
+    brocheAnalogique(p) { return etat.capteurs.analogique || 0; },
+    mli(p, r) { etat.broches[p] = Math.round(borne(r, 0, 100)) + ' %'; majBroches(); },
+    capteur(nom) { return etat.capteurs[nom] || 0; },
+    son,
+    async sonDuree(f, d) { son(f); try { await S.attendre(d); } finally { son(0); } },
+    volume(v) { volume = borne(v, 0, 100) / 100; if (gain) gain.gain.value = 0.08 * volume; },
+    messageRadio: '', canalRadio: 1,
+    radioEnvoyer(v) { window.EB_console && window.EB_console(`[radio, canal ${S.canalRadio}] envoyé : ${texte(v)}\n`, 'sim'); },
+    radioRecevoir() {
+      if (!etat.radio.length) return false;
+      S.messageRadio = etat.radio.shift(); return true;
+    },
+    radioCanal(n) { S.canalRadio = Math.round(Number(n) || 0); },
+    chronoZero() { etat.chrono = performance.now(); },
+    chrono(u) { const ms = Math.round(performance.now() - etat.chrono); return u === 'ms' ? ms : ms / 1000; },
+    sur(evt, f) { (gestionnaires[evt] = gestionnaires[evt] || []).push({ f, actif: false }); },
+  };
+
+  function declencher(evt) {
+    if (!enCours) return;
+    for (const h of gestionnaires[evt] || []) {
+      if (h.actif) continue;      // comme sur la carte : pas de deuxième exécution simultanée
+      h.actif = true;
+      h.f().catch(signalerErreur).finally(() => { h.actif = false; });
+    }
+  }
+
+  function signalerErreur(e) {
+    if (e instanceof Arret) return;
+    window.EB_console && window.EB_console('Erreur dans la simulation : ' + e.message + '\n', 'erreur');
+    arreter();
+  }
+
+  function reinitialiser() {
+    son(0);
+    Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [] });
+    etat.boutonsVus = { a: false, b: false }; etat.touchesVues = { n: false, s: false, e: false, w: false };
+    S.messageRadio = ''; S.canalRadio = 1; volume = 1; etat.chrono = performance.now();
+    gestionnaires = {};
+    majLed(); majBroches(); dessiner();
+  }
+
+  async function lancer(code) {
+    if (enCours) await arreter();
+    reinitialiser(); lireCapteurs();
+    arretDemande = false; enCours = true; majBoutons();
+    let fn;
+    try {
+      const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+      fn = new AsyncFunction('S', code);
+    } catch (e) { signalerErreur(e); return; }
+    try { await fn(S); }
+    catch (e) { signalerErreur(e); return; }
+    // Programme principal fini : les événements restent actifs tant qu'on n'arrête pas.
+    if (!Object.keys(gestionnaires).length && !arretDemande) { enCours = false; majBoutons(); }
+  }
+
+  async function arreter() {
+    arretDemande = true; son(0);
+    await pause(60);
+    enCours = false; majBoutons();
+  }
+
+  function majBoutons() {
+    document.body.classList.toggle('simulation-en-cours', enCours);
+    const st = $('#sim-etat'); if (st) st.textContent = enCours ? 'Simulation en cours' : 'Simulation arrêtée';
+  }
+
+  // ------------------------------------------------------------------ liaison avec la page
+  function appui(el, table, vues, prefixe) {
+    const id = el.dataset[prefixe === 'bouton' ? 'bouton' : 'touche'];
+    const bas = e => { e.preventDefault(); if (table[id]) return; table[id] = true; vues[id] = true; el.classList.add('appuye'); declencher(prefixe + '_' + id); };
+    const haut = () => { table[id] = false; el.classList.remove('appuye'); };
+    el.addEventListener('pointerdown', bas);
+    el.addEventListener('pointerup', haut);
+    el.addEventListener('pointerleave', haut);
+    el.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') bas(e); });
+    el.addEventListener('keyup', haut);
+  }
+
+  function initialiser() {
+    document.querySelectorAll('[data-bouton]').forEach(el => appui(el, etat.boutons, etat.boutonsVus, 'bouton'));
+    document.querySelectorAll('[data-touche]').forEach(el => appui(el, etat.touches, etat.touchesVues, 'touche'));
+    document.querySelectorAll('[data-capteur]').forEach(el => el.addEventListener('input', lireCapteurs));
+    lireCapteurs();
+    const geste = $('#sim-geste-btn');
+    if (geste) geste.onclick = () => declencher('geste_' + $('#sim-geste').value);
+    const radio = $('#sim-radio-btn');
+    if (radio) radio.onclick = () => {
+      const t = $('#sim-radio-texte').value;
+      etat.radio.push(t);
+      window.EB_console && window.EB_console(`[radio] message simulé en attente : ${t}\n`, 'sim');
+    };
+    reinitialiser(); majBoutons();
+  }
+
+  window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours };
+})();

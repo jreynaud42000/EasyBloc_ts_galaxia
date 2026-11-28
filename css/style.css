@@ -1,0 +1,149 @@
+/* Charte Technologie Services, reprise de la version micro:bit : bandeau orange,
+   thème sombre par défaut, thème clair par :root[data-theme="light"]. */
+:root {
+  --bandeau: #d94700; --accent-fonce: #8a2d00; --texte-bandeau: #fff;
+  --page: #1b1c1f; --panneau: #1e1f23; --bord: #3c3f45; --texte: #e9e9ea; --texte-doux: #a9abb0;
+  --champ: #2a2c31; --code: #15161a; --console: #0f1012;
+  --sim-fond: #1e1f23; --carte: #12355b; --carte-bord: #0b2440;
+  --font: Inter, 'Segoe UI', Arial, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bandeau: #ff5501; --accent-fonce: #b33a00;
+  --page: #e8e8e8; --panneau: #f7f7f7; --bord: #aaa; --texte: #1b1c1f; --texte-doux: #555;
+  --champ: #fff; --code: #fff; --console: #fbfbfb;
+  --sim-fond: #f7f7f7; --carte: #1c4f86; --carte-bord: #12355b;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; background: var(--page); color: var(--texte);
+  font-family: var(--font); font-size: 14px;
+}
+button, input, select, textarea { font-family: inherit; font-size: inherit; }
+
+/* ---------- bandeau ---------- */
+#bandeau {
+  position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+  padding: 6px 12px; background: var(--bandeau); color: var(--texte-bandeau);
+  border-bottom: 3px solid var(--accent-fonce);
+}
+#bandeau .logo { height: 34px; background: #fff; border-radius: 4px; padding: 2px; }
+#bandeau h1 { font-size: 18px; margin: 0 8px 0 0; font-weight: 700; white-space: nowrap; }
+#bandeau h1 span { font-weight: 400; }
+.groupe { display: flex; align-items: center; gap: 4px; }
+.groupe.droite { margin-left: auto; }
+#bandeau button {
+  border: 1px solid rgba(255,255,255,.6); background: rgba(0,0,0,.15); color: #fff;
+  padding: 6px 10px; border-radius: 6px; cursor: pointer; min-height: 32px;
+}
+#bandeau button:hover { background: rgba(0,0,0,.3); }
+#bandeau button.principal { background: #fff; color: var(--accent-fonce); font-weight: 600; border-color: #fff; }
+#bandeau button.principal:hover { background: #ffe8dc; }
+#bandeau button:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4dabf7; outline-offset: 1px; }
+.etat { font-size: 12px; opacity: .9; margin-left: 4px; }
+body:not(.carte-connectee) #btn-stop-carte { display: none; }
+body.carte-connectee #btn-connecter { display: none; }
+body:not(.simulation-en-cours) #btn-arreter-sim { display: none; }
+#progression { position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: transparent; }
+#progression div { height: 100%; width: 0; background: #ffd43b; transition: width .2s; }
+
+/* ---------- zone principale ---------- */
+#principal { display: flex; flex: 1 1 auto; min-height: 0; min-width: 0; }
+#blocklyDiv { flex: 1 1 auto; min-width: 260px; min-height: 0; height: 100%; }
+#simulateur, #code {
+  flex: 0 0 300px; min-height: 0; overflow-y: auto; scrollbar-gutter: stable;
+  background: var(--panneau); border-left: 1px solid var(--bord); padding: 8px 10px;
+}
+#code { flex-basis: 24%; display: flex; flex-direction: column; }
+h2 { font-size: 14px; margin: 2px 0 8px; display: flex; align-items: center; gap: 8px; color: #9775fa; }
+:root[data-theme="light"] h2 { color: #6741d9; }
+button.petit {
+  margin-left: auto; font-size: 12px; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+  border: 1px solid var(--bord); background: var(--champ); color: var(--texte);
+}
+#code-python {
+  flex: 1; margin: 0; padding: 8px; overflow: auto; background: var(--code); border: 1px solid var(--bord);
+  border-radius: 6px; font: 12.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre;
+}
+
+/* ---------- carte dessinée ---------- */
+#carte {
+  position: relative; margin: 0 auto 10px; width: 270px; padding: 34px 10px 28px;
+  background: radial-gradient(circle at 30% 20%, #2b6cb0 0, var(--carte) 60%);
+  border: 3px solid var(--carte-bord); border-radius: 36px;
+  display: grid; grid-template-columns: 1fr; justify-items: center; color: #fff;
+}
+#sim-ecran { width: 180px; height: 180px; border: 6px solid #111; border-radius: 6px; background: #000; image-rendering: pixelated; }
+#sim-led {
+  position: absolute; top: 10px; right: 24px; width: 18px; height: 18px; border-radius: 50%;
+  background: #333; border: 2px solid #ddd;
+}
+.croix { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 46px; height: 120px; }
+.touche {
+  position: absolute; width: 24px; height: 24px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 2px solid #ffd43b; background: rgba(255,212,59,.15); color: #ffd43b; font-size: 11px; line-height: 1;
+}
+.touche.n { top: 0; left: 11px; } .touche.s { bottom: 0; left: 11px; }
+.touche.w { top: 48px; left: -2px; } .touche.e { top: 48px; left: 24px; }
+.boutons { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 18px; }
+.bouton {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: 700;
+  border: 3px solid #222; background: #e9ecef; color: #222; box-shadow: 0 3px 0 #222;
+}
+.touche.appuye { background: #ffd43b; color: #222; }
+.bouton.appuye { transform: translateY(2px); box-shadow: 0 1px 0 #222; background: #ced4da; }
+.nom-carte { margin-top: 8px; font-weight: 600; letter-spacing: .5px; }
+.nom-carte small { font-weight: 400; opacity: .8; }
+#sim-son { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 12px; color: #ffd43b; }
+
+details { border: 1px solid var(--bord); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; background: var(--sim-fond); }
+summary { cursor: pointer; font-weight: 600; }
+.capteurs { display: grid; gap: 4px; margin-top: 6px; }
+.capteurs label { display: grid; grid-template-columns: 1fr 100px 44px; align-items: center; gap: 6px; font-size: 12px; }
+.capteurs output { text-align: right; font-variant-numeric: tabular-nums; }
+.note { font-size: 11px; color: var(--texte-doux); margin: 6px 0 0; }
+.ligne { display: flex; gap: 6px; margin-top: 6px; }
+.ligne input, .ligne select { flex: 1; min-width: 0; }
+.ligne input, .ligne select, details button, .sim-broche, #console-saisie {
+  border: 1px solid var(--bord); background: var(--champ); color: var(--texte); border-radius: 5px; padding: 4px 6px;
+}
+details button { cursor: pointer; }
+#sim-broches { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.sim-broche { font-size: 12px; cursor: pointer; }
+.sim-vide { font-size: 12px; color: var(--texte-doux); }
+
+/* ---------- console ---------- */
+#console { flex: 0 0 150px; display: flex; flex-direction: column; background: var(--panneau); border-top: 1px solid var(--bord); padding: 6px 10px; }
+#console h2 { margin-bottom: 4px; }
+#console-saisie { flex: 0 1 320px; font-size: 12px; }
+#console .petit { margin-left: 0; }
+#console h2 > :first-of-type { margin-left: auto; }
+#console-texte {
+  flex: 1; margin: 0; overflow: auto; background: var(--console); border: 1px solid var(--bord); border-radius: 6px;
+  padding: 6px 8px; font: 12.5px/1.4 Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+}
+#console-texte .info { color: #4dabf7; }
+#console-texte .erreur { color: #ff6b6b; }
+#console-texte .sim { color: #a9e34b; }
+:root[data-theme="light"] #console-texte .info { color: #1864ab; }
+:root[data-theme="light"] #console-texte .erreur { color: #c92a2a; }
+:root[data-theme="light"] #console-texte .sim { color: #2b8a3e; }
+footer { font-size: 11px; text-align: center; padding: 3px; color: var(--texte-doux); background: var(--page); }
+
+/* ---------- Blockly ---------- */
+.blocklyToolboxDiv { padding-top: 4px; }
+.blocklyTreeRow { padding: 4px 8px 4px 0 !important; height: auto !important; margin-bottom: 2px; }
+.blocklyTreeLabel { font-family: var(--font); font-size: 13px; }
+.blocklyFlyoutLabelText { font-style: italic; }
+
+@media (max-width: 1100px) {
+  #code { display: none; }
+}
+@media (max-width: 760px) {
+  #principal { flex-direction: column; }
+  #blocklyDiv { min-height: 55vh; }
+  #simulateur { flex-basis: auto; border-left: 0; border-top: 1px solid var(--bord); }
+}

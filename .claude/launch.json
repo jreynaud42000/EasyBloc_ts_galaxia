@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "easybloc_galaxia",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["app.py", "--sans-navigateur"],
+      "port": 8031
+    }
+  ]
+}

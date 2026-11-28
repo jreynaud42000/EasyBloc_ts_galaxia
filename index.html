@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyBloc Galaxia</title>
+  <link rel="icon" href="icone.png">
+  <link rel="stylesheet" href="lib/polices/inter.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Thème choisi lors d'une visite précédente, appliqué avant l'affichage.
+    try { const t = localStorage.getItem('eb_galaxia_theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header id="bandeau">
+    <img src="logo_ts.png" alt="Technologie Services" class="logo">
+    <h1>EasyBloc <span>Galaxia</span></h1>
+
+    <div class="groupe" role="group" aria-label="Fichier">
+      <button id="btn-nouveau" title="Nouveau programme">Nouveau</button>
+      <button id="btn-ouvrir" title="Ouvrir un programme (.json)">Ouvrir</button>
+      <button id="btn-enregistrer" title="Enregistrer le programme (.json)">Enregistrer</button>
+      <button id="btn-exporter" title="Télécharger le code Python (.py)">Exporter .py</button>
+      <input type="file" id="fichier" accept=".json,.easybloc" hidden>
+    </div>
+
+    <div class="groupe" role="group" aria-label="Simulation">
+      <button id="btn-simuler" class="principal" title="Lancer la simulation">▶ Simuler</button>
+      <button id="btn-arreter-sim" title="Arrêter la simulation">■ Arrêter</button>
+    </div>
+
+    <div class="groupe" role="group" aria-label="Carte">
+      <button id="btn-connecter" title="Connecter la carte par USB (Chrome ou Edge)">Connecter</button>
+      <button id="btn-televerser" class="principal" title="Envoyer le programme sur la carte">⬆ Téléverser</button>
+      <button id="btn-stop-carte" title="Interrompre le programme de la carte (Ctrl-C)">Interrompre</button>
+      <span id="etat-carte" class="etat">Carte non connectée</span>
+    </div>
+
+    <div class="groupe droite">
+      <button id="btn-theme" title="Basculer entre thème clair et sombre" aria-label="Changer de thème">◐</button>
+    </div>
+    <div id="progression" hidden><div></div></div>
+  </header>
+
+  <main id="principal">
+    <div id="blocklyDiv"></div>
+
+    <section id="simulateur" aria-label="Simulateur de la carte Galaxia">
+      <h2>Simulation <span id="sim-etat" class="etat">Simulation arrêtée</span></h2>
+      <div id="carte">
+        <div id="sim-led" title="LED couleur"></div>
+        <div class="croix" aria-label="Touches sensitives">
+          <button class="touche n" data-touche="n" aria-label="Touche haut (N)">▲</button>
+          <button class="touche w" data-touche="w" aria-label="Touche gauche (O)">◀</button>
+          <button class="touche e" data-touche="e" aria-label="Touche droite (E)">▶</button>
+          <button class="touche s" data-touche="s" aria-label="Touche bas (S)">▼</button>
+        </div>
+        <canvas id="sim-ecran" width="240" height="240" aria-label="Écran de la carte"></canvas>
+        <div class="boutons">
+          <button class="bouton" data-bouton="a">A</button>
+          <button class="bouton" data-bouton="b">B</button>
+        </div>
+        <div class="nom-carte">Galaxia <small>(représentation simplifiée)</small></div>
+        <div id="sim-son" aria-live="polite"></div>
+      </div>
+
+      <details open>
+        <summary>Capteurs simulés</summary>
+        <div class="capteurs">
+          <label>Accélération x <input type="range" data-capteur="acc_x" min="-2000" max="2000" value="0"><output data-sortie="acc_x"></output></label>
+          <label>Accélération y <input type="range" data-capteur="acc_y" min="-2000" max="2000" value="0"><output data-sortie="acc_y"></output></label>
+          <label>Accélération z <input type="range" data-capteur="acc_z" min="-2000" max="2000" value="-1000"><output data-sortie="acc_z"></output></label>
+          <label>Champ magnétique x <input type="range" data-capteur="mag_x" min="-100" max="100" value="20"><output data-sortie="mag_x"></output></label>
+          <label>Champ magnétique y <input type="range" data-capteur="mag_y" min="-100" max="100" value="0"><output data-sortie="mag_y"></output></label>
+          <label>Champ magnétique z <input type="range" data-capteur="mag_z" min="-100" max="100" value="-40"><output data-sortie="mag_z"></output></label>
+          <label>Cap (°) <input type="range" data-capteur="cap" min="0" max="359" value="0"><output data-sortie="cap"></output></label>
+          <label>Lumière <input type="range" data-capteur="lumiere" min="0" max="255" value="120"><output data-sortie="lumiere"></output></label>
+          <label>Température (°C) <input type="range" data-capteur="temperature" min="-10" max="50" value="21"><output data-sortie="temperature"></output></label>
+          <label>Entrée analogique <input type="range" data-capteur="analogique" min="0" max="4095" value="2048"><output data-sortie="analogique"></output></label>
+        </div>
+        <p class="note">Plages indicatives : elles n'ont pas été mesurées sur une vraie carte.</p>
+      </details>
+      <details>
+        <summary>Gestes, radio et broches</summary>
+        <div class="ligne">
+          <select id="sim-geste" aria-label="Geste à simuler">
+            <option value="shake">secouer</option><option value="face up">écran vers le haut</option>
+            <option value="face down">écran vers le bas</option><option value="left">pencher à gauche</option>
+            <option value="right">pencher à droite</option><option value="up">incliner vers le haut</option>
+            <option value="down">incliner vers le bas</option><option value="freefall">chute libre</option>
+          </select>
+          <button id="sim-geste-btn">Déclencher</button>
+        </div>
+        <div class="ligne">
+          <input id="sim-radio-texte" value="bonjour" aria-label="Message radio à simuler">
+          <button id="sim-radio-btn">Recevoir par radio</button>
+        </div>
+        <div id="sim-broches"></div>
+      </details>
+    </section>
+
+    <section id="code" aria-label="Code Python">
+      <h2>Code MicroPython <button id="btn-copier" class="petit" title="Copier le code">Copier</button></h2>
+      <pre id="code-python"></pre>
+    </section>
+  </main>
+
+  <section id="console" aria-label="Console">
+    <h2>Console
+      <button id="btn-effacer-console" class="petit">Effacer</button>
+      <input id="console-saisie" placeholder="Commande pour la carte (REPL), puis Entrée" aria-label="Commande pour la carte">
+    </h2>
+    <pre id="console-texte" aria-live="polite"></pre>
+  </section>
+
+  <footer>EasyBloc Galaxia V0.1 – Technologie Services – blocs inspirés de l'API Python de la carte Galaxia (Thingz)</footer>
+
+  <script src="lib/blockly/blockly_compressed.js"></script>
+  <script src="lib/blockly/blocks_compressed.js"></script>
+  <script src="lib/blockly/python_compressed.js"></script>
+  <script src="lib/blockly/javascript_compressed.js"></script>
+  <script src="lib/blockly/msg/fr.js"></script>
+  <script src="js/blocs.js"></script>
+  <script src="js/boite.js"></script>
+  <script src="js/simulateur.js"></script>
+  <script src="js/serie.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
