@@ -102,6 +102,17 @@
     catch (e) { afficherEtat('Copie impossible : ' + e.message, true); }
   };
 
+  // ------------------------------------------------------------------ montage : places des modules, carte d'extension
+  // montage.js (module chargé après ce fichier) expose montageCommentaire (« # montage : {...} ») et montageRestaurer.
+  function etatMontage() {
+    const ligne = window.montageCommentaire ? window.montageCommentaire() : '';
+    try { return ligne ? JSON.parse(ligne.slice(ligne.indexOf('{'))) : null; } catch (e) { return null; }
+  }
+  function restaurerMontage(donnees) {
+    const essayer = n => { if (window.montageRestaurer) window.montageRestaurer(donnees || null); else if (n > 0) setTimeout(() => essayer(n - 1), 100); };
+    essayer(50);
+  }
+
   // ------------------------------------------------------------------ fichiers
   const champNom = $('nom-fichier');
   function nomFichier(ext) {
@@ -117,10 +128,11 @@
   $('nouveau-projet-btn').onclick = () => {
     if (ws.getAllBlocks(false).length > 2 && !confirm('Effacer le programme en cours ?')) return;
     charger(PROGRAMME_DE_DEPART);
+    restaurerMontage(null);
     if (champNom) champNom.value = '';
   };
   $('download-json-btn').onclick = () => telecharger(nomFichier('.json'),
-    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, nom: champNom ? champNom.value : '', ...Blockly.serialization.workspaces.save(ws) }, null, 1),
+    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, nom: champNom ? champNom.value : '', montage: etatMontage(), ...Blockly.serialization.workspaces.save(ws) }, null, 1),
     'application/json');
   $('download-py-btn').onclick = () => { majCode(); telecharger(nomFichier('.py'), codePython, 'text/x-python'); afficherEtat('Script .py téléchargé.'); };
   $('import-json-btn').onclick = () => $('import-json-input').click();
@@ -129,6 +141,7 @@
     try {
       const donnees = JSON.parse(await f.text());
       charger(donnees);
+      restaurerMontage(donnees.montage);
       if (champNom) champNom.value = donnees.nom || f.name.replace(/\.(json|easybloc)$/i, '');
       afficherEtat(`Programme « ${f.name} » ouvert.`);
     } catch (err) { afficherEtat('Fichier illisible : ' + err.message, true); }
@@ -260,6 +273,7 @@
   try { sauve = JSON.parse(lire(CLE_PROGRAMME)); } catch (e) { sauve = null; }
   charger(sauve && sauve.blocks ? sauve : PROGRAMME_DE_DEPART);
   if (champNom && sauve && sauve.nom) champNom.value = sauve.nom;
+  if (sauve && sauve.montage) restaurerMontage(sauve.montage);
   window.appliquerThemeBlockly && window.appliquerThemeBlockly();
   let minuterie = null;
   ws.addChangeListener(e => {
@@ -267,8 +281,16 @@
     clearTimeout(minuterie);
     minuterie = setTimeout(() => {
       if (!$('code-container').classList.contains('replie')) majCode();
-      stocker(CLE_PROGRAMME, JSON.stringify({ nom: champNom ? champNom.value : '', ...Blockly.serialization.workspaces.save(ws) }));
+      sauverTout();
     }, 150);
   });
+  // Déplacer un module du montage ne modifie pas les blocs : on compare l'état du montage au dernier enregistré.
+  let montageEnregistre = JSON.stringify((sauve && sauve.montage) || null);
+  function sauverTout() {
+    const montage = etatMontage();
+    montageEnregistre = JSON.stringify(montage);
+    stocker(CLE_PROGRAMME, JSON.stringify({ nom: champNom ? champNom.value : '', montage, ...Blockly.serialization.workspaces.save(ws) }));
+  }
+  setInterval(() => { if (window.montageCommentaire && JSON.stringify(etatMontage()) !== montageEnregistre) sauverTout(); }, 1000);
   majCode();
 })();

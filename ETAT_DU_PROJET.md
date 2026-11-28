@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.5, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.6, 28/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -69,6 +69,37 @@ HAUT_CARTE = -230) à la place de la micro:bit, son connecteur sur celui de la m
 `window.EB_LECTEURS_MONTAGE` et appuis par `window.EB_appuiMontage` (js/montage-galaxia.js). La carte DFR0548 n'est
 proposée que par ses blocs micro:bit, absents ici. Les cartes Kitronik et le tableau « Périphériques » restent inactifs.
 
+## Ports Grove intégrés V0.6 (photo du dos de la carte, fournie par l'utilisateur)
+
+La photo du dos montre deux ports Grove soudés : **Grove 1 (P19/P20)** à gauche (GND, 5V, P20, P19) et **Grove 2
+(P7/P6)** à droite (P7, P6, 5V, GND), ainsi qu'une prise audio In/Out, le capteur de lumière et la LED, l'accéléromètre,
+le magnétomètre, l'USB et le module « Microcontrôleur et Wi-Fi ». Le connecteur doré (5 trous, rangée de contacts) a le
+format micro:bit, ce qui renforce l'hypothèse de l'enfichage dans les cartes d'extension (à essayer).
+Vus de face, Grove 2 est sur le bord gauche et Grove 1 sur le bord droit : c'est ainsi qu'ils sont dessinés.
+Dans le montage : nouveau choix « Galaxia seule (ports Grove intégrés) » ; un module sur P6/P7 ou P19/P20 est toujours
+câblé sur le port de la Galaxia, même avec une carte d'extension ; Galaxia seule, P0, P1 et P2 sont reliés par pinces
+crocodile aux trous du connecteur, et une autre broche est signalée « carte d'extension nécessaire ».
+Câblage automatique (bouton rouge du montage, clic droit sur un bloc) : il lisait seulement les broches « pin0 » de la
+micro:bit et ne trouvait aucune broche dans les blocs Galaxia (« P0 ») ; corrigé. Il utilise aussi les ports Grove
+intégrés, ne pénalise plus P6 et P7 (matrice de LED de la micro:bit) et préfère le signal principal de chaque port
+(fil jaune : P7 sur Grove 2, P19 sur Grove 1) ; un module seul sur P6 ou P20 est signalé « 2e signal du port (fil blanc) ».
+Vérifié : ultrasons et ruban sur P0 → ultrasons sur P7 (Galaxia seule) ou P1 (Grove Shield) ; ultrasons et servomoteur
+sur P7 → servomoteur sur P19.
+Ruban Neopixel dans le montage : seul « ruban Neopixel sur … » crée le ruban ; « Neopixel sur … allumer / éteindre »
+s'y rattachent. Une broche différente de celle du ruban affiche l'alerte rouge, et « Câbler automatiquement » remet ces
+blocs sur la broche du ruban (avant : deux rubans superposés, sans alerte). Un bloc Neopixel sans aucun ruban affiche
+« ruban non défini », sans bouton de câblage (rien à déplacer).
+Déplacement des modules du montage (glisser à la souris) : il fonctionnait, sauf pour le ruban, fixe au-dessus de la
+carte dans la version micro:bit ; le ruban se déplace désormais aussi (son câble suit). Les places, les couleurs des
+modules et la carte d'extension sont enregistrées avec le programme (sauvegarde automatique et fichier .json, clé
+« montage ») et restaurées à l'ouverture ; « Nouveau projet » les efface.
+Disposition du montage : les places choisies à la souris valent pour une carte d'extension (changer de carte repart du
+rangement automatique) ; menu Carte > « Disposition automatique » les efface. Les colonnes de gauche et de droite
+commencent à hauteur de la Galaxia (module d'un port Grove intégré à côté de son port), avec libellés sur le côté
+extérieur (ils étaient traversés par les câbles voisins). Galaxia seule : un ruban relié par pinces se range sous la
+carte. Vérifié sur Galaxia seule, Grove Shield et BitMaker avec DHT11 (P7), ultrasons (P1), LED (P0), ruban (P2).
+À vérifier : Grove 1 porte-t-il le bus I2C (P19 = SCL, P20 = SDA comme sur la micro:bit) ?
+
 ## Vérifié (navigateur intégré, sans carte)
 
 - La page se charge sans erreur ; thèmes sombre et clair.
@@ -77,6 +108,8 @@ proposée que par ses blocs micro:bit, absents ici. Les cartes Kitronik et le ta
 - Simulation : programme principal, boucle, bouton B (événement), touche N (événement), geste, réception
   radio simulée, broches, LED. Code du simulateur compilé sans erreur pour un programme varié.
 - Le module `numbers` (absent de MicroPython) n'apparaît plus dans le code produit.
+- V0.6 : bouton sur P7 relié à Grove 2, DHT11 sur P19 à Grove 1, LED sur P0 et servomoteur sur P2 par pinces
+  (Galaxia seule) ou par la Grove Shield (P0/P14, P2/P16), les ports intégrés restant utilisés.
 - V0.5 : montage d'un programme avec ruban Neopixel (P2), ultrasons (P0) et servomoteur (P1) : carte Grove Shield,
   trois modules câblés, état affiché pendant la simulation (« 1 LED allumée sur 8 », « 50 cm », « 30° ») ;
   BitMaker V2 et Motor:bit dessinées ; Galaxia seule quand aucun module n'est utilisé ; vue agrandie.

@@ -1,4 +1,4 @@
-EasyBloc Galaxia - V0.5
+EasyBloc Galaxia - V0.6
 =======================
 
 Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
@@ -29,6 +29,9 @@ Utiliser
   montre la Galaxia enfichée dans une carte d'extension (menu au-dessus : Grove
   Shield v2.0, BitMaker V2, Motor:bit) avec les modules câblés sur leurs
   broches. « Agrandir » l'affiche par-dessus les blocs.
+- La Galaxia a deux ports Grove au dos : Grove 1 (P19/P20) et Grove 2 (P7/P6).
+  Un module sur ces broches s'y branche directement ; le choix « Galaxia seule »
+  du montage se passe de carte d'extension (P0, P1, P2 par pinces crocodile).
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
 - Menu Aide : visites guidées (générale, console, transfert sur la carte).

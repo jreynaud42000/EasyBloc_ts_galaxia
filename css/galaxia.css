@@ -88,3 +88,7 @@ details button { cursor: pointer; }
 #montage-carte { left: 350px; top: -230px; width: 300px; height: 480px; }
 #montage-carte #carte { width: 300px; max-width: none; margin: 0; }
 #montage-scene, #montage-svg-bas, #montage-svg-haut { overflow: visible; }
+
+/* Ports Grove intégrés (dessinés sous le circuit : ils dépassent des bords) */
+.port-grove rect { fill: #f3f1ea; stroke: #b9b4a6; stroke-width: 1; }
+.port-grove .fente { fill: #d8d3c4; stroke: none; }

@@ -44,7 +44,7 @@ const F = { jaune: '#f2c230', blanc: '#f4f4f4', rouge: '#d63a2f', noir: '#1b1b1b
 const MODULES = [
     // ---- Blocs Galaxia (types virtuels : type du bloc + « # » + module choisi dans le bloc, voir typeVirtuel)
     { motif: /^g_servo(_continu)?$/,             nom: 'Servomoteur',            champs: ['BROCHE'], picto: 'servo', servo: true },
-    { motif: /^g_np_(definir|led|tout|eteindre)$/, nom: 'Ruban RGB',            champs: ['BROCHE'], picto: 'ruban', large: true },
+    { motif: /^g_np_definir$/,                  nom: 'Ruban RGB',            champs: ['BROCHE'], picto: 'ruban', large: true },
     { motif: /^g_ultrason$/,                     nom: 'Ultrason',               champs: ['BROCHE'], picto: 'ultrason', large: true },
     { motif: /^g_dht#DHT11$/,                    nom: 'DHT11',                  champs: ['BROCHE'], picto: 'dht11' },
     { motif: /^g_dht#DHT22$/,                    nom: 'DHT22',                  champs: ['BROCHE'], picto: 'dht22' },
@@ -117,6 +117,14 @@ const PORTS_GROVE = {
     'I2C':    { x: 388, y: 404, d: [0, 1] }, 'P0/P14': { x: 462, y: 404, d: [0, 1] },
     'P1/P15': { x: 536, y: 404, d: [0, 1] }, 'P2/P16': { x: 611, y: 404, d: [0, 1] },
 };
+// Galaxia : deux ports Grove soudés au dos (photo de la carte, déc. 2026) ; vus de face, Grove 1 (P19/P20, aussi le bus
+// I2C sur le brochage micro:bit, à vérifier) est sur le bord droit, Grove 2 (P7/P6) sur le bord gauche, à 210 unités du
+// haut de la carte (y = HAUT_CARTE + 210). Les cinq trous du connecteur (P0, P1, P2, 3V, GND) servent aux pinces crocodile.
+const PORTS_GALAXIA = { 'Grove 1': { x: 664, y: HAUT_CARTE + 210, d: [1, 0] }, 'Grove 2': { x: 336, y: HAUT_CARTE + 210, d: [-1, 0] } };
+const PORT_GALAXIA_DE_BROCHE = { pin19: 'Grove 1', pin20: 'Grove 1', pin7: 'Grove 2', pin6: 'Grove 2' };
+const SECONDAIRES_GALAXIA = ['pin6', 'pin20'];   // 2e signal (fil blanc) ; le 1er (fil jaune) est P7 ou P19
+const TROUS_GALAXIA = { P0: 45, P1: 97, P2: 150, '3V': 203, GND: 255 };   // abscisses sur la carte (repère 300 × 480)
+const trouGalaxia = nom => ({ x: 350 + TROUS_GALAXIA[nom], y: HAUT_CARTE + 438, d: [0, 1], pince: true });
 const PORT_DE_BROCHE = { pin0: 'P0/P14', pin14: 'P0/P14', pin1: 'P1/P15', pin15: 'P1/P15', pin2: 'P2/P16', pin16: 'P2/P16' };
 // Pastilles (pinces crocodile ou fiches banane 4 mm) : GND, P8, P12, P13 a gauche ; 3V3, P0, P1, P2 a droite.
 const PASTILLES_GROVE = {
@@ -289,12 +297,17 @@ function lireMontage() {
     const motorbit = !dfr && (types.some(t => /^motorbit_/.test(t)) || (!parBloc && choixCarte() === 'motorbit'));
     const imposee = dfr ? 'dfr' : types.some(t => /^motorbit_/.test(t)) ? 'motorbit' : parBloc;
     const bitmaker = !dfr && !motorbit && (parBloc ? parBloc === 'bitmaker' : choixCarte() === 'bitmaker');
+    const galaxiaSeule = !dfr && !motorbit && !parBloc && choixCarte() === 'galaxia';   // ports Grove integres seuls
+    const brancherModule = (pins, servo) => branchementGalaxia(pins, galaxiaSeule ? null : p =>
+        dfr ? branchementDfr(p, servo) : motorbit ? branchementMotorbit(p, servo) : bitmaker ? branchementBitmaker(p) : branchementGrove(p));
     const cables = window.kitronikCables ? window.kitronikCables() : [];
     const utile = types.some(t => BLOC_EXTENSION.test(t)) || cables.length > 0;
     const modules = new Map();
     const ajouter = (cle, m) => { if (!modules.has(cle)) { m.id = cle; modules.set(cle, m); } };
 
+    const blocsNeopixel = [];   // Galaxia : « Neopixel sur … allumer / éteindre », rattachés au ruban après la boucle
     for (const b of blocs) {
+        if (/^g_np_(led|tout|eteindre)$/.test(b.type)) { blocsNeopixel.push(b); continue; }
         if (dfr && /^dfr_(moteur|moteur_arreter)$/.test(b.type)) {
             const n = b.getFieldValue('MOTEUR');
             if (!VIS_DFR[n]) continue;
@@ -365,8 +378,7 @@ function lireMontage() {
         ajouter(cle, Object.assign({ nom: def.nom, picto: def.picto, large: def.large, pins, cle: 'P' + pins[0].slice(3), continu,
             nb: def.picto === 'ruban' ? Number(b.getFieldValue('NB')) || 16 : undefined,
             blocs: [b], champs: def.champs, servo: !!def.servo },
-            dfr ? branchementDfr(pins, def.servo) : motorbit ? branchementMotorbit(pins, def.servo) :
-            bitmaker ? branchementBitmaker(pins) : branchementGrove(pins)));
+            brancherModule(pins, def.servo)));
     }
 
     for (const k of cables) {
@@ -399,6 +411,25 @@ function lireMontage() {
         ajouter(def.nom, m);
     }
 
+    // Galaxia : chaque bloc Neopixel rejoint le ruban defini sur sa broche (le cablage automatique les deplace ensemble).
+    // Broche sans ruban : s'il n'y a qu'un ruban, le bloc lui est rattache et signale (« Cabler automatiquement » remet
+    // sa broche d'accord) ; sans aucun ruban, un ruban est dessine avec l'alerte « ruban non défini ».
+    const rubans = [...modules.values()].filter(m => m.picto === 'ruban' && m.pins);
+    for (const b of blocsNeopixel) {
+        const pin = broches(b, ['BROCHE'])[0];
+        const ruban = rubans.find(m => m.pins[0] === pin) || (rubans.length === 1 ? rubans[0] : null);
+        if (ruban) {
+            ruban.blocs.push(b);
+            if (ruban.pins[0] !== pin) { ruban.aligner = true; ruban.alerte = 'un bloc « Neopixel » vise P' + pin.slice(3) + ', pas P' + ruban.pins[0].slice(3); }
+            continue;
+        }
+        const cle = 'Ruban RGB|' + pin;
+        if (modules.has(cle)) { modules.get(cle).blocs.push(b); continue; }
+        ajouter(cle, Object.assign({ nom: 'Ruban RGB', picto: 'ruban', large: true, pins: [pin], cle: 'P' + pin.slice(3), nb: 8,
+            blocs: [b], champs: ['BROCHE'] }, brancherModule([pin], false),
+            { nonDefini: true, alerte: 'ruban non défini : ajoutez « ruban Neopixel sur P' + pin.slice(3) + ' »' }));
+    }
+
     // Deux modules sur le meme port (ou la meme broche) : possible dans le programme, pas sur la table.
     const parPort = {};
     for (const m of modules.values()) for (const k of new Set(m.occupe || [])) (parPort[k] = parPort[k] || []).push(m);
@@ -419,12 +450,11 @@ function lireMontage() {
     else if (i2c.length > 1) i2c.forEach(m => { m.note = 'bus I2C partagé'; });
 
     // Sans bloc d'extension : la micro:bit seule dans la scene (carte « aucune »), comme la simulation du modele.
-    const carte = !utile ? 'aucune' : dfr ? 'dfr' : motorbit ? 'motorbit' : bitmaker ? 'bitmaker' : 'grove';
+    const carte = !utile ? 'aucune' : dfr ? 'dfr' : motorbit ? 'motorbit' : bitmaker ? 'bitmaker' : galaxiaSeule ? 'galaxia' : 'grove';
     // Une carte Kitronik vissee sur la micro:bit (sans carte d'extension ni fils) : dessinee fixee a la carte.
     const vissees = !utile && window.kitronikVissees ? window.kitronikVissees() : [];
     const vissee = vissees.length === 1 ? vissees[0] : '';
-    const brancher = (pins, servo) => dfr ? branchementDfr(pins, servo) : motorbit ? branchementMotorbit(pins, servo) :
-                                      bitmaker ? branchementBitmaker(pins) : branchementGrove(pins);
+    const brancher = brancherModule;   // Galaxia : meme branchement que le dessin (ports Grove integres compris)
     return { utile, imposee, carte, modules: liste, conflits: [...conflits.values()], brancher, vissee, visseeAvecCarte, mentionVissee };
 }
 
@@ -493,6 +523,33 @@ function filsI2cDfr() {
     return [['C', F.jaune], ['D', F.blanc], ['V', F.rouge], ['G', F.noir]].map(([b, c]) => ({ x: dx(110), y: dy(I2C_DFR[b]), d: [1, 0], c }));
 }
 
+/** Galaxia : les broches des ports Grove intégrés y sont câblées directement ; les autres passent par la carte
+    d'extension (repli), ou, Galaxia seule, par pinces crocodile sur les trous P0, P1, P2 (plus 3V et GND). */
+function branchementGalaxia(pins, repli) {
+    const fils = [], etiquettes = [], occupe = [];
+    let note = '', alerte = '';
+    for (const port of [...new Set(pins.map(p => PORT_GALAXIA_DE_BROCHE[p]).filter(Boolean))]) {
+        fils.push(...filsPort(PORTS_GALAXIA[port]));
+        etiquettes.push(port + ' (Galaxia)');
+        if (pins.length === 1 && SECONDAIRES_GALAXIA.includes(pins[0])) note = 'P' + pins[0].slice(3) + ' : 2e signal du port (fil blanc)';
+        occupe.push(port);
+    }
+    const autres = pins.filter(p => !PORT_GALAXIA_DE_BROCHE[p]);
+    if (autres.length && repli) {
+        const r = repli(autres);
+        fils.push(...r.fils); if (r.etiquette) etiquettes.push(r.etiquette); occupe.push(...(r.occupe || [])); note = r.note || ''; alerte = r.alerte || '';
+    } else if (autres.length) {
+        const trous = autres.filter(p => TROUS_GALAXIA['P' + p.slice(3)] !== undefined);
+        trous.forEach((p, i) => fils.push(Object.assign(trouGalaxia('P' + p.slice(3)), { c: i ? F.blanc : F.jaune })));
+        if (trous.length) fils.push(Object.assign(trouGalaxia('3V'), { c: F.rouge }), Object.assign(trouGalaxia('GND'), { c: F.noir }));
+        etiquettes.push(autres.map(p => 'P' + p.slice(3)).join('/'));
+        occupe.push(...autres.map(p => 'P' + p.slice(3)));
+        note = trous.length < autres.length ? 'broche sans port : carte d\'extension nécessaire' : 'pinces crocodile';
+        if (trous.length < autres.length) alerte = 'broche sans port';
+    }
+    return { fils, etiquette: etiquettes.join(' + '), note, alerte, occupe: [...new Set(occupe)] };
+}
+
 function branchementGrove(pins) {
     const fils = [], etiquettes = [];
     let horsGrove = false;
@@ -547,7 +604,9 @@ function disposer(modules, basCarte) {
     const cotes = { g: [], d: [], b: [] };
     for (const m of modules) {
         if (m.surCarte) continue;
-        if (dimensions(m) && dimensions(m).fixe) {
+        // Galaxia : un ruban relie par pinces crocodile aux trous du bas se range sous la carte (au-dessus, ses fils
+        // droits traverseraient la carte).
+        if (dimensions(m) && dimensions(m).fixe && !(m.fils.length && m.fils[0].pince)) {
             // Ruban de LED (modele R4) : fixe, au-dessus de la carte, centre ; son cable descend jusqu'au port.
             m.fixe = true;
             m.x = LARGEUR / 2 - MODULE.l / 2;
@@ -562,11 +621,13 @@ function disposer(modules, basCarte) {
     }
     let bas = basCarte;
     for (const c of ['g', 'd']) {
-        let y = 16;
+        // Galaxia : la colonne commence a hauteur de la carte (debout, bien plus haute que la micro:bit) : un module
+        // branche sur un port Grove de la Galaxia se place a cote de son port, pas sous la carte d'extension.
+        let y = HAUT_CARTE + 40;
         cotes[c].sort((a, b) => (a.niveau || 0) - (b.niveau || 0) || a.ancre[1] - b.ancre[1]).forEach(m => {
             m.y = Math.max(y, m.ancre[1] - 60);
             m.x = c === 'g' ? 30 : LARGEUR - 30 - MODULE.l;
-            y = m.y + hauteurModule(m, c === 'g' ? 'droite' : 'gauche') + 96;
+            y = m.y + hauteurModule(m, c === 'g' ? 'droite' : 'gauche') + 90;   // libelles a cote du module (voir dessinerScene)
             bas = Math.max(bas, y);
         });
     }
@@ -1140,20 +1201,21 @@ function dessinFiche(pts, d) {
 function dessinerScene(etat) {
     if (etat.carte === 'aucune' && etat.vissee) return dessinVissee(etat.vissee);   // carte Kitronik vissee
     if (etat.carte === 'aucune') return { bas: '', hauteur: CARTE.y + CARTE.h + 20 };   // micro:bit seule
-    const basCarte = etat.carte === 'dfr' ? DFR_BAS + 18 : etat.carte === 'motorbit' ? MB_BAS : etat.carte === 'bitmaker' ? BM_BAS : GROVE_PCB.y + GROVE_PCB.l;
+    const basCarte = etat.carte === 'dfr' ? DFR_BAS + 18 : etat.carte === 'motorbit' ? MB_BAS : etat.carte === 'bitmaker' ? BM_BAS : etat.carte === 'galaxia' ? CARTE.y + CARTE.h + 40 : GROVE_PCB.y + GROVE_PCB.l;
     let hauteur = disposer(etat.modules, basCarte);
     for (const m of etat.modules) m.couleur = COULEURS_MODULES[m.id] || 'rouge';
     // Modules deplaces par l'eleve (PLACES) : a leur place ; le cable arrive par le cote tourne vers la carte.
     for (const m of etat.modules) {
-        const p = !m.surCarte && !m.fixe && PLACES[m.id];
+        const p = !m.surCarte && PLACES[m.id];
         if (!p) continue;
+        m.fixe = false;   // Galaxia : le ruban, fixe au-dessus de la carte par defaut, se deplace comme les autres modules
         [m.x, m.y] = p;
         m.cote = m.y + MODULE.h / 2 > basCarte ? 'b' : m.x + MODULE.l / 2 < LARGEUR / 2 ? 'g' : 'd';
         hauteur = Math.max(hauteur, m.y + hauteurModule(m) + 96);
     }
     relierHubs(etat.modules);
     // Effets communs des modules dessines (halo des LED), en tete de la scene
-    let bas = defsModules() + { dfr: dessinCarteDfr, motorbit: dessinCarteMotorbit, bitmaker: dessinCarteBitmaker, grove: dessinCarteGrove }[etat.carte]();
+    let bas = defsModules() + { dfr: dessinCarteDfr, motorbit: dessinCarteMotorbit, bitmaker: dessinCarteBitmaker, grove: dessinCarteGrove, galaxia: () => '' }[etat.carte]();
     // Ruban sur les LED de la BitMaker : legende sous la carte, a la place du module et de son cable.
     const surCarte = etat.modules.find(m => m.surCarte);
     if (surCarte) hauteur = Math.max(hauteur, basCarte + 50);
@@ -1326,8 +1388,15 @@ function dessinerScene(etat) {
         if (m.routeBas) hauteur = Math.max(hauteur, yLib + 96);
         // Hub I2C : ses libelles a droite, les cables de ses modules partent par le bas
         const geoHub = m.hub && geometrie(m);
-        const xLib = geoHub ? geoHub.cx + (geoHub.rot % 180 ? geoHub.h0 : geoHub.w0) / 2 + 14 : cx;
-        const ancreLib = geoHub ? 'start' : 'middle', yLibH = geoHub ? geoHub.cy - 30 : yLib;
+        // Galaxia : modules des colonnes de gauche et de droite, libelles sur le cote exterieur (a l'oppose de la carte) :
+        // sous le module, ils etaient traverses par les cables des modules voisins.
+        const geoCote = !geoHub && !m.fixe && (m.cote === 'g' || m.cote === 'd') && geometrie(m);
+        const demiL = geoCote ? (geoCote.rot % 180 ? geoCote.h0 : geoCote.w0) / 2 : 0;
+        const xLib = geoHub ? geoHub.cx + (geoHub.rot % 180 ? geoHub.h0 : geoHub.w0) / 2 + 14
+                   : geoCote ? (m.cote === 'd' ? geoCote.cx + demiL + 14 : geoCote.cx - demiL - 14) : cx;
+        const ancreLib = geoHub ? 'start' : geoCote ? (m.cote === 'd' ? 'start' : 'end') : 'middle';
+        const yLibH = geoHub ? geoHub.cy - 30 : geoCote ? geoCote.cy - 40 : yLib;
+        const yVal = geoCote ? yLibH : yLib;   // valeur et mentions suivent les libelles
         bas += `<g class="montage-module${appui ? ' montage-appui' : ''}" data-id="${echap(m.id || '')}" data-vivant="${vivant}" data-cle="${echap(m.cle || '')}" data-zone="${m.zone || ''}"${m.fixe ? ' data-fixe="1"' : ''}${appui}${reglable}>${dessinModule(m, cx, cy)}` +
                texte(xLib, yLibH + 22, echap(m.nom), `class="montage-libelle" text-anchor="${ancreLib}"`) +
                texte(xLib, yLibH + 42, echap(m.etiquette), `class="montage-note" text-anchor="${ancreLib}"`);
@@ -1337,13 +1406,13 @@ function dessinerScene(etat) {
             const x0 = g ? g.cx - l / 2 : m.x, y0 = g ? g.cy - h / 2 : m.y;
             bas += r(x0 - 8, y0 - 8, l + 16, h + 16, 'rx="10" class="montage-conflit"');
         }
-        bas += texte(cx, yLib + 62, '', 'class="montage-valeur" text-anchor="middle"');
+        bas += texte(geoCote ? xLib : cx, yVal + 62, '', `class="montage-valeur" text-anchor="${geoCote ? ancreLib : 'middle'}"`);
         // Une mention par ligne (nov. 2026) : sur une seule ligne, « hors port Grove, câblage automatique » debordait
         // sous le module voisin et les deux textes se superposaient.
         const morceaux = (t, alerte) => (t ? String(t).split(/\s*(?:,|·)\s*/).filter(Boolean).map(x => ({ x, alerte })) : []);
         const mentions = morceaux(m.alerte, true).concat(morceaux(m.note, false));
         mentions.forEach(({ x: t, alerte }, i) => {
-            bas += texte(cx, yLib + 82 + i * 18, echap(t), `class="montage-note${alerte ? ' alerte' : ''}${alerte && m.conflit ? ' conflit' : ''}" text-anchor="middle"`);
+            bas += texte(geoCote ? xLib : cx, yVal + 82 + i * 18, echap(t), `class="montage-note${alerte ? ' alerte' : ''}${alerte && m.conflit ? ' conflit' : ''}" text-anchor="${geoCote ? ancreLib : 'middle'}"`);
         });
         if (mentions.length > 1) hauteur = Math.max(hauteur, yLib + 82 + mentions.length * 18 + 10);
         bas += '</g>';
@@ -1383,7 +1452,7 @@ let mode = 'carte', grandDemande = false, utile = false, hauteurScene = 600, emp
 // Carte Grove ou BitMaker, memorisee dans le navigateur (Grove par defaut, ou si le stockage est indisponible).
 const CLE_CARTE = 'montageCarte';
 function choixCarte() {
-    try { const c = localStorage.getItem(CLE_CARTE); return c === 'bitmaker' || c === 'motorbit' ? c : 'grove'; } catch (erreur) { return 'grove'; }
+    try { const c = localStorage.getItem(CLE_CARTE); return c === 'bitmaker' || c === 'motorbit' || c === 'galaxia' ? c : 'grove'; } catch (erreur) { return 'grove'; }
 }
 // Carte Kitronik vissee avec une carte d'extension : « pinces » (variante A, par defaut) ou « mention » (variante B).
 const CLE_VISSEE = 'montageKitronikVissee';
@@ -1514,7 +1583,7 @@ function redessiner() {
     if (mode === 'carte') return;
     dessinerSvg(etat);
     titre.textContent = { dfr: 'Carte moteurs DFRobot DFR0548', motorbit: 'Carte moteurs ELECFREAKS Motor:bit V1.6',
-                          bitmaker: 'Carte BitMaker V2 (Seeed)', grove: 'Carte Grove Shield for micro:bit v2.0 (Seeed)',
+                          bitmaker: 'Carte BitMaker V2 (Seeed)', galaxia: 'Galaxia seule : ports Grove intégrés et trous du connecteur', grove: 'Carte Grove Shield for micro:bit v2.0 (Seeed)',
                           aucune: 'Carte Galaxia' }[etat.carte] +
                          (etat.vissee ? ' vissée sur la carte ' + { stopbit: 'STOP:bit', lampbit: 'LAMP:bit', accessbit: 'ACCESS:bit' }[etat.vissee] : '');
     finirRedessin(etat);
@@ -1689,15 +1758,16 @@ function visVissee(ext) {
 // cartes Kitronik en cablage automatique) et les broches des autres blocs (entrees/sorties...) sont evites, comme
 // P5 et P11 (boutons A et B). Entre deux solutions : la moins couteuse (sur un port Grove plutot qu'en pince
 // crocodile, hors matrice de LED, P13 a P16 d'abord sur la Motor:bit, ordre des menus sinon). Une seule annulation.
-const MATRICE_LED = ['pin3', 'pin4', 'pin6', 'pin7', 'pin9', 'pin10'];
+const MATRICE_LED = [];   // Galaxia : pas de matrice de LED sur les broches (micro:bit : P3, P4, P6, P7, P9, P10)
+const versPin = p => /^P\d+$/.test(p) ? 'pin' + p.slice(1) : p;   // Galaxia : « P0 » = pin0
 const produit = listes => listes.reduce((acc, l) => acc.flatMap(a => l.map(v => a.concat([v]))), [[]]);
-const valeursBroches = v => String(v).split(/\s*,\s*/).filter(Boolean);
+const valeursBroches = v => String(v).split(/\s*,\s*/).filter(Boolean).map(versPin);
 let messageCablage = '';
 function cablerTout() {
     if (!window.workspace) return { deplaces: 0, impossibles: [] };
     const etat = lireMontage();
     const brancher = etat.brancher;
-    const mobiles = etat.modules.filter(m => m.blocs && m.blocs.length && m.champs && m.champs.length && !m.i2c);
+    const mobiles = etat.modules.filter(m => m.blocs && m.blocs.length && m.champs && m.champs.length && !m.i2c && !m.nonDefini);
     const idsMobiles = new Set(mobiles.flatMap(m => m.blocs.map(b => b.id)));
     const prisBroches = new Set(['pin5', 'pin11']), prisPlaces = new Set();
     const prendre = (pins, occupe) => { pins.forEach(p => prisBroches.add(p)); (occupe || []).forEach(o => prisPlaces.add(o)); };
@@ -1706,7 +1776,7 @@ function cablerTout() {
         .filter(b => !idsMobiles.has(b.id) && !/^(stopbit|lampbit|accessbit)_/.test(b.type) && b.isEnabled())
         .forEach(b => b.inputList.forEach(en => en.fieldRow.forEach(ch => {
             const v = ch.getValue && ch.getValue();
-            if (typeof v === 'string' && /^pin\d+$/.test(v)) prisBroches.add(v);
+            if (typeof v === 'string' && /^(pin|P)\d+$/.test(v)) prisBroches.add(versPin(v));
         })));
     // Modules fixes : leurs broches et leurs places sont prises d'office.
     etat.modules.filter(m => !mobiles.includes(m)).forEach(m => prendre(m.pins || [], m.occupe));
@@ -1714,6 +1784,13 @@ function cablerTout() {
     const libre = (pins, occupe) => new Set(pins).size === pins.length && !pins.some(p => prisBroches.has(p)) &&
                                     !(occupe || []).some(o => prisPlaces.has(o));
     const aDeplacer = [];
+    let alignes = 0;
+    for (const m of mobiles.filter(x => x.aligner)) {
+        const valeur = m.blocs[0].getFieldValue('BROCHE');   // bloc « ruban Neopixel sur … » : sa broche fait foi
+        Blockly.Events.setGroup(true);
+        try { m.blocs.forEach(b => { if (b.getField('BROCHE') && b.getFieldValue('BROCHE') !== valeur) { b.setFieldValue(valeur, 'BROCHE'); alignes++; } }); }
+        finally { Blockly.Events.setGroup(false); }
+    }
     for (const m of mobiles) {
         // Alerte de la carte (broche des moteurs, sans port...) recalculee : « broche partagee » ne compte pas ici.
         if (!brancher(m.pins, m.servo).alerte && libre(m.pins, m.occupe)) prendre(m.pins, m.occupe);
@@ -1721,7 +1798,8 @@ function cablerTout() {
     }
     const rang = (p, i) => {
         const n = Number(p.slice(3));
-        return (MATRICE_LED.includes(p) ? 100 : 0) + (etat.carte === 'motorbit' && n >= 13 && n <= 16 ? 0 : 10) + i;
+        // Galaxia : P6 et P20 sont le 2e signal (fil blanc) des ports Grove 2 et Grove 1 ; un module a une broche y prend P7 ou P19.
+        return (MATRICE_LED.includes(p) ? 100 : 0) + (SECONDAIRES_GALAXIA.includes(p) ? 40 : 0) + (etat.carte === 'motorbit' && n >= 13 && n <= 16 ? 0 : 10) + i;
     };
     const impossibles = [];
     let deplaces = 0;
@@ -1732,7 +1810,7 @@ function cablerTout() {
             const menus = m.champs.map(ch => {
                 const champ = bloc.getField(ch);
                 const options = champ && champ.getOptions ? champ.getOptions(false).map(o => o[1]) : [];
-                return options.filter(v => typeof v === 'string' && valeursBroches(v).every(p => /^pin\d+$/.test(p)));
+                return options.filter(v => typeof v === 'string' && valeursBroches(v).length && valeursBroches(v).every(p => /^pin\d+$/.test(p)));
             });
             if (menus.some(l => !l.length)) { impossibles.push(m.nom); continue; }
             let meilleur = null;
@@ -1757,13 +1835,13 @@ function cablerTout() {
         ? trTexte('Pas de broche libre pour :') + ' ' + [...new Set(impossibles)].map(trTexte).join(', ') : '';
     clearTimeout(attente);
     attente = setTimeout(redessiner, 150);
-    return { deplaces, impossibles };
+    return { deplaces: deplaces + alignes, impossibles };
 }
 window.cablerTout = cablerTout;
 /** Montage a corriger : conflit, ou module a broches au choix mal place (alerte). */
 function cablageAReparer(etat) {
     return (etat.conflits || []).length > 0 ||
-        (etat.modules || []).some(m => m.alerte && m.blocs && m.champs && !m.i2c);
+        (etat.modules || []).some(m => m.alerte && !m.nonDefini && m.blocs && m.champs && !m.i2c);
 }
 if (window.Blockly && Blockly.ContextMenuRegistry) {
     Blockly.ContextMenuRegistry.registry.register({
@@ -1774,8 +1852,8 @@ if (window.Blockly && Blockly.ContextMenuRegistry) {
             const b = scope.block;
             if (!b || b.isInFlyout) return 'hidden';
             const aBroche = b.inputList.some(en => en.fieldRow.some(ch => { const v = ch.getValue && ch.getValue();
-                return typeof v === 'string' && /^pin\d+/.test(v); }));
-            return aBroche && (/_cablage$/.test(b.type) || MODULES.some(d => d.motif.test(b.type))) ? 'enabled' : 'hidden';
+                return typeof v === 'string' && /^(pin|P)\d+$/.test(v); }));
+            return aBroche && (/_cablage$/.test(b.type) || MODULES.some(d => d.motif.test(typeVirtuel(b)))) ? 'enabled' : 'hidden';
         },
         callback: () => cablerTout(),
         weight: 2,
@@ -1800,9 +1878,11 @@ function majBandeauConflit(etat) {
     // Conflit, ou module a broches au choix mal place : bouton « Cabler automatiquement » (cablerTout, tout le programme).
     const aReparer = cablageAReparer(etat);
     if (aReparer && !lignes.length) {
-        const m = etat.modules.find(x => x.alerte && x.blocs && x.champs && !x.i2c);
+        const m = etat.modules.find(x => x.alerte && !x.nonDefini && x.blocs && x.champs && !x.i2c);
         lignes.push(trTexte(m.nom) + (en ? ': ' : ' : ') + trTexte(m.alerte));
     }
+    // Galaxia : bloc Neopixel sans ruban défini (le câblage automatique ne peut pas le réparer)
+    (etat.modules || []).filter(x => x.nonDefini).forEach(x => lignes.push(trTexte(x.nom) + (en ? ': ' : ' : ') + x.alerte));
     if (messageCablage) { lignes.push(messageCablage); messageCablage = ''; }
     if (!bandeau.dataset.ecoute) {
         bandeau.dataset.ecoute = '1';
@@ -2179,7 +2259,7 @@ function installerDeplacement() {
         if (g.classList.contains('montage-appui') && zoneAppui(g, e.target)) return;   // appui (installerAppuis)
         if (e.target.closest('.mv-tourner')) return;   // bouton du potentiometre : on le tourne (installerAppuis)
         const id = g.dataset.id, m = dernierEtat && dernierEtat.modules.find(x => x.id === id);
-        if (!m || m.x === undefined || m.fixe) return;   // ruban : fixe au-dessus de la carte
+        if (!m || m.x === undefined) return;   // Galaxia : le ruban se deplace aussi (fixe seulement tant qu'on ne l'a pas bouge)
         e.preventDefault();
         e.stopPropagation();
         const x0 = e.clientX, y0 = e.clientY, depart = [m.x, m.y];
@@ -2222,7 +2302,7 @@ window.montageRestaurer = donnees => {
             if (Array.isArray(p) && p.length >= 2 && p.every(Number.isFinite)) PLACES[k] = [Math.round(p[0]), Math.round(p[1])];
         }
     }
-    if (donnees && ['grove', 'bitmaker', 'motorbit'].includes(donnees.carte)) {
+    if (donnees && ['grove', 'bitmaker', 'motorbit', 'galaxia'].includes(donnees.carte)) {
         try { localStorage.setItem(CLE_CARTE, donnees.carte); } catch (erreur) { /* choix oublie au rechargement */ }
     }
     VUE.touchee = false;
@@ -2613,6 +2693,13 @@ function installerTableau() {
     new MutationObserver(rangerBientot).observe(liste, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
 }
 
+/** Galaxia : oublie les places choisies a la main (rangement automatique) et recentre la vue. */
+function rangerAutomatiquement(dessiner) {
+    for (const k of Object.keys(PLACES)) delete PLACES[k];
+    VUE.touchee = false;
+    if (dessiner) { redessiner(); recentrerVue(); }
+}
+
 /** Place la carte, la scene et le choix de la carte d'extension selon le mode voulu. */
 function appliquerMode() {
     const carte = $('carte'), cadreCarte = $('carte-galaxia-cadre'), cadreScene = scene.parentElement;
@@ -2673,9 +2760,13 @@ function installer() {
     installerVue();
     if (choix) {
         choix.querySelectorAll('[data-carte]').forEach(b => b.addEventListener('click', () => {
+            // Galaxia : les places choisies a la main valent pour une carte ; une autre carte repart du rangement automatique.
+            if (b.dataset.carte !== choixCarte()) rangerAutomatiquement(false);
             try { localStorage.setItem(CLE_CARTE, b.dataset.carte); } catch (erreur) { /* choix oublie au rechargement */ }
             redessiner();
         }));
+        const ranger = $('montage-ranger');
+        if (ranger) ranger.addEventListener('click', () => rangerAutomatiquement(true));
         choix.querySelectorAll('[data-vissee]').forEach(b => b.addEventListener('click', () => {
             try { localStorage.setItem(CLE_VISSEE, b.dataset.vissee); } catch (erreur) { /* choix oublie au rechargement */ }
             redessiner();
