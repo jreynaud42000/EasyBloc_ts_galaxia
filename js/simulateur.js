@@ -31,7 +31,8 @@
   let audio = null, oscillateur = null, gain = null, volume = 1;
 
   // ------------------------------------------------------------------ écran
-  const LARGEUR = 240, HAUTEUR = 240, POLICE = 16, MARGE = 6;
+  // Écran paysage 4:3, comme celui de la carte (définition réelle non vérifiée).
+  const LARGEUR = 320, HAUTEUR = 240, POLICE = 18, MARGE = 8;
   function dessiner() {
     const cv = $('#sim-ecran'); if (!cv) return;
     const c = cv.getContext('2d');
@@ -64,8 +65,9 @@
   function majLed() {
     const el = $('#sim-led'); if (!el) return;
     const [r, g, b] = etat.led, allume = r + g + b > 0;
-    el.style.background = allume ? `rgb(${r},${g},${b})` : '';
-    el.style.boxShadow = allume ? `0 0 14px 4px rgba(${r},${g},${b},.8)` : '';
+    // LED dessinée en SVG : couleur par fill, halo par drop-shadow.
+    el.style.fill = allume ? `rgb(${r},${g},${b})` : '';
+    el.style.filter = allume ? `drop-shadow(0 0 6px rgba(${r},${g},${b},.9))` : '';
     el.classList.toggle('allumee', allume);
   }
 

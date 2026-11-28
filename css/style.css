@@ -69,35 +69,36 @@ button.petit {
   border-radius: 6px; font: 12.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre;
 }
 
-/* ---------- carte dessinée ---------- */
-#carte {
-  position: relative; margin: 0 auto 10px; width: 270px; padding: 34px 10px 28px;
-  background: radial-gradient(circle at 30% 20%, #2b6cb0 0, var(--carte) 60%);
-  border: 3px solid var(--carte-bord); border-radius: 36px;
-  display: grid; grid-template-columns: 1fr; justify-items: center; color: #fff;
-}
-#sim-ecran { width: 180px; height: 180px; border: 6px solid #111; border-radius: 6px; background: #000; image-rendering: pixelated; }
-#sim-led {
-  position: absolute; top: 10px; right: 24px; width: 18px; height: 18px; border-radius: 50%;
-  background: #333; border: 2px solid #ddd;
-}
-.croix { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 46px; height: 120px; }
-.touche {
-  position: absolute; width: 24px; height: 24px; border-radius: 50%; padding: 0; cursor: pointer;
-  border: 2px solid #ffd43b; background: rgba(255,212,59,.15); color: #ffd43b; font-size: 11px; line-height: 1;
-}
-.touche.n { top: 0; left: 11px; } .touche.s { bottom: 0; left: 11px; }
-.touche.w { top: 48px; left: -2px; } .touche.e { top: 48px; left: 24px; }
-.boutons { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 18px; }
-.bouton {
-  width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: 700;
-  border: 3px solid #222; background: #e9ecef; color: #222; box-shadow: 0 3px 0 #222;
-}
-.touche.appuye { background: #ffd43b; color: #222; }
-.bouton.appuye { transform: translateY(2px); box-shadow: 0 1px 0 #222; background: #ced4da; }
-.nom-carte { margin-top: 8px; font-weight: 600; letter-spacing: .5px; }
-.nom-carte small { font-weight: 400; opacity: .8; }
-#sim-son { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: 12px; color: #ffd43b; }
+/* ---------- carte dessinée (maquette A : d'après la vraie carte, dessin original) ---------- */
+#carte { position: relative; width: 100%; max-width: 270px; margin: 0 auto; aspect-ratio: 300 / 480; }
+#carte svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* le canevas recouvre exactement la dalle noire (x 32, y 70, 236 × 178 dans le repère 300 × 480) */
+#sim-ecran { position: absolute; left: 10.667%; top: 14.583%; width: 78.667%; height: 37.083%; background: #000; }
+.pcb { fill: #151515; stroke: #000; stroke-width: 1; }
+.serigraphie { fill: #e6e6e6; font: 500 12px Consolas, 'Courier New', monospace; letter-spacing: 1px; }
+.serigraphie.titre { font-size: 15px; letter-spacing: 2px; }
+.serigraphie.grand { font-size: 20px; }
+.interrupteur { fill: #c8c8c8; stroke: #888; }
+.cadre-ecran { fill: #f1f1f1; }
+#sim-led { fill: #f4f4f4; stroke: #bdbdbd; stroke-width: 1.5; transition: fill .1s; }
+.trait { fill: none; stroke: #e6e6e6; stroke-width: 1.5; }
+.secteur { fill: rgba(255,255,255,.02); stroke: #e6e6e6; stroke-width: 1.5; cursor: pointer; transition: fill .08s; }
+.lettre { fill: #8d8d8d; font: 600 11px var(--font); text-anchor: middle; pointer-events: none; }
+[data-touche]:hover .secteur { fill: rgba(255,212,59,.18); }
+[data-touche].appuye .secteur { fill: rgba(255,212,59,.55); }
+[data-touche].appuye .lettre { fill: #151515; }
+[data-bouton] { cursor: pointer; }
+.socle { fill: #cfcfcf; stroke: #8a8a8a; }
+.capuchon { fill: #e8a317; stroke: #a86f00; stroke-width: 1.5; transition: fill .08s, transform .08s; transform-box: fill-box; transform-origin: center; }
+[data-bouton]:hover .capuchon { fill: #f2b434; }
+[data-bouton].appuye .capuchon { fill: #b97c00; transform: scale(.9); }
+[data-bouton]:focus, [data-touche]:focus { outline: none; }
+[data-bouton]:focus-visible .socle, [data-touche]:focus-visible .secteur { stroke: #4dabf7; stroke-width: 4; }
+.connecteur { fill: #c9a24a; }
+.doigts path { stroke: #a9842f; stroke-width: 3; }
+.trous circle { fill: var(--panneau); stroke: #e7cf8e; stroke-width: 3; }
+#sim-son { min-height: 18px; margin: 4px 0 8px; text-align: center; font-size: 12px; color: #e8a317; }
+@media (prefers-reduced-motion: reduce) { .capuchon, .secteur, #sim-led { transition: none; } }
 
 details { border: 1px solid var(--bord); border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; background: var(--sim-fond); }
 summary { cursor: pointer; font-weight: 600; }

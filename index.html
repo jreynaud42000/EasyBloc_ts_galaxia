@@ -48,22 +48,61 @@
 
     <section id="simulateur" aria-label="Simulateur de la carte Galaxia">
       <h2>Simulation <span id="sim-etat" class="etat">Simulation arrêtée</span></h2>
+      <!-- Dessin original d'après la disposition de la vraie carte (vue de face) ; aucune image du fabricant. -->
       <div id="carte">
-        <div id="sim-led" title="LED couleur"></div>
-        <div class="croix" aria-label="Touches sensitives">
-          <button class="touche n" data-touche="n" aria-label="Touche haut (N)">▲</button>
-          <button class="touche w" data-touche="w" aria-label="Touche gauche (O)">◀</button>
-          <button class="touche e" data-touche="e" aria-label="Touche droite (E)">▶</button>
-          <button class="touche s" data-touche="s" aria-label="Touche bas (S)">▼</button>
-        </div>
-        <canvas id="sim-ecran" width="240" height="240" aria-label="Écran de la carte"></canvas>
-        <div class="boutons">
-          <button class="bouton" data-bouton="a">A</button>
-          <button class="bouton" data-bouton="b">B</button>
-        </div>
-        <div class="nom-carte">Galaxia <small>(représentation simplifiée)</small></div>
-        <div id="sim-son" aria-live="polite"></div>
+        <svg viewBox="0 0 300 480" aria-hidden="false" role="group" aria-label="Carte Galaxia simulée">
+          <!-- LED couleur (dépasse en haut de la carte) -->
+          <rect id="sim-led" x="137" y="2" width="26" height="30" rx="8" />
+          <!-- circuit imprimé -->
+          <rect x="10" y="20" width="280" height="452" rx="10" class="pcb" />
+          <text x="28" y="50" class="serigraphie titre">GALAXIA</text>
+          <text x="196" y="50" class="serigraphie">SYSTÈME</text>
+          <rect x="252" y="32" width="26" height="26" rx="3" class="interrupteur" />
+          <circle cx="265" cy="45" r="8" fill="#2f63c9" />
+          <!-- écran : le canevas est posé par-dessus -->
+          <rect x="24" y="62" width="252" height="194" class="cadre-ecran" />
+          <rect x="32" y="70" width="236" height="178" fill="#000" />
+          <!-- touches sensitives -->
+          <g class="pave" aria-label="Touches sensitives">
+            <circle cx="88" cy="330" r="64" class="trait" />
+            <g data-touche="n" role="button" tabindex="0" aria-label="Touche haut (N)">
+              <path class="secteur" d="M44.16 286.16 A62 62 0 0 1 131.84 286.16 L104.97 313.03 A24 24 0 0 0 71.03 313.03 Z" />
+              <text x="88" y="296" class="lettre">N</text></g>
+            <g data-touche="e" role="button" tabindex="0" aria-label="Touche droite (E)">
+              <path class="secteur" d="M131.84 286.16 A62 62 0 0 1 131.84 373.84 L104.97 346.97 A24 24 0 0 0 104.97 313.03 Z" />
+              <text x="128" y="334" class="lettre">E</text></g>
+            <g data-touche="s" role="button" tabindex="0" aria-label="Touche bas (S)">
+              <path class="secteur" d="M131.84 373.84 A62 62 0 0 1 44.16 373.84 L71.03 346.97 A24 24 0 0 0 104.97 346.97 Z" />
+              <text x="88" y="372" class="lettre">S</text></g>
+            <g data-touche="w" role="button" tabindex="0" aria-label="Touche gauche (O)">
+              <path class="secteur" d="M44.16 373.84 A62 62 0 0 1 44.16 286.16 L71.03 313.03 A24 24 0 0 0 71.03 346.97 Z" />
+              <text x="48" y="334" class="lettre">O</text></g>
+            <circle cx="88" cy="330" r="22" class="trait" />
+          </g>
+          <!-- boutons A et B -->
+          <text x="196" y="292" class="serigraphie grand">A</text>
+          <g data-bouton="a" role="button" tabindex="0" aria-label="Bouton A">
+            <rect x="216" y="266" width="56" height="56" fill="transparent" />
+            <rect x="221" y="271" width="46" height="46" rx="3" class="socle" />
+            <circle cx="244" cy="294" r="15" class="capuchon" /></g>
+          <text x="196" y="382" class="serigraphie grand">B</text>
+          <g data-bouton="b" role="button" tabindex="0" aria-label="Bouton B">
+            <rect x="216" y="346" width="56" height="56" fill="transparent" />
+            <rect x="221" y="351" width="46" height="46" rx="3" class="socle" />
+            <circle cx="244" cy="374" r="15" class="capuchon" /></g>
+          <!-- connecteur doré à cinq trous -->
+          <rect x="10" y="418" width="280" height="54" class="connecteur" />
+          <g class="doigts">
+            <path d="M20 450 V472 M30 450 V472 M60 450 V472 M70 450 V472 M115 450 V472 M125 450 V472 M175 450 V472 M185 450 V472 M230 450 V472 M240 450 V472 M270 450 V472 M280 450 V472" />
+          </g>
+          <g class="trous">
+            <circle cx="45" cy="436" r="12" /><circle cx="97" cy="436" r="12" /><circle cx="150" cy="436" r="12" />
+            <circle cx="203" cy="436" r="12" /><circle cx="255" cy="436" r="12" />
+          </g>
+        </svg>
+        <canvas id="sim-ecran" width="320" height="240" aria-label="Écran de la carte"></canvas>
       </div>
+      <div id="sim-son" aria-live="polite"></div>
 
       <details open>
         <summary>Capteurs simulés</summary>

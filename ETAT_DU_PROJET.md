@@ -11,7 +11,7 @@
 | `css/style.css` | Charte (bandeau orange, thème sombre par défaut, clair par `:root[data-theme="light"]`) |
 | `js/blocs.js` | Blocs Galaxia, générateur MicroPython (`genererPython`), générateur du simulateur (`genererSimulation`) |
 | `js/boite.js` | Boîte à outils (catégories) |
-| `js/simulateur.js` | Carte dessinée : écran 240×240 (console ou graphique), LED, boutons A/B, touches N/S/E/O, capteurs, son, radio, broches |
+| `js/simulateur.js` | Simulation : écran paysage 320×240 (console ou graphique), LED, boutons A/B, touches N/S/E/O, capteurs, son, radio, broches |
 | `js/serie.js` | Web Serial : connexion, console, téléversement dans `code.py` par REPL brut |
 | `js/app.js` | Espace de travail, thèmes, fichiers (.json, export .py), sauvegarde automatique (localStorage) |
 | `app.py` / `lancer_projet.bat` | Serveur local sans cache, port 8031 |
@@ -50,4 +50,6 @@ L'éditeur officiel écrit le programme dans **code.py** par Web Serial : c'est 
 
 Wi-Fi, HTTP, MQTT (bibliothèques `simple_wifi`/`simple_mqtt` à copier sur la carte), sprites, Neopixel, Grove,
 moteurs, robots (Maqueen, Codo), Kitronik ; pages d'aide par bloc ; version anglaise ; exercices ; exécutable.
-L'apparence du simulateur n'a pas fait l'objet de maquettes au choix (demande de travail en autonomie).
+Visuel de la carte (maquette A choisie le 28/11/2026) : dessin SVG original dans `index.html`, d'après la disposition de la
+vraie carte (photo de face sur thingz.co) ; aucune photo ni logo du fabricant (droits d'auteur et marque). Écran 4:3
+paysage ; définition réelle de l'écran non vérifiée.
