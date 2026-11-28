@@ -1,4 +1,4 @@
-EasyBloc Galaxia - V0.1
+EasyBloc Galaxia - V0.2
 =======================
 
 Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
@@ -28,4 +28,8 @@ Limites connues
 - Testé sans carte : voir ETAT_DU_PROJET.md, partie « À vérifier ».
 - Carte avec le micrologiciel MicroPython de Thingz uniquement (si la carte
   demande une mise à jour, la faire depuis play.thingz.co).
-- Wi-Fi, MQTT, sprites, modules Grove, moteurs et robots : prévus en V2.
+- Blocs V0.2 inspirés de la boîte à outils Galaxia de Vittascience : dessin à
+  l'écran, servomoteurs, buzzer, ruban Neopixel, ultrasons, DHT11/22, modules
+  simples (bouton, PIR, potentiomètre, relais...), Wi-Fi et page web.
+- Non pris en charge : modules qui demandent un pilote à copier sur la carte
+  (écrans LCD/OLED, capteurs de gaz, RFID, GPS, MQTT...).

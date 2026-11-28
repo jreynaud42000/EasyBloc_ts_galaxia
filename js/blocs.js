@@ -207,8 +207,8 @@
   py.g_broche_analogique = b => [`machine.ADC(machine.Pin(${nomBroche(b)}), atten=machine.ADC.ATTN_11DB).read()`, PO.CALL];
   py.g_broche_pwm = b => {
     const broche = nomBroche(b);
+    P.definitions_['mli_base'] = '_sorties_mli = {}';   // partagé avec les servomoteurs (blocs2.js)
     P.definitions_['def_pwm'] = [
-      '_sorties_mli = {}',
       'def regler_mli(broche, rapport, frequence=50):',
       '    sortie = _sorties_mli.get(broche)',
       '    if sortie is None:',
@@ -235,7 +235,7 @@
   py.g_note = b => [b.getFieldValue('NOTE'), PO.ATOMIC];
 
   py.g_radio_envoyer = b => { importer('radio'); return `radio.send(str(${pv(b, 'VALUE', "''")}))\n`; };
-  py.g_radio_message = () => ['message_radio', PO.ATOMIC];
+  py.g_radio_message = () => { P.definitions_['message_radio'] = "message_radio = ''"; return ['message_radio', PO.ATOMIC]; };
   py.g_radio_canal = b => { importer('radio'); return `radio.set_channel(${pv(b, 'CANAL', '1')})\n`; };
   py.g_radio_lire_canal = () => { importer('radio'); return ['radio.get_channel()', PO.CALL]; };
 

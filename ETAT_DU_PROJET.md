@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.1, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.2, 28/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -10,8 +10,9 @@
 | `index.html` | Page : bandeau, zone de blocs, simulateur, code, console |
 | `css/style.css` | Charte (bandeau orange, thème sombre par défaut, clair par `:root[data-theme="light"]`) |
 | `js/blocs.js` | Blocs Galaxia, générateur MicroPython (`genererPython`), générateur du simulateur (`genererSimulation`) |
+| `js/blocs2.js` | Blocs V0.2 (modèle : boîte à outils Galaxia de Vittascience) : dessin à l'écran, compteurs d'appuis, gestes, inclinaison, servomoteurs, buzzer, Neopixel, ultrasons, DHT, modules Grove simples, Wi-Fi, HTTP, conversion d'échelle |
 | `js/boite.js` | Boîte à outils (catégories) |
-| `js/simulateur.js` | Simulation : écran paysage 320×240 (console ou graphique), LED, boutons A/B, touches N/S/E/O, capteurs, son, radio, broches |
+| `js/simulateur.js` | Simulation : écran 160 × 128 dessiné au double (console, graphique ou dessin), LED, boutons A/B, touches N/S/E/O, capteurs, son, radio, broches |
 | `js/serie.js` | Web Serial : connexion, console, téléversement dans `code.py` par REPL brut |
 | `js/app.js` | Espace de travail, thèmes, fichiers (.json, export .py), sauvegarde automatique (localStorage) |
 | `app.py` / `lancer_projet.bat` | Serveur local sans cache, port 8031 |
@@ -27,6 +28,18 @@ accelerometer, compass, sound, radio, temperature, display`. Exemples : `led.set
 `radio.receive()`, `display.plot.add_point(v)`. Les broches passent par `machine` (`machine.Pin.P0`, etc.).
 L'éditeur officiel écrit le programme dans **code.py** par Web Serial : c'est aussi ce que fait EasyBloc.
 
+## Blocs V0.2 (d'après Vittascience, 28/11/2026)
+
+Repris de la boîte à outils Galaxia de fr.vittascience.com (blocs relevés, générateurs réécrits pour EasyBloc) :
+`display.raw.Text(x, y, texte, 0xRRGGBB).show(True)`, `display.raw.Rect(...)`, `led.set_red(v)`, `button_a.get_presses()`,
+`touch_n.get_touches()`, `accelerometer.current_gesture()`, `compass.calibrate()`. Écran : 160 × 128 pixels (valeur
+utilisée par le simulateur de Vittascience). Les modules externes utilisent les modules MicroPython standard
+(`machine`, `neopixel`, `dht`, `network`, `urequests`).
+
+Non repris, car il faut copier des pilotes sur la carte : écrans LCD/OLED Grove, LED chaînables, afficheur 4 chiffres,
+capteurs de gaz, BMP280, SHT, RFID, GPS, horloge RTC, Bluetooth série, UART, enregistrement de données, mail, MQTT,
+ThingSpeak, page web servie par la carte, IA, exceptions. À traiter en V3 si besoin.
+
 ## Vérifié (navigateur intégré, sans carte)
 
 - La page se charge sans erreur ; thèmes sombre et clair.
@@ -35,6 +48,8 @@ L'éditeur officiel écrit le programme dans **code.py** par Web Serial : c'est 
 - Simulation : programme principal, boucle, bouton B (événement), touche N (événement), geste, réception
   radio simulée, broches, LED. Code du simulateur compilé sans erreur pour un programme varié.
 - Le module `numbers` (absent de MicroPython) n'apparaît plus dans le code produit.
+- V0.2 : les 105 blocs de la boîte à outils, assemblés en un seul programme, produisent un code Python et un code de
+  simulation sans erreur ; simulation de l'écran dessiné, du ruban Neopixel, du servomoteur, de la LED et du Wi-Fi.
 
 ## À vérifier avec une vraie carte (non fait : pas de matériel)
 
@@ -44,7 +59,9 @@ L'éditeur officiel écrit le programme dans **code.py** par Web Serial : c'est 
 3. Plages réelles : LED (0–255 supposé), lumière, accélération (unité ?), champ magnétique, volume.
 4. Écran : `print()` en mode console, `display.plot.show()` / `display.console.show()`.
 5. Broches : numéros `machine.Pin.Px`, ADC (0–4095 supposé), MLI.
-6. Carte avec l'ancien micrologiciel CircuitPython : non prise en charge (blocs `machine` et `time.ticks_ms`).
+6. V0.2 : affichage de `display.raw` (police, effacement), présence de `neopixel`, `dht`, `urequests` dans le
+   micrologiciel, câblage des modules Grove (une broche signal par module).
+7. Carte avec l'ancien micrologiciel CircuitPython : non prise en charge (blocs `machine` et `time.ticks_ms`).
 
 ## Pas encore fait (V2)
 

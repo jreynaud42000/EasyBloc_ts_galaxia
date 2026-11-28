@@ -69,34 +69,39 @@ button.petit {
   border-radius: 6px; font: 12.5px/1.45 Consolas, 'Courier New', monospace; white-space: pre;
 }
 
-/* ---------- carte dessinée (maquette A : d'après la vraie carte, dessin original) ---------- */
-#carte { position: relative; width: 100%; max-width: 270px; margin: 0 auto; aspect-ratio: 300 / 480; }
-#carte svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-/* le canevas recouvre exactement la dalle noire (x 32, y 70, 236 × 178 dans le repère 300 × 480) */
-#sim-ecran { position: absolute; left: 10.667%; top: 14.583%; width: 78.667%; height: 37.083%; background: #000; }
-.pcb { fill: #151515; stroke: #000; stroke-width: 1; }
-.serigraphie { fill: #e6e6e6; font: 500 12px Consolas, 'Courier New', monospace; letter-spacing: 1px; }
-.serigraphie.titre { font-size: 15px; letter-spacing: 2px; }
-.serigraphie.grand { font-size: 20px; }
-.interrupteur { fill: #c8c8c8; stroke: #888; }
-.cadre-ecran { fill: #f1f1f1; }
-#sim-led { fill: #f4f4f4; stroke: #bdbdbd; stroke-width: 1.5; transition: fill .1s; }
-.trait { fill: none; stroke: #e6e6e6; stroke-width: 1.5; }
-.secteur { fill: rgba(255,255,255,.02); stroke: #e6e6e6; stroke-width: 1.5; cursor: pointer; transition: fill .08s; }
-.lettre { fill: #8d8d8d; font: 600 11px var(--font); text-anchor: middle; pointer-events: none; }
-[data-touche]:hover .secteur { fill: rgba(255,212,59,.18); }
-[data-touche].appuye .secteur { fill: rgba(255,212,59,.55); }
+/* ---------- carte dessinée (maquette A, rendu réaliste : dessin vectoriel original) ---------- */
+#carte { position: relative; width: 100%; max-width: 280px; margin: 0 auto; aspect-ratio: 300 / 480; }
+#carte > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* le canevas et la vitre recouvrent exactement la dalle (écran 5:4 : x 39, y 70, 222 × 178 dans le repère 300 × 480) */
+#sim-ecran, #carte .vitre { position: absolute; left: 13%; top: 14.583%; width: 74%; height: 37.083%; }
+#sim-ecran { background: #000; }
+#carte .vitre { pointer-events: none; }
+.serigraphie { fill: #ececec; font: 500 12px Consolas, 'Courier New', monospace; letter-spacing: 1px; }
+.serigraphie.titre { font-size: 15px; letter-spacing: 2.5px; }
+.serigraphie.grand { font: 400 21px var(--font); }
+.pointilles { fill: none; stroke: #d6d6d6; stroke-width: .8; stroke-dasharray: 1.5 2.5; }
+.pointilles-trait { fill: none; stroke: #8a8a8a; stroke-width: .8; stroke-dasharray: 1.5 3; }
+.trait-fin { fill: none; stroke: #e6e6e6; stroke-width: 1.2; }
+.cms rect { fill: #b98e35; stroke: #6b5221; stroke-width: .4; }
+.cms-noir rect { fill: #2c2c2c; stroke: #6d6d6d; stroke-width: .5; }
+.pastilles circle { fill: #d9b55a; }
+.patte { fill: #a7abb0; }
+.rivet { fill: #6e7378; }
+#sim-led { transition: fill .1s; }
+.trait { fill: none; stroke: #ececec; stroke-width: 1.6; }
+.secteur { fill: rgba(255,255,255,.015); stroke: #ececec; stroke-width: 1.6; cursor: pointer; transition: fill .08s; }
+.lettre { fill: #7d7d7d; font: 600 11px var(--font); text-anchor: middle; pointer-events: none; }
+[data-touche]:hover .secteur { fill: rgba(255,212,59,.16); }
+[data-touche].appuye .secteur { fill: rgba(255,212,59,.5); }
 [data-touche].appuye .lettre { fill: #151515; }
 [data-bouton] { cursor: pointer; }
-.socle { fill: #cfcfcf; stroke: #8a8a8a; }
-.capuchon { fill: #e8a317; stroke: #a86f00; stroke-width: 1.5; transition: fill .08s, transform .08s; transform-box: fill-box; transform-origin: center; }
-[data-bouton]:hover .capuchon { fill: #f2b434; }
-[data-bouton].appuye .capuchon { fill: #b97c00; transform: scale(.9); }
+.capuchon { transition: transform .08s, filter .08s; transform-box: fill-box; transform-origin: center; }
+[data-bouton]:hover .capuchon { filter: brightness(1.08); }
+[data-bouton].appuye .capuchon { transform: scale(.9); filter: brightness(.8); }
 [data-bouton]:focus, [data-touche]:focus { outline: none; }
 [data-bouton]:focus-visible .socle, [data-touche]:focus-visible .secteur { stroke: #4dabf7; stroke-width: 4; }
-.connecteur { fill: #c9a24a; }
-.doigts path { stroke: #a9842f; stroke-width: 3; }
-.trous circle { fill: var(--panneau); stroke: #e7cf8e; stroke-width: 3; }
+.doigts rect { fill: #c49a3e; opacity: .55; }
+.trous-vides circle { fill: var(--panneau); stroke: #6f6658; stroke-width: 1; }
 #sim-son { min-height: 18px; margin: 4px 0 8px; text-align: center; font-size: 12px; color: #e8a317; }
 @media (prefers-reduced-motion: reduce) { .capuchon, .secteur, #sim-led { transition: none; } }
 
@@ -114,6 +119,10 @@ summary { cursor: pointer; font-weight: 600; }
 details button { cursor: pointer; }
 #sim-broches { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .sim-broche { font-size: 12px; cursor: pointer; }
+#sim-neopixels { display: grid; gap: 4px; margin-top: 6px; }
+.sim-ruban { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 12px; }
+.sim-ruban span { margin-right: 4px; color: var(--texte-doux); }
+.sim-ruban i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #555; }
 .sim-vide { font-size: 12px; color: var(--texte-doux); }
 
 /* ---------- console ---------- */

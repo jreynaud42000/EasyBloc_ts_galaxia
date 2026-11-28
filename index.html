@@ -48,59 +48,180 @@
 
     <section id="simulateur" aria-label="Simulateur de la carte Galaxia">
       <h2>Simulation <span id="sim-etat" class="etat">Simulation arrêtée</span></h2>
-      <!-- Dessin original d'après la disposition de la vraie carte (vue de face) ; aucune image du fabricant. -->
+      <!-- Dessin vectoriel original d'après la disposition de la vraie carte (vue de face) :
+           aucune photo ni logo du fabricant. Rendu réaliste par dégradés, texture et ombres SVG. -->
       <div id="carte">
-        <svg viewBox="0 0 300 480" aria-hidden="false" role="group" aria-label="Carte Galaxia simulée">
-          <!-- LED couleur (dépasse en haut de la carte) -->
-          <rect id="sim-led" x="137" y="2" width="26" height="30" rx="8" />
-          <!-- circuit imprimé -->
-          <rect x="10" y="20" width="280" height="452" rx="10" class="pcb" />
-          <text x="28" y="50" class="serigraphie titre">GALAXIA</text>
-          <text x="196" y="50" class="serigraphie">SYSTÈME</text>
-          <rect x="252" y="32" width="26" height="26" rx="3" class="interrupteur" />
-          <circle cx="265" cy="45" r="8" fill="#2f63c9" />
-          <!-- écran : le canevas est posé par-dessus -->
-          <rect x="24" y="62" width="252" height="194" class="cadre-ecran" />
-          <rect x="32" y="70" width="236" height="178" fill="#000" />
+        <svg viewBox="0 0 300 480" role="group" aria-label="Carte Galaxia simulée">
+          <defs>
+            <linearGradient id="g-pcb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2a2a2c"/><stop offset=".45" stop-color="#151516"/><stop offset="1" stop-color="#0a0a0b"/>
+            </linearGradient>
+            <linearGradient id="g-reflet-pcb" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="f-grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="b"/>
+              <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+            <filter id="f-ombre" x="-20%" y="-10%" width="140%" height="130%">
+              <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".45"/>
+            </filter>
+            <filter id="f-ombre-petite" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#000" flood-opacity=".6"/>
+            </filter>
+            <linearGradient id="g-or" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f6e3a1"/><stop offset=".35" stop-color="#d9b55a"/><stop offset=".7" stop-color="#b98e35"/><stop offset="1" stop-color="#e6c877"/>
+            </linearGradient>
+            <radialGradient id="g-trou" cx=".5" cy=".4" r=".6">
+              <stop offset=".55" stop-color="#f4f1ea"/><stop offset=".8" stop-color="#bdb6a6"/><stop offset="1" stop-color="#8f877a"/>
+            </radialGradient>
+            <linearGradient id="g-acier" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f3f4f5"/><stop offset=".5" stop-color="#b9bdc2"/><stop offset="1" stop-color="#7d8288"/>
+            </linearGradient>
+            <radialGradient id="g-capuchon" cx=".38" cy=".32" r=".75">
+              <stop offset="0" stop-color="#ffe9b0"/><stop offset=".45" stop-color="#f0c35b"/><stop offset="1" stop-color="#b8841f"/>
+            </radialGradient>
+            <radialGradient id="g-capuchon-bleu" cx=".38" cy=".32" r=".75">
+              <stop offset="0" stop-color="#9cc0ff"/><stop offset=".5" stop-color="#2f63c9"/><stop offset="1" stop-color="#173a80"/>
+            </radialGradient>
+            <linearGradient id="g-led" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#d9d9d9"/><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#cfcfcf"/>
+            </linearGradient>
+            <linearGradient id="g-cadre" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fbfbfb"/><stop offset="1" stop-color="#d8d8d8"/>
+            </linearGradient>
+            <linearGradient id="g-nappe" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7a4a12"/><stop offset=".5" stop-color="#c98a2e"/><stop offset="1" stop-color="#8a5718"/>
+            </linearGradient>
+          </defs>
+
+          <!-- LED : dôme blanc diffusant ; sa couleur est posée par le simulateur -->
+          <g filter="url(#f-ombre-petite)">
+            <rect x="140" y="12" width="20" height="14" fill="#9a9a9a"/>
+            <path id="sim-led" d="M138 26 V12 a12 11 0 0 1 24 0 V26 Z" fill="url(#g-led)" stroke="#bcbcbc" stroke-width=".8"/>
+            <path d="M143 8 q3 -4 7 -4" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
+          </g>
+
+          <!-- circuit imprimé : vernis noir, grain, reflet -->
+          <g filter="url(#f-ombre)">
+            <rect x="10" y="22" width="280" height="450" rx="9" fill="url(#g-pcb)"/>
+          </g>
+          <rect x="10" y="22" width="280" height="450" rx="9" fill="#fff" filter="url(#f-grain)"/>
+          <rect x="10" y="22" width="280" height="450" rx="9" fill="url(#g-reflet-pcb)"/>
+          <rect x="10.5" y="22.5" width="279" height="449" rx="8.5" fill="none" stroke="#3a3a3c" stroke-width="1"/>
+
+          <!-- sérigraphie et petits composants -->
+          <text x="26" y="50" class="serigraphie titre">GALAXIA</text>
+          <rect x="22" y="34" width="86" height="22" rx="2" class="pointilles"/>
+          <text x="200" y="52" class="serigraphie">SYSTÈME</text>
+          <path d="M192 56 h52" class="trait-fin"/>
+          <g class="cms">
+            <rect x="116" y="38" width="8" height="4"/><rect x="176" y="38" width="8" height="4"/>
+            <rect x="122" y="48" width="4" height="8"/><rect x="172" y="48" width="4" height="8"/>
+            <rect x="276" y="100" width="4" height="8"/><rect x="276" y="114" width="4" height="8"/>
+            <rect x="160" y="262" width="8" height="4"/><rect x="130" y="404" width="8" height="4"/>
+          </g>
+          <g class="cms-noir"><rect x="132" y="40" width="10" height="6"/><rect x="152" y="40" width="10" height="6"/></g>
+          <g class="pastilles">
+            <circle cx="280" cy="140" r="2.2"/><circle cx="280" cy="150" r="2.2"/><circle cx="280" cy="160" r="2.2"/>
+            <circle cx="22" cy="400" r="2"/><circle cx="278" cy="404" r="2"/><circle cx="180" cy="246" r="1.6"/>
+          </g>
+          <path d="M40 262 h110 M120 404 h60 M186 270 v120" class="pointilles-trait"/>
+
+          <!-- bouton Système (décoratif) -->
+          <g filter="url(#f-ombre-petite)">
+            <rect x="251" y="31" width="28" height="28" rx="2" fill="url(#g-acier)"/>
+            <rect x="249" y="33" width="3" height="5" class="patte"/><rect x="278" y="33" width="3" height="5" class="patte"/>
+            <rect x="249" y="52" width="3" height="5" class="patte"/><rect x="278" y="52" width="3" height="5" class="patte"/>
+            <circle cx="265" cy="45" r="9" fill="url(#g-capuchon-bleu)"/>
+            <ellipse cx="262" cy="41.5" rx="3.5" ry="2" fill="#fff" opacity=".55"/>
+          </g>
+
+          <!-- écran : nappe, cadre blanc, dalle (le canevas et le reflet sont posés par-dessus) -->
+          <rect x="23" y="70" width="12" height="172" rx="1.5" fill="url(#g-nappe)"/>
+          <path d="M25 78 v156 M28 78 v156 M31 78 v156" stroke="#e0a64a" stroke-width=".6" opacity=".7"/>
+          <g filter="url(#f-ombre-petite)">
+            <rect x="31" y="62" width="238" height="194" rx="2" fill="url(#g-cadre)"/>
+          </g>
+          <rect x="37" y="68" width="226" height="182" fill="#1c1c1c"/>
+          <rect x="39" y="70" width="222" height="178" fill="#000"/>
+
           <!-- touches sensitives -->
-          <g class="pave" aria-label="Touches sensitives">
-            <circle cx="88" cy="330" r="64" class="trait" />
+          <g aria-label="Touches sensitives">
+            <circle cx="88" cy="330" r="64" class="trait"/>
             <g data-touche="n" role="button" tabindex="0" aria-label="Touche haut (N)">
-              <path class="secteur" d="M44.16 286.16 A62 62 0 0 1 131.84 286.16 L104.97 313.03 A24 24 0 0 0 71.03 313.03 Z" />
+              <path class="secteur" d="M44.16 286.16 A62 62 0 0 1 131.84 286.16 L104.97 313.03 A24 24 0 0 0 71.03 313.03 Z"/>
               <text x="88" y="296" class="lettre">N</text></g>
             <g data-touche="e" role="button" tabindex="0" aria-label="Touche droite (E)">
-              <path class="secteur" d="M131.84 286.16 A62 62 0 0 1 131.84 373.84 L104.97 346.97 A24 24 0 0 0 104.97 313.03 Z" />
+              <path class="secteur" d="M131.84 286.16 A62 62 0 0 1 131.84 373.84 L104.97 346.97 A24 24 0 0 0 104.97 313.03 Z"/>
               <text x="128" y="334" class="lettre">E</text></g>
             <g data-touche="s" role="button" tabindex="0" aria-label="Touche bas (S)">
-              <path class="secteur" d="M131.84 373.84 A62 62 0 0 1 44.16 373.84 L71.03 346.97 A24 24 0 0 0 104.97 346.97 Z" />
+              <path class="secteur" d="M131.84 373.84 A62 62 0 0 1 44.16 373.84 L71.03 346.97 A24 24 0 0 0 104.97 346.97 Z"/>
               <text x="88" y="372" class="lettre">S</text></g>
             <g data-touche="w" role="button" tabindex="0" aria-label="Touche gauche (O)">
-              <path class="secteur" d="M44.16 373.84 A62 62 0 0 1 44.16 286.16 L71.03 313.03 A24 24 0 0 0 71.03 346.97 Z" />
+              <path class="secteur" d="M44.16 373.84 A62 62 0 0 1 44.16 286.16 L71.03 313.03 A24 24 0 0 0 71.03 346.97 Z"/>
               <text x="48" y="334" class="lettre">O</text></g>
-            <circle cx="88" cy="330" r="22" class="trait" />
+            <circle cx="88" cy="330" r="22" class="trait"/>
           </g>
-          <!-- boutons A et B -->
-          <text x="196" y="292" class="serigraphie grand">A</text>
+
+          <!-- boutons A et B : interrupteurs métalliques à capuchon jaune -->
+          <path d="M206 272 a22 22 0 0 0 -6 14" class="trait-fin"/><text x="190" y="300" class="serigraphie grand">A</text>
+          <path d="M206 396 a22 22 0 0 1 -6 -14" class="trait-fin"/><text x="190" y="380" class="serigraphie grand">B</text>
           <g data-bouton="a" role="button" tabindex="0" aria-label="Bouton A">
-            <rect x="216" y="266" width="56" height="56" fill="transparent" />
-            <rect x="221" y="271" width="46" height="46" rx="3" class="socle" />
-            <circle cx="244" cy="294" r="15" class="capuchon" /></g>
-          <text x="196" y="382" class="serigraphie grand">B</text>
-          <g data-bouton="b" role="button" tabindex="0" aria-label="Bouton B">
-            <rect x="216" y="346" width="56" height="56" fill="transparent" />
-            <rect x="221" y="351" width="46" height="46" rx="3" class="socle" />
-            <circle cx="244" cy="374" r="15" class="capuchon" /></g>
-          <!-- connecteur doré à cinq trous -->
-          <rect x="10" y="418" width="280" height="54" class="connecteur" />
-          <g class="doigts">
-            <path d="M20 450 V472 M30 450 V472 M60 450 V472 M70 450 V472 M115 450 V472 M125 450 V472 M175 450 V472 M185 450 V472 M230 450 V472 M240 450 V472 M270 450 V472 M280 450 V472" />
+            <rect x="214" y="264" width="60" height="60" fill="transparent"/>
+            <g filter="url(#f-ombre-petite)">
+              <rect x="219" y="268" width="3" height="7" class="patte"/><rect x="266" y="268" width="3" height="7" class="patte"/>
+              <rect x="219" y="313" width="3" height="7" class="patte"/><rect x="266" y="313" width="3" height="7" class="patte"/>
+              <rect x="221" y="271" width="46" height="46" rx="3" fill="url(#g-acier)" class="socle"/>
+              <circle cx="226" cy="276" r="1.6" class="rivet"/><circle cx="262" cy="276" r="1.6" class="rivet"/>
+              <circle cx="226" cy="312" r="1.6" class="rivet"/><circle cx="262" cy="312" r="1.6" class="rivet"/>
+            </g>
+            <g class="capuchon"><circle cx="244" cy="294" r="15" fill="url(#g-capuchon)"/>
+              <ellipse cx="239" cy="288" rx="6" ry="3.5" fill="#fff" opacity=".45"/></g>
           </g>
-          <g class="trous">
-            <circle cx="45" cy="436" r="12" /><circle cx="97" cy="436" r="12" /><circle cx="150" cy="436" r="12" />
-            <circle cx="203" cy="436" r="12" /><circle cx="255" cy="436" r="12" />
+          <g data-bouton="b" role="button" tabindex="0" aria-label="Bouton B">
+            <rect x="214" y="344" width="60" height="60" fill="transparent"/>
+            <g filter="url(#f-ombre-petite)">
+              <rect x="219" y="348" width="3" height="7" class="patte"/><rect x="266" y="348" width="3" height="7" class="patte"/>
+              <rect x="219" y="393" width="3" height="7" class="patte"/><rect x="266" y="393" width="3" height="7" class="patte"/>
+              <rect x="221" y="351" width="46" height="46" rx="3" fill="url(#g-acier)" class="socle"/>
+              <circle cx="226" cy="356" r="1.6" class="rivet"/><circle cx="262" cy="356" r="1.6" class="rivet"/>
+              <circle cx="226" cy="392" r="1.6" class="rivet"/><circle cx="262" cy="392" r="1.6" class="rivet"/>
+            </g>
+            <g class="capuchon"><circle cx="244" cy="374" r="15" fill="url(#g-capuchon)"/>
+              <ellipse cx="239" cy="368" rx="6" ry="3.5" fill="#fff" opacity=".45"/></g>
+          </g>
+
+          <!-- connecteur doré : doigts et cinq trous métallisés -->
+          <path d="M10 420 H290 V463 a9 9 0 0 1 -9 9 H19 a9 9 0 0 1 -9 -9 Z" fill="url(#g-or)"/>
+          <g class="doigts">
+            <rect x="14" y="452" width="6" height="20"/><rect x="26" y="452" width="6" height="20"/>
+            <rect x="66" y="452" width="6" height="20"/><rect x="78" y="452" width="6" height="20"/>
+            <rect x="119" y="452" width="6" height="20"/><rect x="175" y="452" width="6" height="20"/>
+            <rect x="218" y="452" width="6" height="20"/><rect x="230" y="452" width="6" height="20"/>
+            <rect x="268" y="452" width="6" height="20"/><rect x="280" y="452" width="6" height="20"/>
+          </g>
+          <path d="M10 420 H290" stroke="#fff3c4" stroke-width="1" opacity=".7"/>
+          <g>
+            <circle cx="45" cy="438" r="13" fill="url(#g-trou)"/><circle cx="97" cy="438" r="13" fill="url(#g-trou)"/>
+            <circle cx="150" cy="438" r="13" fill="url(#g-trou)"/><circle cx="203" cy="438" r="13" fill="url(#g-trou)"/>
+            <circle cx="255" cy="438" r="13" fill="url(#g-trou)"/>
+          </g>
+          <g class="trous-vides">
+            <circle cx="45" cy="438" r="7.5"/><circle cx="97" cy="438" r="7.5"/><circle cx="150" cy="438" r="7.5"/>
+            <circle cx="203" cy="438" r="7.5"/><circle cx="255" cy="438" r="7.5"/>
           </g>
         </svg>
-        <canvas id="sim-ecran" width="320" height="240" aria-label="Écran de la carte"></canvas>
+        <canvas id="sim-ecran" width="320" height="256" aria-label="Écran de la carte"></canvas>
+        <!-- reflet de la vitre, au-dessus du canevas -->
+        <svg class="vitre" viewBox="0 0 222 178" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="g-vitre" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".38" stop-color="#fff" stop-opacity=".05"/>
+            <stop offset=".39" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient></defs>
+          <rect width="222" height="178" fill="url(#g-vitre)"/>
+        </svg>
       </div>
       <div id="sim-son" aria-live="polite"></div>
 
@@ -117,11 +238,13 @@
           <label>Lumière <input type="range" data-capteur="lumiere" min="0" max="255" value="120"><output data-sortie="lumiere"></output></label>
           <label>Température (°C) <input type="range" data-capteur="temperature" min="-10" max="50" value="21"><output data-sortie="temperature"></output></label>
           <label>Entrée analogique <input type="range" data-capteur="analogique" min="0" max="4095" value="2048"><output data-sortie="analogique"></output></label>
+          <label>Distance ultrasons (cm) <input type="range" data-capteur="distance" min="2" max="400" value="50"><output data-sortie="distance"></output></label>
+          <label>Humidité DHT (%) <input type="range" data-capteur="humidite" min="0" max="100" value="45"><output data-sortie="humidite"></output></label>
         </div>
         <p class="note">Plages indicatives : elles n'ont pas été mesurées sur une vraie carte.</p>
       </details>
       <details>
-        <summary>Gestes, radio et broches</summary>
+        <summary>Gestes, radio, broches et modules</summary>
         <div class="ligne">
           <select id="sim-geste" aria-label="Geste à simuler">
             <option value="shake">secouer</option><option value="face up">écran vers le haut</option>
@@ -136,6 +259,7 @@
           <button id="sim-radio-btn">Recevoir par radio</button>
         </div>
         <div id="sim-broches"></div>
+        <div id="sim-neopixels"></div>
       </details>
     </section>
 
@@ -153,7 +277,7 @@
     <pre id="console-texte" aria-live="polite"></pre>
   </section>
 
-  <footer>EasyBloc Galaxia V0.1 – Technologie Services – blocs inspirés de l'API Python de la carte Galaxia (Thingz)</footer>
+  <footer>EasyBloc Galaxia V0.2 – Technologie Services – blocs inspirés de l'API Python de la carte Galaxia (Thingz)</footer>
 
   <script src="lib/blockly/blockly_compressed.js"></script>
   <script src="lib/blockly/blocks_compressed.js"></script>
@@ -161,6 +285,7 @@
   <script src="lib/blockly/javascript_compressed.js"></script>
   <script src="lib/blockly/msg/fr.js"></script>
   <script src="js/blocs.js"></script>
+  <script src="js/blocs2.js"></script>
   <script src="js/boite.js"></script>
   <script src="js/simulateur.js"></script>
   <script src="js/serie.js"></script>

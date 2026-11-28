@@ -25,18 +25,29 @@
     boutons: { a: false, b: false }, boutonsVus: { a: false, b: false },
     touches: { n: false, s: false, e: false, w: false }, touchesVues: { n: false, s: false, e: false, w: false },
     capteurs: {}, broches: {}, entrees: {}, radio: [], chrono: 0,
+    objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', wifi: false,
   };
 
   let enCours = false, arretDemande = false, gestionnaires = {}, dernierePause = 0;
   let audio = null, oscillateur = null, gain = null, volume = 1;
 
   // ------------------------------------------------------------------ écran
-  // Écran paysage 4:3, comme celui de la carte (définition réelle non vérifiée).
-  const LARGEUR = 320, HAUTEUR = 240, POLICE = 18, MARGE = 8;
+  // Écran de la carte : 160 × 128 pixels, dessiné ici au double (320 × 256).
+  const LARGEUR = 320, HAUTEUR = 256, ECHELLE = 2, POLICE = 18, MARGE = 8;
   function dessiner() {
     const cv = $('#sim-ecran'); if (!cv) return;
     const c = cv.getContext('2d');
     c.fillStyle = '#000'; c.fillRect(0, 0, LARGEUR, HAUTEUR);
+    if (etat.mode === 'raw') {
+      c.textBaseline = 'top'; c.font = (8 * ECHELLE) + 'px Consolas, monospace';
+      for (const o of etat.objets) {
+        c.fillStyle = o.couleur;
+        if (o.type === 'rect') c.fillRect(o.x * ECHELLE, o.y * ECHELLE, o.l * ECHELLE, o.h * ECHELLE);
+        else c.fillText(o.texte, o.x * ECHELLE, o.y * ECHELLE);
+      }
+      c.textBaseline = 'alphabetic';
+      return;
+    }
     if (etat.mode === 'plot') {
       const [min, max] = etat.echelle, pts = etat.points;
       c.strokeStyle = '#444'; c.lineWidth = 1;
@@ -83,6 +94,16 @@
       bt.title = sortie ? 'Sortie écrite par le programme' : 'Entrée : cliquer pour basculer entre 0 et 1';
       if (!sortie) bt.onclick = () => { etat.entrees[n] = etat.entrees[n] ? 0 : 1; majBroches(); };
       zone.appendChild(bt);
+    }
+  }
+
+  function majNeopixels() {
+    const zone = $('#sim-neopixels'); if (!zone) return;
+    zone.innerHTML = '';
+    for (const [p, leds] of Object.entries(etat.neopixels)) {
+      const ligne = document.createElement('div'); ligne.className = 'sim-ruban';
+      ligne.innerHTML = `<span>${p}</span>` + leds.map(c => `<i style="background:${c};box-shadow:0 0 6px ${c === '#000000' ? 'transparent' : c}"></i>`).join('');
+      zone.appendChild(ligne);
     }
   }
 
@@ -133,7 +154,7 @@
       if (etat.mode === 'console') dessiner();
       window.EB_console && window.EB_console(t + '\n', 'sim');
     },
-    effacer() { etat.lignes = []; dessiner(); },
+    effacer() { etat.lignes = []; etat.objets = []; dessiner(); },
     mode(m) { etat.mode = m; dessiner(); },
     point(v) { etat.points.push(Number(v) || 0); if (etat.points.length > 60) etat.points.shift(); if (etat.mode === 'plot') dessiner(); },
     echelle(a, b) { etat.echelle = [Number(a) || 0, Number(b) || 0]; dessiner(); },
@@ -164,10 +185,48 @@
     radioCanal(n) { S.canalRadio = Math.round(Number(n) || 0); },
     chronoZero() { etat.chrono = performance.now(); },
     chrono(u) { const ms = Math.round(performance.now() - etat.chrono); return u === 'ms' ? ms : ms / 1000; },
+    texte,
+    afficherInfo(t) { window.EB_console && window.EB_console(t + '\n', 'sim'); },
+    ecranTexte(t, x, y, couleur) { etat.mode = 'raw'; etat.objets.push({ type: 'texte', texte: t, x: +x || 0, y: +y || 0, couleur }); limiterObjets(); dessiner(); },
+    ecranRect(x, y, l, h, couleur) { etat.mode = 'raw'; etat.objets.push({ type: 'rect', x: +x || 0, y: +y || 0, l: +l || 0, h: +h || 0, couleur }); limiterObjets(); dessiner(); },
+    ledComposante(c, v) { etat.led[{ red: 0, green: 1, blue: 2 }[c]] = Math.round(borne(v, 0, 255)); majLed(); },
+    appuis(id) { const n = etat.appuis[id]; etat.appuis[id] = 0; return n; },
+    contacts(id) { const n = etat.contacts[id]; etat.contacts[id] = 0; return n; },
+    gesteActuel() { return etat.geste; },
+    inclinaison(axe) {
+      const x = S.capteur('acc_x'), y = S.capteur('acc_y'), z = S.capteur('acc_z');
+      const r = axe === 'pitch' ? Math.atan2(y, -z) : Math.atan2(x, Math.sqrt(y * y + z * z));
+      return r * 180 / Math.PI;
+    },
+    mliArreter(p) { delete etat.broches[p]; majBroches(); },
+    servo(p, a) { etat.broches[p] = 'servo ' + Math.round(borne(a, 0, 180)) + '°'; majBroches(); },
+    servoContinu(p, v) { etat.broches[p] = 'servo ' + Math.round(borne(v, -100, 100)) + ' %'; majBroches(); },
+    async buzzer(p, f, d) {
+      etat.broches[p] = 'buzzer ' + Math.round(f) + ' Hz'; majBroches(); son(f);
+      try { await S.attendre(d); } finally { son(0); etat.broches[p] = 0; majBroches(); }
+    },
+    npDefinir(p, n) { etat.neopixels[p] = new Array(Math.max(0, Math.min(300, Math.round(n) || 0))).fill('#000000'); majNeopixels(); },
+    npLed(p, i, c) {
+      const r = etat.neopixels[p]; if (!r) throw new Error(`ruban Neopixel sur ${p} non défini`);
+      i = Math.round(i); if (i < 0 || i >= r.length) throw new Error(`LED n° ${i} hors du ruban (0 à ${r.length - 1})`);
+      r[i] = c; majNeopixels();
+    },
+    npTout(p, c) { const r = etat.neopixels[p]; if (!r) throw new Error(`ruban Neopixel sur ${p} non défini`); r.fill(c); majNeopixels(); },
+    wifiConnecte: false,
+    async wifiConnecter(ssid) { S.afficherInfo(`[Wi-Fi simulé] connexion à « ${ssid} »…`); await S.attendre(500); S.wifiConnecte = true; S.afficherInfo('[Wi-Fi simulé] connecté, adresse 192.168.1.42'); },
+    wifiIp() { return S.wifiConnecte ? '192.168.1.42' : '0.0.0.0'; },
+    async httpGet(url) { S.afficherInfo(`[Wi-Fi simulé] requête vers ${url} : non envoyée en simulation`); await S.attendre(200); return '(page simulée)'; },
     sur(evt, f) { (gestionnaires[evt] = gestionnaires[evt] || []).push({ f, actif: false }); },
   };
 
+  function limiterObjets() { if (etat.objets.length > 400) etat.objets.splice(0, etat.objets.length - 400); }
+
   function declencher(evt) {
+    if (evt.startsWith('geste_')) {
+      etat.geste = evt.slice(6);
+      clearTimeout(declencher.minuterie);
+      declencher.minuterie = setTimeout(() => { etat.geste = ''; }, 1000);
+    }
     if (!enCours) return;
     for (const h of gestionnaires[evt] || []) {
       if (h.actif) continue;      // comme sur la carte : pas de deuxième exécution simultanée
@@ -184,11 +243,13 @@
 
   function reinitialiser() {
     son(0);
-    Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [] });
+    Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [],
+      objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '' });
+    S.wifiConnecte = false;
     etat.boutonsVus = { a: false, b: false }; etat.touchesVues = { n: false, s: false, e: false, w: false };
     S.messageRadio = ''; S.canalRadio = 1; volume = 1; etat.chrono = performance.now();
     gestionnaires = {};
-    majLed(); majBroches(); dessiner();
+    majLed(); majBroches(); majNeopixels(); dessiner();
   }
 
   async function lancer(code) {
@@ -220,7 +281,8 @@
   // ------------------------------------------------------------------ liaison avec la page
   function appui(el, table, vues, prefixe) {
     const id = el.dataset[prefixe === 'bouton' ? 'bouton' : 'touche'];
-    const bas = e => { e.preventDefault(); if (table[id]) return; table[id] = true; vues[id] = true; el.classList.add('appuye'); declencher(prefixe + '_' + id); };
+    const bas = e => { e.preventDefault(); if (table[id]) return; table[id] = true; vues[id] = true;
+      (prefixe === 'bouton' ? etat.appuis : etat.contacts)[id]++; el.classList.add('appuye'); declencher(prefixe + '_' + id); };
     const haut = () => { table[id] = false; el.classList.remove('appuye'); };
     el.addEventListener('pointerdown', bas);
     el.addEventListener('pointerup', haut);
