@@ -1,0 +1,2066 @@
+    /* Theme clair/sombre : variables pour les grandes surfaces (barre d'outils,
+       panneaux lateraux, panneau de code, champs de saisie sur fond sombre) —
+       pas pour les couleurs "d'appareil" (carte micro:bit,
+       DEL, bezel du joystick...), qui representent quelque chose de reel et
+       restent donc fixes quel que soit le theme, comme les couleurs des
+       boutons d'action. Sombre par defaut (etat actuel du projet) ; le clair
+       est le nouveau venu, applique via [data-theme="light"] sur <html>.
+       Choix persiste en localStorage, applique avant le premier rendu (voir
+       le petit <script> juste avant </head>) pour eviter un flash. */
+    :root {
+      --fond-page: #f4f4f4;
+      --fond-chrome: #303030;
+      --fond-chrome-profond: #1c1c1c;
+      --texte-chrome: #ffffff;
+      --fond-saisie: #202020;
+      --texte-saisie: #e6e6e6;
+      --bordure-chrome: #555555;
+      --fond-code: #1e1e1e;
+      --texte-code: #d4d4d4;
+    }
+    :root[data-theme="light"] {
+      --fond-page: #f4f4f4;
+      --fond-chrome: #ececec;
+      --fond-chrome-profond: #cfcfcf;
+      --texte-chrome: #1c1c1c;
+      --fond-saisie: #ffffff;
+      --texte-saisie: #303030;
+      --bordure-chrome: #c8c8c8;
+      --fond-code: #ffffff;
+      --texte-code: #24292e;
+    }
+    /* Contraste eleve : meme principe que le theme clair/sombre, en plus —
+       orthogonal (les deux se combinent : sombre+eleve, clair+eleve). Pousse
+       les memes variables vers le noir/blanc pur plutot que des teintes
+       intermediaires, et epaissit les bordures pour qu'elles restent
+       visibles une fois les nuances aplaties. Toujours pas les couleurs
+       "d'appareil" : la carte micro:bit ne devient pas plus
+       "accessible" en changeant sa couleur, ce n'est pas du texte a lire. */
+    :root[data-contrast="high"] {
+      --fond-chrome: #000000;
+      --fond-chrome-profond: #000000;
+      --texte-chrome: #ffffff;
+      --fond-saisie: #000000;
+      --texte-saisie: #ffffff;
+      --bordure-chrome: #ffffff;
+      --fond-code: #000000;
+      --texte-code: #ffffff;
+    }
+    :root[data-theme="light"][data-contrast="high"] {
+      --fond-chrome: #ffffff;
+      --fond-chrome-profond: #ffffff;
+      --texte-chrome: #000000;
+      --fond-saisie: #ffffff;
+      --texte-saisie: #000000;
+      --bordure-chrome: #000000;
+      --fond-code: #ffffff;
+      --texte-code: #000000;
+    }
+    :root[data-contrast="high"] #toolbar,
+    :root[data-contrast="high"] .menu-panneau,
+    :root[data-contrast="high"] #panneau-options {
+      border-color: var(--bordure-chrome);
+      border-style: solid;
+      border-width: 2px;
+    }
+    :root[data-contrast="high"] #toolbar { border-width: 0 0 2px 0; }
+    /* Contraste eleve, suite : les blocs eux-memes (image de reference
+       fournie par l'utilisateur) — noir avec un simple contour blanc, plutot
+       que remplis de la couleur de leur categorie. Blockly peint chaque bloc
+       avec des attributs SVG directs (fill="...", stroke="none" poses par
+       bloc, pas des classes ou des variables) : une regle CSS l'emporte quand
+       meme, un attribut de presentation SVG etant la source de plus basse
+       priorite de la cascade — inutile de toucher au JS qui construit les
+       blocs. .blocklyPathDark/.blocklyPathLight sont les couches de relief
+       (ombre/reflet) qui donnent l'effet 3D habituel ; en contraste eleve,
+       cet effet est justement ce qui doit disparaitre au profit d'un simple
+       contour net. */
+    :root[data-contrast="high"] .blocklyPath {
+      fill: #000000 !important;
+      stroke: #ffffff !important;
+      stroke-width: 3px !important;
+    }
+    :root[data-contrast="high"] .blocklyPathDark { fill: #000000 !important; }
+    :root[data-contrast="high"] .blocklyPathLight { stroke: #ffffff !important; fill: none !important; }
+    :root[data-contrast="high"] .blocklyText { fill: #ffffff !important; }
+    :root[data-contrast="high"] .blocklyEditableText > .blocklyPath,
+    :root[data-contrast="high"] .blocklyNonEditableText > .blocklyPath {
+      fill: #000000 !important; stroke: #ffffff !important;
+    }
+    :root[data-contrast="high"] .blocklyEditableText > .blocklyText,
+    :root[data-contrast="high"] .blocklyNonEditableText > .blocklyText { fill: #ffffff !important; }
+    body { margin: 0; padding: 0; font-family: var(--font, 'Segoe UI', Arial, sans-serif); display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--fond-page);}
+    /* Police unique de l'interface : Segoe UI (repli Arial). Les boutons, champs et listes ne l'heritent pas tout seuls ;
+       le code (Consolas / monospace) et les dessins de la carte micro:bit gardent leurs polices propres (regles plus precises). */
+    button, input, select, textarea { font-family: inherit; }
+    /* ═══════════════════════════════════════════════════════════════════════
+       BANDEAU DU HAUT — identique a celui de la version Arduino R4 (EasyBloc / Technologie Services).
+       Seule l'apparence change : les id et les fonctions de ce logiciel sont conserves
+       (#toolbar, #btn-annuler, #btn-envoyer, menu-*-btn...). Le comportement des boutons
+       a etiquette variable (Afficher / Masquer...) est assure par bandeau.js.
+       Couleurs : turquoise (clair), turquoise fonce (sombre), noir (contraste eleve).
+       ═══════════════════════════════════════════════════════════════════════ */
+    :root {
+      --bandeau: #ff5501; --bandeau-sombre: #d94700; --accent: #ff5501; --accent-fonce: #b33a00; --top-h: 44px;   /* charte Technologie Services : bandeau orange (clair #ff5501, sombre un peu plus profond), filet bas orange fonce */
+      --font: 'Inter', 'Segoe UI', Arial, sans-serif;   /* police Inter (lib/polices), comme la version Arduino R4 */
+      --btn-green: #4caa3c; --btn-green-h: #3d8e2f;
+      /* Couleur du bandeau pour les textes poses sur fond blanc (cadre du nom, numero de carte) et les titres et boutons
+         principaux des fenetres : violet du degrade Educatech, le bandeau affiche (choix de l'utilisateur, nov. 2026 ;
+         contraste 8,8 sur blanc). Themes de saison : couleur de leur bandeau ; contraste eleve : noir. */
+      --couleur-bandeau: #6a2c91;
+    }
+    :root:not([data-theme="light"]) { --couleur-bandeau: var(--bandeau-sombre); }
+    :root[data-contrast="high"] { --couleur-bandeau: #000; }
+
+    #toolbar {
+      min-height: var(--top-h); box-sizing: border-box; position: relative;
+      background: var(--bandeau); color: #fff; border-bottom: 3px solid var(--couleur-bandeau);   /* filet de la couleur du bandeau : plus de liseré orange fonce */
+      /* JAMAIS sur deux lignes, comme la version Arduino R4 : quand la place manque, le bandeau se compacte par paliers
+         (bandeau.js, classes .compact-1 a .compact-5). Pas d'overflow: hidden, qui couperait les menus deroulants. */
+      display: flex; align-items: center; flex-wrap: nowrap; gap: 4px 2px;
+      padding: 3px 6px; flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25); z-index: 100; font-family: var(--font);
+    }
+    :root:not([data-theme="light"]) #toolbar { background: var(--bandeau-sombre); }
+    :root[data-contrast="high"] #toolbar { background: #000; }
+
+    .tb-btn {
+      display: flex; align-items: center; gap: 4px;
+      padding: 5px 6px; margin: 0; border: none; background: transparent; color: #fff;
+      cursor: pointer; border-radius: 4px; font-size: 13px; font-weight: normal;
+      font-family: var(--font); white-space: nowrap; transition: background 0.15s;
+    }
+    .tb-btn:hover { background: rgba(255,255,255,0.15); }
+    .tb-btn svg { flex-shrink: 0; }
+    .tb-btn:disabled, .tb-btn:disabled:hover { opacity: 0.45; cursor: not-allowed; background: transparent; }
+    /* Fonction activee (console, simulation, code, IA affiches : classe .inactif absente) : liseré blanc sous le bouton. */
+    #btn-vue-ia:not(.inactif) { box-shadow: inset 0 -3px 0 #fff; border-radius: 4px 4px 0 0; }
+    /* Capture, Console, Simulation, Code : icones plus grandes (variante B choisie par l'utilisateur, nov. 2026) ; panneau
+       ouvert = pastille claire. Capture : icone seule. Console, Simulation, Code : icone ET nom tant que la place suffit,
+       icone seule des le palier 2 (zoom fort ou fenetre etroite, demande de l'utilisateur, nov. 2026). Le nom reste dans la
+       bulle (title) et pour les lecteurs d'ecran (aria-label). */
+    #capture-ecran-btn, #btn-vue-console, #btn-vue-simu, #btn-vue-code {
+      height: 36px; justify-content: center; border-radius: 6px; }
+    #capture-ecran-btn { width: 38px; padding: 0; }
+    #btn-vue-console, #btn-vue-simu, #btn-vue-code { padding: 0 10px; gap: 6px; }
+    #capture-ecran-btn .tb-libelle { display: none; }
+    #capture-ecran-btn svg, #btn-vue-console svg, #btn-vue-simu svg, #btn-vue-code svg { width: 20px; height: 20px; }
+    #btn-vue-console:not(.inactif), #btn-vue-simu:not(.inactif), #btn-vue-code:not(.inactif) { background: rgba(255,255,255,0.22); }
+    #btn-vue-console:not(.inactif):hover, #btn-vue-simu:not(.inactif):hover, #btn-vue-code:not(.inactif):hover { background: rgba(255,255,255,0.3); }
+    :root[data-contrast="high"] #btn-vue-console:not(.inactif), :root[data-contrast="high"] #btn-vue-simu:not(.inactif),
+    :root[data-contrast="high"] #btn-vue-code:not(.inactif) { background: transparent; box-shadow: inset 0 0 0 2px #fff; }
+    .tb-sep { width: 1px; height: 24px; background: rgba(255,255,255,0.25); margin: 0 2px; }
+    /* Icones SVG au trait des menus du bandeau (a la place des emojis, comme la version Arduino R4) : couleur du texte. */
+    .tb-dropdown-menu .ic-menu { vertical-align: -2px; margin-right: 7px; flex-shrink: 0; }
+    #toolbar > * { flex-shrink: 0; }
+    #toolbar > #tb-nomfichier { flex-shrink: 1; min-width: 80px; }
+    /* Paliers de compactage du bandeau (bandeau.js choisit le plus petit qui suffit ; ils se cumulent), comme la version
+       Arduino R4 : 1 = boutons plus serres, nom plus court ; 2 = Capture, console, simulation, code en icones seules (la
+       bulle donne le nom) ; 3 = IA et Radio en icones, selecteur de carte plus etroit ; 4 = Fichier et Aide reduits a leur
+       icone, logo masque ; 5 = Televerser et Lancer la simulation en icones (dernier recours, tres petit ecran). */
+    #toolbar.compact-1 .tb-btn { padding: 5px 4px; }
+    #toolbar.compact-1 #capture-ecran-btn { padding: 0; width: 34px; }
+    #toolbar.compact-1 #btn-vue-console, #toolbar.compact-1 #btn-vue-simu, #toolbar.compact-1 #btn-vue-code { padding: 0 6px; }
+    #toolbar.compact-2 #btn-vue-console, #toolbar.compact-2 #btn-vue-simu, #toolbar.compact-2 #btn-vue-code { padding: 0; width: 34px; }
+    #toolbar.compact-1 .tb-sep { margin: 0 1px; }
+    #toolbar.compact-1 #tb-nomfichier { max-width: 170px; }
+    #toolbar.compact-2 .tb-libelle { display: none; }
+    #toolbar.compact-3 .tb-libelle-2 { display: none; }
+    #toolbar.compact-3 #port-select { max-width: 110px; }
+    #toolbar.compact-4 .tb-libelle-3 { display: none; }
+    #toolbar.compact-4 #tb-logo { display: none; }
+    #toolbar.compact-4 #tb-nomfichier { max-width: 130px; }
+    #toolbar.compact-5 .tb-libelle-5 { display: none; }
+    #btn-radio-multi[hidden] { display: none; }   /* .tb-btn impose display: flex (bouton cache dans le multi-editeur) */
+
+    /* Logo (accessoire : le fichier logo.png actuel est conserve) */
+    /* Logo directement sur le bandeau, sans pastille blanche, dans ses couleurs d'origine (choix de l'utilisateur). */
+    #tb-logo { display: flex; align-items: center; padding: 3px 6px; margin-right: 2px; flex-shrink: 0; }
+    /* Contraste eleve : bandeau noir, le texte noir du logo y disparaitrait ; la pastille blanche reste dans ce mode seul. */
+    :root[data-contrast="high"] #tb-logo { background: #fff; border-radius: 5px; }
+    #tb-logo img { height: 24px; width: auto; display: block; }
+    /* Multi-editeur radio : numero de la carte (bandeau.js) */
+    #tb-carte { flex-shrink: 0; margin: 0 4px; padding: 3px 9px; border-radius: 999px; background: #fff; color: var(--couleur-bandeau);
+      font-weight: 700; font-size: 13px; white-space: nowrap; }
+
+    /* Nom du fichier : encadre blanc, texte de la couleur du bandeau (champ de saisie : un clic permet de le renommer) */
+    #tb-nomfichier {
+      max-width: 240px; background: #fff; color: var(--couleur-bandeau); font-weight: 700;
+      padding: 4px 10px; margin: 0 2px; border: 2px solid #fff; border-radius: 5px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); cursor: text;
+    }
+    #tb-nomfichier:hover { background: #f4eef8; border-color: #f4eef8; }   /* teinte tres claire du violet du bandeau */
+    /* Largeur du champ ajustee au nom par bandeau.js (cadre de 80 a 240 px, comme le modele) ; un nom trop long est coupe
+       par « … » et la bulle le montre en entier. */
+    #nom-fichier {
+      width: 84px; max-width: 100%; min-width: 0; border: none; outline: none; background: transparent;
+      color: inherit; font: inherit; font-weight: 700; padding: 0; margin: 0; text-overflow: ellipsis;
+    }
+    #nom-fichier::placeholder { color: var(--couleur-bandeau); opacity: 0.6; font-weight: 600; }
+
+    /* Menus deroulants */
+    .tb-dropdown { position: relative; }
+    .tb-dropdown-menu {
+      display: none; position: absolute; top: calc(100% + 4px); left: 0;
+      background: #fff; color: #333; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      min-width: 160px; z-index: 1000; overflow: hidden;
+    }
+    .tb-dropdown-menu.visible, .tb-dropdown-menu.open { display: block; }
+    .tb-dropdown-menu button {
+      display: block; width: 100%; text-align: left; padding: 8px 14px; margin: 0; border: none; background: none;
+      cursor: pointer; font-size: 13px; font-weight: normal; font-family: var(--font); color: #333; border-radius: 0; white-space: nowrap;
+    }
+    .tb-dropdown-menu button[hidden] { display: none; }   /* sinon « display: block » ci-dessus affiche les boutons masques */
+    .tb-dropdown-menu button:hover { background: #f0f0f0; }
+    .tb-dropdown-menu button:disabled, .tb-dropdown-menu button:disabled:hover { color: #999; background: none; cursor: not-allowed; }
+    .menu-titre { padding: 8px 14px 3px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+    .menu-trait { border: 0; border-top: 1px solid rgba(128,128,128,0.3); margin: 4px 10px; }   /* menu Fichier : charger / telecharger */
+    .tb-dropdown-menu button.choisi { font-weight: 700; color: var(--accent-fonce); }
+    .tb-dropdown-menu button.choisi::after { content: '  ✓'; }
+    #menu-affichage-panneau { left: 0; min-width: 190px; }
+    #menu-aide-panneau { left: auto; right: 0; min-width: 230px; }
+    /* Langue : drapeau SVG (pas d'emoji), menu ouvert vers la gauche */
+    #btn-langue { display: inline-flex; align-items: center; gap: 4px; }
+    #menu-langue { left: auto; right: 0; min-width: 150px; }
+    #menu-langue button { display: flex; align-items: center; gap: 8px; }
+    .drapeau { width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); flex: 0 0 auto; }     /* Aide : tout a droite, s'ouvre vers la gauche */
+
+    /* Selecteur de carte (non disponible sur micro:bit : grise), pousse a droite */
+    #port-group {
+      margin-left: auto; display: flex; align-items: center; gap: 4px; padding: 3px 6px;
+      background: rgba(255,255,255,0.12); border-radius: 4px; color: #fff;
+    }
+    #port-select {
+      background: #fff; color: #333; border: none; border-radius: 3px; padding: 4px 6px;
+      font-family: var(--font); font-size: 12px; max-width: 90px; text-overflow: ellipsis; cursor: pointer;
+    }
+    #port-select:disabled, #port-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
+    #port-refresh { display: flex; align-items: center; justify-content: center; background: transparent; border: none; color: #fff;
+      cursor: pointer; padding: 3px; margin: 0; border-radius: 3px; }
+
+    #port-refresh.occupe svg { animation: tb-tourne 0.8s linear infinite; }
+    @keyframes tb-tourne { to { transform: rotate(360deg); } }
+    /* Televerser (= « Envoyer sur la carte ») : bouton plein bleu */
+    #btn-envoyer { margin-left: 2px; background: #1c7ed6; color: #fff; padding: 6px 11px; font-size: 14px; font-weight: 700; }
+    #btn-envoyer:hover { background: #1864ab; }
+    #btn-envoyer:disabled, #btn-envoyer:disabled:hover { background: #1c7ed6; }
+
+    /* Lancer la simulation : bouton plein vert, rouge « Arreter » pendant la simulation */
+    #tb-lancer {
+      margin-left: 2px; background: var(--btn-green); padding: 6px 12px; border-radius: 4px; font-weight: 600; font-size: 14px;
+      border: none; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.15s;
+    }
+    #tb-lancer:hover { background: var(--btn-green-h); }
+    #tb-lancer.running { background: #c0392b; }
+    #tb-lancer.running:hover { background: #a5322a; }
+
+    /* Version : derniere ligne du menu Aide, discrete, separee des entrees par un filet. */
+    .menu-version { padding: 7px 14px 8px; border-top: 1px solid rgba(128,128,128,0.35); font-size: 11.5px;
+        color: #888; white-space: nowrap; cursor: default; user-select: text; }
+
+    /* Voyant de connexion de la carte (bouton Console) : anneau vide = non connectee, disque plein vert = connectee.
+       La forme change en plus de la couleur (lisible sans distinguer les teintes). */
+    .voyant { display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%;
+              border: 2px solid rgba(255,255,255,0.75); background: transparent; flex-shrink: 0; }
+    .voyant.connecte { background: #4cd964; border-color: #fff; box-shadow: 0 0 0 2px #1a7a2e; }
+    /* Theme sombre / contraste eleve (regles du bandeau) */
+    :root:not([data-theme="light"]) .tb-dropdown-menu { background: #2a2c31; color: #e6e6e6; }
+    :root:not([data-theme="light"]) .tb-dropdown-menu button { color: #e6e6e6; }
+    :root:not([data-theme="light"]) .tb-dropdown-menu button:hover { background: #3a3d43; }
+    :root:not([data-theme="light"]) .tb-dropdown-menu button.choisi { color: #ff7a33; }
+    :root:not([data-theme="light"]) .tb-dropdown-menu button:disabled { color: #777; background: none; }
+    :root[data-contrast="high"] .tb-btn { font-weight: 600; }
+    :root[data-contrast="high"] .tb-btn:hover { background: #fff; color: #000; }
+    :root[data-contrast="high"] #tb-nomfichier { box-shadow: none; }
+    :root[data-contrast="high"] #btn-envoyer { background: #fff; color: #000; border: 2px solid #fff; }
+    :root[data-contrast="high"] #btn-envoyer:hover { background: #ddd; }
+    button { padding: 8px 16px; cursor: pointer; font-weight: bold; border-radius: 4px; border: none; background: #cf4400; color: white; transition: 0.2s; margin-right: 10px;}
+    button:hover { background: #b33a00; }
+    /* Zone de message : on y lit la cause réelle d'un échec, plutôt qu'une
+       alerte générique qui masquerait le vrai problème. */
+    /* Replier un panneau rend sa largeur a la zone de blocs : c'est le remede
+       le plus direct quand le tiroir de la boite a outils prend toute la place. */
+    .btn-vue { background: #4a4a4a; font-weight: normal; font-size: 13px; padding: 7px 12px; }
+    .btn-vue:hover { background: #5e5e5e; }
+    .btn-vue.inactif { background: #2a2a2a; color: #8c8c8c; }
+    .btn-vue.actif { background: #cf4400; color: #fff; }
+    .btn-vue.actif:hover { background: #b33a00; }
+    .btn-vue:disabled, .btn-vue:disabled:hover { background: #2a2a2a; color: #8c8c8c; cursor: not-allowed; }
+    /* Le bouton du panneau administrateur reste cache tant que le raccourci
+       secret (Ctrl+Alt+Maj+A) n'a pas ete utilise : voir activerAdmin() dans
+       un.js. Pas une vraie protection, juste evite qu'un eleve tombe dessus. */
+    /* Rouge et non le gris des autres boutons btn-vue : puisqu'il ne
+       s'affiche que pour l'administrateur, autant qu'il saute aux yeux plutot
+       que de se fondre avec le reste de la barre. */
+    #btn-options { font-size: 16px; padding: 5px 11px; display: none; background: #e74c3c; }
+    #btn-options:hover { background: #c0392b; }
+
+    /* Panneau administrateur : categories, sous-menus, libelles de blocs. */
+    #voile-options { position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+                     display: none; align-items: center; justify-content: center; z-index: 1000; }
+    #voile-options.ouvert { display: flex; }
+    #panneau-options { background: var(--fond-code); color: var(--texte-chrome); border-radius: 8px;
+                       padding: 18px 20px; min-width: 380px; max-width: 460px; max-height: 80vh;
+                       overflow-y: auto; box-shadow: 0 8px 30px rgba(0,0,0,0.5); }
+    #panneau-options h3 { margin: 0 0 10px 0; color: #ff7a33; font-size: 14px;
+                          text-transform: uppercase; }
+    #panneau-options p { margin: 0 0 12px 0; font-size: 12px; color: #b8b8b8; max-width: 40ch; }
+    #panneau-options .actions { display: flex; gap: 8px; }
+    #panneau-options .actions button { margin: 0; font-size: 13px; padding: 7px 12px; }
+    /* Fenetre d'envoi sur la carte, comme la version Arduino R4 (STYLE_PROGRESSION de r4-televersement.js, nov. 2026) :
+       au milieu de l'ecran, fond legerement grise (noir a 28 %) qui bloque les clics pendant l'envoi, barre par etapes,
+       bouton « Annuler le televersement » ; une fois fini, elle disparait seule (3 s, 6 s en cas d'erreur) et un clic
+       sur le fond la ferme tout de suite. Au-dessus de tout (les menus de Blockly montent tres haut). */
+    #voile-envoi { position: fixed; inset: 0; background: rgba(0,0,0,0.28); transition: opacity .4s;
+                   display: none; align-items: center; justify-content: center; z-index: 200000; }
+    #voile-envoi.ouvert { display: flex; }
+    #voile-envoi.fini { cursor: pointer; }
+    #voile-envoi.disparait { opacity: 0; }
+    #fenetre-envoi { width: min(420px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px; cursor: default;
+                     background: #fff; color: #222; border: 1px solid #d0d7de; border-radius: 8px;
+                     box-shadow: 0 10px 30px rgba(0,0,0,.25); font-size: 13px; font-family: var(--font); }
+    #fenetre-envoi .tete { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-weight: 600; }
+    #envoi-pourcent { white-space: nowrap; }
+    #envoi-barre { height: 12px; background: #e9ecef; border-radius: 6px; overflow: hidden; }
+    #envoi-remplissage { height: 100%; width: 0%; background: var(--couleur-bandeau); border-radius: 6px; transition: width .25s linear; }
+    #fenetre-envoi .etapes { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11.5px; color: #777; }
+    #fenetre-envoi .etapes .faite { color: #2b8a3e; font-weight: 600; }
+    #fenetre-envoi .etapes .active { color: #222; font-weight: 600; }
+    #envoi-phase { margin: 8px 0 0; min-height: 1.3em; }
+    #fenetre-envoi.ok #envoi-remplissage { background: #2b8a3e; }
+    #fenetre-envoi.erreur #envoi-remplissage { background: #c92a2a; }
+    #fenetre-envoi.erreur .tete, #fenetre-envoi.erreur #envoi-phase { color: #c92a2a; }
+    #fenetre-envoi.annule #envoi-remplissage { background: #868e96; }
+    #fenetre-envoi.annule #envoi-pourcent { display: none; }
+    #envoi-annuler { display: block; margin: 10px 0 0 auto; min-height: 32px; padding: 6px 14px; border: 1px solid #c92a2a;
+                     border-radius: 6px; background: #fff; color: #c92a2a; font: inherit; font-weight: 600; cursor: pointer;
+                     transition: background-color .15s, color .15s; }
+    #envoi-annuler:hover { background: #c92a2a; color: #fff; }
+    #envoi-annuler:focus-visible { outline: 2px solid #1c7ed6; outline-offset: 2px; }
+    #envoi-annuler:disabled { opacity: .6; cursor: default; }
+    #fenetre-envoi.ok #envoi-annuler, #fenetre-envoi.erreur #envoi-annuler, #fenetre-envoi.annule #envoi-annuler { display: none; }
+    :root:not([data-theme="light"]) #fenetre-envoi { background: #25272b; color: #e6e6e6; border-color: #3a3d42; }
+    :root:not([data-theme="light"]) #envoi-barre { background: #3a3d42; }
+    :root:not([data-theme="light"]) #fenetre-envoi .etapes { color: #a8abb2; }
+    :root:not([data-theme="light"]) #fenetre-envoi .etapes .active { color: #e6e6e6; }
+    :root:not([data-theme="light"]) #fenetre-envoi.erreur .tete, :root:not([data-theme="light"]) #fenetre-envoi.erreur #envoi-phase { color: #ff8787; }
+    :root:not([data-theme="light"]) #envoi-annuler { background: #25272b; color: #ff8787; border-color: #ff8787; }
+    :root:not([data-theme="light"]) #envoi-annuler:hover { background: #ff8787; color: #25272b; }
+    :root[data-contrast="high"] #fenetre-envoi { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-contrast="high"] #envoi-remplissage { background: #fff; }
+    :root[data-contrast="high"] #envoi-annuler { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-theme="light"][data-contrast="high"] #fenetre-envoi { background: #fff; color: #000; border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] #envoi-remplissage { background: #000; }
+    :root[data-theme="light"][data-contrast="high"] #envoi-annuler { background: #fff; color: #000; border-color: #000; }
+    :root[data-contrast="high"] #fenetre-envoi .etapes, :root[data-contrast="high"] #fenetre-envoi .etapes .faite,
+    :root[data-contrast="high"] #fenetre-envoi .etapes .active { color: inherit; }
+    :root[data-contrast="high"] #fenetre-envoi .etapes .active { text-decoration: underline; }
+    /* ═══ FENETRES : aspect commun, comme la version Arduino R4 (STYLE_NOM de blockly-jeulin.html, nov. 2026) ═══
+       Titre sur un bandeau de la couleur du bandeau (--couleur-bandeau), texte blanc ; coins de 10 px, ombre douce ;
+       pied gris clair ; bouton principal de la couleur du bandeau, boutons secondaires blancs bordes de gris.
+       Classes reutilisables (.fen-*) ; les fenetres existantes reprennent les memes valeurs sur leurs propres id. */
+    .fen-voile { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 200050;
+                 display: flex; align-items: center; justify-content: center; }
+    .fen-boite { background: #fff; color: #222; border-radius: 10px; width: min(440px, calc(100vw - 32px)); overflow: hidden;
+                 box-shadow: 0 10px 30px rgba(0,0,0,.25); font-family: var(--font); }
+    .fen-titre { margin: 0; padding: 12px 16px; background: var(--couleur-bandeau); color: #fff; font-size: 16px; font-weight: 600; }
+    .fen-corps { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+    .fen-corps p { margin: 0; }
+    .fen-corps input { font-size: 16px; padding: 8px 10px; border: 2px solid #ccc; border-radius: 6px; font-family: inherit; }
+    .fen-corps input:focus { outline: none; border-color: var(--couleur-bandeau); }
+    .fen-exemple { font-size: 12px; color: #777; }
+    .fen-pied { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; background: #f6f6f6; }
+    .fen-btn { padding: 7px 16px; border-radius: 6px; border: 1px solid #bbb; background: #fff; color: #222; cursor: pointer;
+               font-size: 14px; font-family: inherit; }
+    .fen-btn.principal { background: var(--couleur-bandeau); border-color: var(--couleur-bandeau); color: #fff; font-weight: 600; }
+    .fen-btn.principal:disabled { opacity: .45; cursor: default; }
+    :root:not([data-theme="light"]) .fen-boite { background: #303237; color: #e6e6e6; }
+    :root:not([data-theme="light"]) .fen-corps input { background: #25272b; color: #e6e6e6; border-color: #4a4d53; }
+    :root:not([data-theme="light"]) .fen-pied { background: #2a2c30; }
+    :root:not([data-theme="light"]) .fen-btn:not(.principal) { background: #3a3d42; color: #e6e6e6; border-color: #4a4d53; }
+    :root:not([data-theme="light"]) .fen-exemple { color: #a8abb2; }
+    :root[data-contrast="high"] .fen-boite { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-contrast="high"] .fen-titre, :root[data-contrast="high"] .fen-btn.principal { border: 1px solid #fff; }
+    :root[data-contrast="high"] .fen-corps input { background: #000; color: #fff; border-color: #fff; }
+    :root[data-contrast="high"] .fen-pied { background: #000; border-top: 2px solid #fff; }
+    :root[data-contrast="high"] .fen-btn:not(.principal) { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-contrast="high"] .fen-exemple { color: #fff; }
+    :root[data-theme="light"][data-contrast="high"] .fen-boite { background: #fff; color: #000; border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] .fen-corps input { background: #fff; color: #000; border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] .fen-pied { background: #fff; border-top-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] .fen-btn:not(.principal) { background: #fff; color: #000; border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] .fen-exemple { color: #000; }
+    /* Fenetre « Extensions » (un.js) : une carte par categorie facultative ; carte cliquable = activer / retirer. */
+    .fen-boite.ext-boite { width: min(620px, calc(100vw - 32px)); }
+    .ext-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .ext-carte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 96px; margin: 0; padding: 10px 12px;
+                 text-align: left; font: inherit; font-size: 13px; font-weight: normal; color: inherit; background: #f4f4f6;
+                 border: 2px solid #d8d8dc; border-radius: 8px; cursor: pointer; transition: border-color .15s, background .15s; }
+    .ext-carte:hover { background: #ececf0; }
+    .ext-carte:focus-visible { outline: 3px solid var(--couleur-bandeau); outline-offset: 2px; }
+    .ext-carte[aria-pressed="true"] { border-color: var(--couleur-bandeau); }
+    .ext-nom { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .ext-puce { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 auto; }
+    .ext-desc { color: #555; line-height: 1.35; flex: 1 1 auto; }
+    .ext-etat { font-size: 12px; font-weight: 600; color: #777; display: inline-flex; align-items: center; gap: 4px; }
+    .ext-carte[aria-pressed="true"] .ext-etat { color: var(--couleur-bandeau); }
+    .ext-note { font-size: 12px; color: #666; }
+    :root:not([data-theme="light"]) .ext-carte { background: #3a3d42; border-color: #4a4d53; }
+    :root:not([data-theme="light"]) .ext-carte:hover { background: #44474d; }
+    :root:not([data-theme="light"]) .ext-carte[aria-pressed="true"] { border-color: #ff7a33; }
+    :root:not([data-theme="light"]) .ext-carte[aria-pressed="true"] .ext-etat { color: #ff9a5c; }
+    :root:not([data-theme="light"]) .ext-desc, :root:not([data-theme="light"]) .ext-note { color: #b8bbc2; }
+    :root:not([data-theme="light"]) .ext-etat { color: #a8abb2; }
+    :root[data-contrast="high"] .ext-carte { background: #000; color: #fff; border-color: #888; }
+    :root[data-contrast="high"] .ext-carte[aria-pressed="true"] { border: 3px solid #fff; }
+    :root[data-contrast="high"] .ext-desc, :root[data-contrast="high"] .ext-note, :root[data-contrast="high"] .ext-etat,
+    :root[data-contrast="high"] .ext-carte[aria-pressed="true"] .ext-etat { color: #fff; }
+    :root[data-theme="light"][data-contrast="high"] .ext-carte { background: #fff; color: #000; border-color: #777; }
+    :root[data-theme="light"][data-contrast="high"] .ext-carte[aria-pressed="true"] { border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] .ext-desc, :root[data-theme="light"][data-contrast="high"] .ext-note,
+    :root[data-theme="light"][data-contrast="high"] .ext-etat,
+    :root[data-theme="light"][data-contrast="high"] .ext-carte[aria-pressed="true"] .ext-etat { color: #000; }
+
+    /* Fenetre d'aide d'un bloc : meme aspect (titre sur bandeau de couleur, fond clair ou sombre, boutons). Le bloc de regles
+       d'origine plus bas fixe la mise en page ; ces regles « :root » l'emportent pour les couleurs. */
+    :root #voile-aide { background: rgba(0,0,0,.4); }
+    :root #fenetre-aide { background: #fff; color: #222; border: none; box-shadow: 0 10px 30px rgba(0,0,0,.25); padding-top: 0; }
+    :root #aide-entete { margin: 0 -24px 14px; padding: 12px 16px; background: var(--couleur-bandeau); }
+    :root #fenetre-aide h3 { color: #fff; font-size: 16px; font-weight: 600; text-transform: none; }
+    :root #aide-exemple-titre { color: var(--couleur-bandeau); }
+    :root #aide-inserer, :root #aide-fermer { padding: 7px 16px; border-radius: 6px; font-size: 14px; font-family: inherit; cursor: pointer; }
+    :root #aide-inserer { background: var(--couleur-bandeau); border: 1px solid var(--couleur-bandeau); color: #fff; font-weight: 600; }
+    :root #aide-fermer { display: block; margin: 0 0 0 auto; background: #fff; border: 1px solid #bbb; color: #222; }
+    /* « Remplacer mon programme » : bouton secondaire, comme « Fermer » ; « Ajouter » reste le bouton principal. */
+    #aide-actions-exemple { display: flex; flex-wrap: wrap; gap: 8px; }
+    :root #aide-remplacer { padding: 7px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+        background: #fff; border: 1px solid #bbb; color: #222; }
+    :root #aide-remplacer[hidden] { display: none; }
+    :root #aide-remplacer:focus-visible, :root #aide-inserer:focus-visible { outline: 3px solid var(--couleur-bandeau); outline-offset: 2px; }
+    :root:not([data-theme="light"]) #aide-remplacer { background: #3a3d42; color: #e6e6e6; border-color: #4a4d53; }
+    :root[data-contrast="high"] #aide-remplacer { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-theme="light"][data-contrast="high"] #aide-remplacer { background: #fff; color: #000; border-color: #000; }
+    :root:not([data-theme="light"]) #fenetre-aide { background: #303237; color: #e6e6e6; }
+    :root:not([data-theme="light"]) #aide-exemple-titre { color: #d3b5e8; }   /* violet eclairci : lisible sur fond sombre */
+    :root:not([data-theme="light"]) #aide-fermer { background: #3a3d42; color: #e6e6e6; border-color: #4a4d53; }
+    :root[data-contrast="high"] #fenetre-aide { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-contrast="high"] #aide-entete, :root[data-contrast="high"] #aide-inserer { border: 1px solid #fff; }
+    :root[data-contrast="high"] #aide-exemple-titre { color: inherit; }
+    :root[data-contrast="high"] #aide-fermer { background: #000; color: #fff; border: 2px solid #fff; }
+    :root[data-theme="light"][data-contrast="high"] #fenetre-aide { background: #fff; color: #000; border-color: #000; }
+    :root[data-theme="light"][data-contrast="high"] #aide-fermer { background: #fff; color: #000; border-color: #000; }
+
+    /* Nom du programme : le cadre du bandeau ouvre la fenetre « Renommer le programme » (bandeau.js), comme le modele ;
+       le champ n'est plus saisi directement. */
+    #tb-nomfichier { cursor: pointer; }
+    #tb-nomfichier:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #nom-fichier { pointer-events: none; cursor: pointer; }
+
+    /* Fenetre d'aide d'un bloc (clic droit > "Aide sur ce bloc"). Au-dessus
+       du menu contextuel de Blockly. */
+    #voile-aide { position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+                  display: none; align-items: center; justify-content: center; z-index: 200100; }
+    #voile-aide.ouvert { display: flex; }
+    /* Fiche d'aide d'un bloc (etape 10) : fenetre integree, la fiche (page blanche) dans un cadre */
+    #voile-fiche { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center;
+                   justify-content: center; z-index: 200100; padding: 12px; }
+    #voile-fiche.ouvert { display: flex; }
+    /* Presque toute la hauteur de l'ecran (nov. 2026) : la fiche doit tenir sans ascenseur (voir ajusterFiche, un.js). */
+    #fiche-boite { background: #fff; width: min(900px, 92vw); height: min(calc(100vh - 24px), 1100px); border-radius: 8px; overflow: hidden;
+                   display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+    #fiche-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px;
+                    background: var(--couleur-bandeau, #6a2c91); color: #fff; font-weight: 600; font-size: 14px; }
+    #fiche-fermer { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 5px;
+                    padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+    #fiche-fermer:hover { background: rgba(255,255,255,0.28); }
+    #fiche-corps { flex: 1; overflow: auto; background: #f2f2f2; }
+    #fiche-corps iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #fenetre-aide { background: var(--fond-code); color: var(--texte-chrome); border-radius: 10px;
+                    padding: 20px 24px; width: 460px; max-width: 92vw; max-height: 85vh; overflow-y: auto;
+                    box-shadow: 0 8px 30px rgba(0,0,0,0.5); border: 1px solid var(--bordure-chrome); }
+    #aide-entete { display: flex; align-items: center; gap: 10px; margin: 0 0 10px 0; }
+    #aide-logo { height: 30px; width: auto; flex: 0 0 auto; }
+    #fenetre-aide h3 { margin: 0; color: #ff7a33; font-size: 12px; text-transform: uppercase; }
+    #aide-bloc-nom { margin: 0 0 12px 0; font-size: 16px; font-weight: bold; word-break: break-word; }
+    #aide-bloc-texte { margin: 0 0 12px 0; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+    #aide-bloc-code-titre { margin: 0 0 4px 0; font-size: 11px; color: #b8b8b8; text-transform: uppercase; }
+    #aide-bloc-code { margin: 0 0 14px 0; padding: 8px 10px; font-size: 12px; background: var(--fond-saisie);
+                      color: var(--texte-saisie); border-radius: 5px; overflow-x: auto; white-space: pre; }
+    #aide-exemple { margin: 0 0 14px 0; padding: 10px 12px; border-radius: 6px;
+                    border: 1px solid var(--bordure-chrome); }
+    #aide-exemple-titre { margin: 0 0 4px 0; font-size: 13px; font-weight: bold; color: #ff7a33; }
+    #aide-exemple-desc { margin: 0 0 8px 0; font-size: 12px; line-height: 1.4; }
+    /* Petit espace Blockly en lecture seule : le programme d'exemple en blocs. */
+    #aide-exemple-blocs { position: relative; height: 230px; margin: 0 0 10px 0; border-radius: 5px;
+                          overflow: hidden; border: 1px solid var(--bordure-chrome); }
+    #aide-exemple-blocs .blocklyMainBackground { fill: var(--fond-saisie); stroke: none; }
+    #aide-exemple-details { margin: 0 0 10px 0; font-size: 12px; }
+    #aide-exemple-details summary { cursor: pointer; margin-bottom: 6px; }
+    #aide-exemple-code { margin: 0; padding: 8px 10px; font-size: 12px; background: var(--fond-saisie);
+                         color: var(--texte-saisie); border-radius: 5px; overflow-x: auto; white-space: pre; }
+    #aide-inserer { margin: 0; font-size: 12px; padding: 6px 12px; }
+    #aide-fermer { margin: 0; font-size: 13px; padding: 7px 14px; }
+    #btn-ordre-defaut { background: #8c8c8c; }
+    #btn-ordre-defaut:hover { background: #6e6e6e; }
+
+    .onglets-admin { display: flex; gap: 6px; margin-bottom: 12px; }
+    .onglet-admin { background: #4a4a4a; font-size: 12px; padding: 6px 10px; margin: 0; }
+    .onglet-admin:hover { background: #5e5e5e; }
+    .onglet-admin.actif { background: #ff5501; color: #1b1b1b; }
+    .vue-admin { display: none; }
+    .vue-admin.active { display: block; }
+
+    .panneau-admin-liste { list-style: none; margin: 0 0 14px 0; padding: 0; }
+    .panneau-admin-liste li { background: var(--fond-chrome); border: 1px solid var(--bordure-chrome); border-radius: 4px;
+                           padding: 7px 10px; margin-bottom: 4px; font-size: 13px;
+                           display: flex; align-items: center; gap: 8px; user-select: none; }
+    .panneau-admin-liste li[draggable="true"] { cursor: grab; }
+    .panneau-admin-liste li::before { content: '\2261'; color: #8c8c8c; }
+    .panneau-admin-liste li.sans-poignee::before { content: ''; }
+    .panneau-admin-liste li.attrape { opacity: 0.35; }
+    .panneau-admin-liste li.survol { border-color: #ff5501; }
+    .panneau-admin-liste li.masquee { opacity: 0.45; }
+    .panneau-admin-liste li .nom-ligne { flex: 1; }
+    .panneau-admin-liste li input[type="text"] { flex: 1; background: var(--fond-saisie); border: 1px solid var(--bordure-chrome);
+        color: var(--texte-saisie); border-radius: 3px; padding: 4px 6px; font-size: 13px; }
+    /* Le picker natif dessine un rectangle avec sa propre marge interne :
+       on la retire pour obtenir une pastille carree nette, au pas des icones. */
+    .panneau-admin-liste li input.pastille-couleur { flex: 0 0 auto; width: 22px; height: 22px;
+        padding: 0; border: 1px solid var(--bordure-chrome); border-radius: 4px; background: none; cursor: pointer; }
+    .panneau-admin-liste li input.pastille-couleur::-webkit-color-swatch-wrapper { padding: 0; }
+    .panneau-admin-liste li input.pastille-couleur::-webkit-color-swatch { border: none; border-radius: 3px; }
+    .panneau-admin-liste li input.pastille-couleur::-moz-color-swatch { border: none; border-radius: 3px; }
+    .icone-admin { background: none; border: none; color: #b8b8b8; cursor: pointer; padding: 2px 5px;
+                   font-size: 14px; margin: 0; border-radius: 3px; }
+    .icone-admin:hover { background: var(--bordure-chrome); color: #fff; }
+
+    #selecteur-parent-sousmenu, #recherche-libelles, #champ-nom-sousmenu {
+        width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 6px; border-radius: 4px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); font-size: 13px; }
+    .bloc-libelle { background: var(--fond-chrome); border: 1px solid var(--bordure-chrome); border-radius: 4px; padding: 8px 10px;
+        margin-bottom: 6px; }
+    .bloc-libelle .type-bloc { font-size: 11px; color: #8c8c8c; margin-bottom: 5px; font-family: monospace; }
+    .bloc-libelle .champ-libelle { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+
+    #lien-readme { display: inline-block; margin-bottom: 10px; color: #ff7a33; font-size: 12px; }
+    #lien-readme:hover { color: #ffa066; }
+    #zone-aide { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12px; line-height: 1.5;
+        background: var(--fond-saisie); border: 1px solid var(--bordure-chrome); border-radius: 4px; padding: 10px 12px;
+        max-height: 55vh; overflow-y: auto; margin: 0; color: var(--texte-saisie); }
+
+    #toast-admin { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: #2ecc71; color: #12281e; padding: 8px 16px; border-radius: 4px; font-size: 13px;
+        font-weight: bold; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 1100; }
+    #toast-admin.visible { opacity: 1; }
+
+    /* Le zoom vit dans la barre, pas dans le canevas : les controles internes de
+       Blockly sont dessines a l'interieur de l'espace de travail, ou ils peuvent
+       etre rognes par le bord ou recouverts par la corbeille. */
+    #zoom-groupe { display: inline-flex; align-items: center; gap: 3px; margin-right: 2px;
+                   background: #2a2a2a; border-radius: 4px; padding: 3px 6px; }
+    .btn-zoom { background: #4a4a4a; font-weight: bold; font-size: 15px; line-height: 1;
+                padding: 5px 7px; margin: 0; min-width: 24px; }
+    .btn-zoom:hover { background: #5e5e5e; }
+    .btn-zoom-large { font-size: 12px; font-weight: normal; padding: 6px 8px; }
+    #zoom-valeur { font-size: 12px; color: #bdc3c7; min-width: 5ch; text-align: center; }
+    /* Message d'etat : sous le bord droit de la barre, par-dessus le contenu (sans pointer-events), pour ne jamais
+       decaler les boutons ni se tronquer ; invisible quand il est vide. */
+    #toolbar { position: relative; }
+    #etat { position: absolute; top: 100%; right: 8px; z-index: 60; max-width: min(70ch, 60vw); pointer-events: none;
+            font-size: 13px; padding: 5px 12px; border-radius: 0 0 6px 6px; background: var(--fond-chrome); color: var(--texte-chrome);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+    #etat:empty { display: none; }
+    #etat.erreur { color: #ff8a80; opacity: 1; font-weight: bold; }
+
+    /* min-height: 0 est indispensable : sans lui, un enfant flex ne peut pas
+       devenir plus petit que son contenu. Le panneau du simulateur, une fois
+       garni de sections Grove, poussait la rangee bien au-dela de la fenetre —
+       le canevas Blockly se retrouvait haut de 4754 px, et sa corbeille tres
+       loin sous la ligne de flottaison. */
+    #main-container { display: flex; flex-grow: 1; width: 100%; min-width: 0; min-height: 0; }
+    /* Ordre d'affichage (demande de l'utilisateur, nov. 2026) : blocs | poignee | simulation | code. Le code s'ouvre tout a
+       droite, apres la simulation (ordre du HTML inchange : blocs, code, poignee, simulation). La poignee reste a gauche
+       de la simulation et regle sa largeur comme avant. */
+    #main-container > #blockly-wrapper { order: 1; }
+    #main-container > #simulateur-redimensionneur { order: 2; }
+    #main-container > #simulator-container { order: 3; }
+    #main-container > #code-container { order: 4; }
+    /* La zone de blocs prend tout ce que les deux panneaux laissent, au lieu
+       d'une part fixe de 50 % : en zoomant, ou en repliant un panneau, elle
+       s'elargit au lieu d'etre etranglee par le tiroir de la boite a outils. */
+    /* Enrobe blocklyDiv pour pouvoir poser un voile par-dessus (édition
+       manuelle du code) sans toucher au conteneur que Blockly gère lui-même. */
+    #blockly-wrapper { position: relative; flex: 1 1 auto; min-width: 260px; min-height: 0; height: 100%; }
+    #blocklyDiv { width: 100%; height: 100%; }
+    .replie { display: none !important; }
+
+    /* Les blocs et le code tapé à la main ne peuvent pas rester synchronisés
+       (voir editerCode() dans un.js) : geler le canevas pendant l'édition
+       manuelle l'annonce clairement plutôt que de laisser dériver l'un des
+       deux sans le dire. */
+    #voile-blocs-figes { position: absolute; inset: 0; background: rgba(20, 30, 40, 0.55);
+                          display: none; align-items: center; justify-content: center; z-index: 50; }
+    #voile-blocs-figes.visible { display: flex; }
+    #voile-blocs-figes span { background: #2a2a2a; color: #ffcc80; padding: 10px 18px; border-radius: 6px;
+                               font-size: 13px; font-weight: bold; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+    /* Proposition du multi-editeur radio (bandeau.js) : bandeau non bloquant en haut de la zone de blocs. */
+    #proposition-radio { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 40;
+                         width: max-content; max-width: calc(100% - 24px); box-sizing: border-box;
+                         display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px;
+                         background: var(--fond-code); color: var(--texte-code); border: 2px solid #1864ab; border-radius: 8px;
+                         box-shadow: 0 4px 16px rgba(0,0,0,0.35); font-size: 13px; }
+    #proposition-radio[hidden], #proposition-radio-info[hidden] { display: none; }
+    #proposition-radio-info { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 40;
+                              width: max-content; max-width: calc(100% - 24px); box-sizing: border-box; padding: 8px 12px; font-size: 13px;
+                              background: var(--fond-code); color: var(--texte-code); border: 2px solid #1864ab; border-radius: 8px;
+                              box-shadow: 0 4px 16px rgba(0,0,0,0.35); }
+    .proposition-radio-boutons { display: flex; flex-wrap: wrap; gap: 6px; }
+    #proposition-radio button { margin: 0; padding: 5px 10px; font-size: 12px; border-radius: 5px; cursor: pointer;
+                                border: 1px solid var(--bordure-chrome); background: var(--fond-saisie); color: var(--texte-saisie); }
+    #proposition-radio .proposition-radio-primaire { background: #1864ab; border-color: #1864ab; color: #fff; font-weight: 700; }
+
+    #code-container { flex: 0 0 24%; min-width: 240px; min-height: 0; height: 100%; background: var(--fond-code); color: var(--texte-code); padding: 15px; box-sizing: border-box; overflow-y: auto; border-left: 2px solid var(--fond-chrome); display: flex; flex-direction: column;}
+    #code-container h3 { margin-top: 0; color: var(--violet-texte); font-size: 14px; text-transform: uppercase; }
+    .code-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .code-entete h3 { margin: 0; }
+    #btn-editer-code { font-size: 12px; padding: 5px 10px; margin: 0; background: #4a4a4a; flex: 0 0 auto; }
+    #btn-editer-code:hover { background: #5e5e5e; }
+    #btn-editer-code.actif { background: #cf4400; }
+    #btn-editer-code.actif:hover { background: #b33a00; }
+    #code-display { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 13px; line-height: 1.5; }
+
+    /* Console : barre en bas de l'application (frere de #main-container dans
+       le body en colonne). print() du simulateur et sortie serie de la carte.
+       Masquee par defaut : la classe .replie est posee dans le HTML. */
+    #console-panneau { flex: 0 0 auto; display: flex; flex-direction: column; box-sizing: border-box;
+        padding: 8px 12px 10px; background: var(--fond-code); color: var(--texte-code);
+        border-top: 2px solid var(--fond-chrome); }
+    :root[data-contrast="high"] #console-panneau { border-top-width: 2px; border-top-color: #ffffff; }
+    /* En-tete et barres harmonises avec l'editeur Arduino R4 (nov. 2026) */
+    #console-entete { display: flex; align-items: center; gap: 12px; margin: -8px -12px 0; padding: 0 12px;
+        border-bottom: 2px solid var(--violet-trait); }
+    .console-barre { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; }
+    .console-barre button { font-size: 12px; padding: 4px 10px; margin: 0; background: #4a4a4a; }
+    .console-barre button:hover { background: #5e5e5e; }
+    .console-barre-titre { color: #b8b8b8; display: inline-flex; align-items: center; gap: 6px; }
+    .console-barre-ecart { margin-left: 8px; }
+    #graph-fenetre { font-size: 12px; padding: 3px 6px; border-radius: 4px; background: var(--fond-saisie); color: var(--texte-saisie);
+        border: 1px solid var(--bordure-chrome); }
+    #graph-etat { flex: 1 1 auto; min-width: 0; font-size: 11px; color: #b8b8b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .console-barre button.graph-export:disabled { opacity: 0.45; cursor: not-allowed; }
+    #graph-vide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+        max-width: 560px; margin: auto; padding: 10px 18px; box-sizing: border-box; overflow: auto; font-size: 12.5px; line-height: 1.55;
+        color: var(--texte-saisie); }
+    #graph-vide.replie { display: none; }
+    #graph-vide .graph-vide-titre { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--violet-texte); }
+    #graph-vide ol { margin: 0; padding-left: 20px; }
+    #graph-vide .graph-vide-note { margin: 6px 0 0; font-size: 11.5px; opacity: 0.85; }
+    /* Bord haut de la console : barre a glisser (souris ou doigt) pour regler la hauteur (un.js, « redimensionnement
+       de la console »). Double-clic : hauteur de depart. Elle deborde de 4 px au-dessus pour etre facile a attraper. */
+    #console-panneau { position: relative; }
+    #console-redimensionneur { position: absolute; left: 0; right: 0; top: -5px; height: 9px; cursor: row-resize; z-index: 6;
+        touch-action: none; }
+    #console-redimensionneur::after { content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 3px; background: transparent; }
+    #console-redimensionneur:hover::after, #console-redimensionneur.actif::after { background: #cf4400; }
+    #console-boutons { display: flex; gap: 6px; white-space: nowrap; flex: 0 0 auto; margin-left: auto; }
+    #console-boutons button.console-discret { background: none; color: inherit; display: inline-flex; align-items: center; gap: 4px; }
+    #console-boutons button.console-discret:hover { background: #5e5e5e; }
+    #console-boutons button { font-size: 12px; padding: 4px 10px; margin: 0; background: #4a4a4a; }
+    #console-boutons button:hover { background: #5e5e5e; }
+    #btn-console-carte.connecte { background: #27ae60; }
+    #console-etat { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 11px; color: #b8b8b8; order: -1;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* resize: vertical = poignee en bas a droite pour agrandir la zone de sortie ;
+       la barre grandit alors et l'espace de blocs se reduit (voir ResizeObserver, un.js). */
+    /* border-box : la hauteur lue (offsetHeight) et la hauteur posee (style.height) mesurent la meme chose ;
+       sinon chaque bascule Texte / Graphique ajoutait bordures et marges (+20 px) et la console grandissait sans fin. */
+    #console-sortie { box-sizing: border-box; height: 148px; min-height: 50px; max-height: 60vh; overflow: auto; resize: vertical;
+        margin: 6px 0; padding: 8px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome);
+        border-radius: 4px; font: 12px/1.45 Consolas, "DejaVu Sans Mono", monospace; white-space: pre-wrap;
+        word-break: break-all; }
+    #console-onglets { display: flex; gap: 2px; flex: 0 0 auto; align-self: stretch; }
+    .console-onglet { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 -2px; padding: 8px 12px 7px; background: none;
+        border: none; border-bottom: 3px solid transparent; border-radius: 0; color: #b8b8b8; font-size: 12.5px; letter-spacing: 0.04em;
+        text-transform: uppercase; cursor: pointer; }
+    .console-onglet:hover { color: var(--texte-code, #fff); background: none; }
+    .console-onglet.actif { color: var(--violet-texte); border-bottom-color: var(--violet-onglet); font-weight: 600; }
+    .console-onglet:focus-visible { outline: 2px solid var(--violet-onglet); outline-offset: -2px; }
+    /* Titres des panneaux et accents de la console : violet du bandeau (variante B choisie par l'utilisateur, nov. 2026) ;
+       traits en violet exact, mots en violet eclairci sur fond sombre (contraste 6,4:1 ; le violet exact n'y fait que
+       1,9:1), violet exact sur fond clair, blanc en contraste eleve. */
+    :root { --violet-trait: #6a2c91; --violet-onglet: #8e44c0; --violet-texte: #c08ae6; }
+    :root[data-theme="light"]:not([data-contrast="high"]) { --violet-onglet: #6a2c91; --violet-texte: #6a2c91; }
+    :root[data-contrast="high"] { --violet-trait: #ffffff; --violet-onglet: #ffffff; --violet-texte: #ffffff; }
+    :root[data-theme="light"]:not([data-contrast="high"]) .console-onglet:not(.actif),
+    :root[data-theme="light"]:not([data-contrast="high"]) .console-barre-titre,
+    :root[data-theme="light"]:not([data-contrast="high"]) #graph-etat,
+    :root[data-theme="light"]:not([data-contrast="high"]) #console-etat { color: #4a4a4a; }
+    :root[data-theme="light"]:not([data-contrast="high"]) #console-boutons button.console-discret:hover { background: rgba(0, 0, 0, 0.08); }
+    :root[data-contrast="high"] .console-onglet, :root[data-contrast="high"] .console-barre-titre, :root[data-contrast="high"] #graph-etat { color: #ffffff; }
+    /* Vue graphique : meme gabarit et meme poignee de redimensionnement que la sortie texte. */
+    #console-graphique { box-sizing: border-box; height: 148px; min-height: 50px; max-height: 60vh; resize: vertical; overflow: hidden;
+        margin: 6px 0; position: relative; background: var(--fond-saisie);
+        border: 1px solid var(--bordure-chrome); border-radius: 4px; }
+    #console-canevas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .console-ligne { display: block; min-height: 1.45em; }
+    .console-ligne[data-src="carte"] { color: #7ee787; }
+    .console-ligne[data-src="info"] { color: #b8b8b8; font-style: italic; }
+    /* Commandes des blocs Graphique (#G|...) : lues par l'onglet Graphique, pas affichees (un.js) */
+    .console-ligne.console-commande { display: none; }
+    #console-saisie { display: flex; gap: 6px; }
+    #console-entree { flex: 1 1 auto; min-width: 0; padding: 5px 8px; font-size: 12px; border-radius: 4px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); }
+    #console-entree:disabled { opacity: 0.5; }
+    #console-envoyer { font-size: 12px; padding: 5px 10px; margin: 0; background: #4a4a4a; }
+    #console-envoyer:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* IA : barre en bas, meme gabarit que la console (frere de #main-container). */
+    #ia-panneau { flex: 0 0 auto; display: flex; flex-direction: column; box-sizing: border-box;
+        padding: 8px 12px 10px; max-height: 42vh; overflow: auto;
+        background: var(--fond-code); color: var(--texte-code); border-top: 2px solid var(--fond-chrome); }
+    :root[data-contrast="high"] #ia-panneau { border-top-color: #ffffff; }
+    #ia-entete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    #ia-entete h3 { margin: 0; color: #ff7a33; font-size: 13px; text-transform: uppercase; flex: 0 0 auto; }
+    #ia-seuil-groupe { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    #ia-seuil { width: 120px; }
+    #ia-carte-label { font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    #ia-etat-carte { flex: 1 1 auto; min-width: 0; font-size: 11px; color: #b8b8b8; }
+    #ia-boutons { display: flex; gap: 6px; flex: 0 0 auto; }
+    #ia-boutons button { font-size: 12px; padding: 4px 10px; margin: 0; background: #4a4a4a; }
+    #ia-boutons button:hover { background: #5e5e5e; }
+    #ia-colonnes { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+    .ia-colonne { flex: 1 1 320px; min-width: 280px; }
+    .ia-colonne h4 { margin: 0 0 6px; font-size: 13px; color: #b8b8b8; }
+    .ia-modele, .ia-actions { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .ia-url { flex: 1 1 auto; min-width: 0; padding: 5px 8px; font-size: 12px; border-radius: 4px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); }
+    .ia-colonne button { font-size: 12px; padding: 4px 10px; margin: 0; background: #4a4a4a; }
+    .ia-colonne button:hover:not(:disabled) { background: #5e5e5e; }
+    .ia-colonne button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ia-colonne button.en-marche { background: #c0392b; }
+    .ia-statut { flex: 1 1 auto; min-width: 0; font-size: 11px; color: #b8b8b8; }
+    .ia-apercu { width: 160px; height: 120px; object-fit: cover; transform: scaleX(-1); border-radius: 4px;
+        background: #000; display: block; margin-bottom: 6px; }
+    .ia-classe { display: grid; grid-template-columns: minmax(80px, 30%) 1fr 42px; gap: 8px; align-items: center;
+        font-size: 12px; margin: 3px 0; }
+    .ia-classe-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ia-classe-barre { height: 10px; background: var(--fond-saisie); border: 1px solid var(--bordure-chrome);
+        border-radius: 5px; overflow: hidden; }
+    .ia-classe-barre > i { display: block; height: 100%; width: 0; background: #5d6d7e; }
+    .ia-classe.retenue .ia-classe-barre > i { background: #2ecc71; }
+    .ia-classe.retenue .ia-classe-nom { font-weight: bold; color: #2ecc71; }
+    .ia-classe-pct { text-align: right; color: #b8b8b8; }
+    .ia-creer { margin-top: 8px; font-size: 12px; }
+    .ia-creer > summary { cursor: pointer; color: #b8b8b8; user-select: none; }
+    .ia-creer-aide { margin: 6px 0; color: #b8b8b8; font-size: 11px; }
+    .ia-ex { display: grid; grid-template-columns: 1fr 34px auto auto; gap: 6px; align-items: center; margin: 4px 0; }
+    .ia-ex-nom { min-width: 0; padding: 4px 8px; font-size: 12px; border-radius: 4px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); }
+    .ia-ex-nom:disabled { opacity: 0.7; }
+    .ia-ex-n { text-align: right; color: #b8b8b8; }
+    .ia-ex-capt.enregistre { background: #c0392b; }
+    .ia-creer-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .ia-creer-statut { margin-top: 6px; font-size: 11px; color: #b8b8b8; min-height: 1.2em; }
+    /* Apprentissage immediat et QR codes (ia-immediat.js) */
+    .ia-imm-ex { grid-template-columns: 1fr 34px auto auto auto; }
+    .ia-imm-ex.sans-images { grid-template-columns: 1fr 34px auto auto; }
+    /* Vignettes des exemples, sous la ligne de leur classe ; un clic supprime l'exemple. */
+    .ia-imm-vignettes { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 3px; max-height: 82px; overflow-y: auto; }
+    .ia-imm-vignettes:empty { display: none; }
+    .ia-imm-vignette { position: relative; width: 48px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--bordure-chrome);
+        border-radius: 3px; background: #1b1d21; color: #888; font-size: 16px; line-height: 34px; cursor: pointer; overflow: hidden; }
+    .ia-imm-vignette > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .ia-imm-vignette:hover::after, .ia-imm-vignette:focus-visible::after { content: '✕'; position: absolute; inset: 0;
+        background: rgba(192, 57, 43, 0.75); color: #fff; font-size: 18px; line-height: 34px; text-align: center; }
+    /* Jauge du micro (sons et mots) */
+    .ia-imm-niveau { width: 160px; height: 10px; margin-bottom: 6px; border-radius: 5px; overflow: hidden;
+        background: var(--fond-saisie); border: 1px solid var(--bordure-chrome); }
+    .ia-imm-niveau.replie { display: none; }
+    .ia-imm-niveau > i { display: block; height: 100%; width: 0; background: #5d6d7e; transition: width 60ms linear; }
+    .ia-imm-niveau.son > i { background: #2ecc71; }
+    .ia-imm-type-label { font-size: 12px; display: flex; align-items: center; gap: 6px; flex: 1 1 auto; }
+    .ia-imm-type { font-size: 12px; padding: 3px 6px; border-radius: 4px;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); }
+    .ia-colonne button.ia-imm-camera.en-marche { background: #c0392b; }
+    .ia-imm-cadre { position: relative; width: 160px; height: 120px; margin-bottom: 6px; border-radius: 4px; overflow: hidden; background: #000; }
+    .ia-imm-cadre.replie { display: none; }
+    .ia-imm-cadre > video, .ia-imm-cadre > canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
+    .ia-imm-cadre > video { object-fit: fill; }
+    .ia-qr-texte { font-size: 12px; color: #b8b8b8; min-height: 1.2em; word-break: break-all; }
+    .ia-qr-texte.vu { color: #2ecc71; font-weight: bold; }
+    .ia-qr-image { display: block; width: 160px; height: 160px; image-rendering: pixelated; margin-top: 6px; }
+    .ia-qr-image.replie { display: none; }
+    /* Planche de QR codes (ia-immediat.js : imprimerPlancheQR) */
+    .ia-qr-liste { display: block; box-sizing: border-box; width: 100%; max-width: 520px; margin: 4px 0 8px; padding: 8px 10px; resize: vertical;
+        background: var(--fond-saisie); color: var(--texte-saisie); border: 1px solid var(--bordure-chrome); border-radius: 6px;
+        font: 13px/1.4 Consolas, "DejaVu Sans Mono", monospace; }
+    .ia-qr-planche-options { flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ia-qr-planche-options label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .ia-qr-planche-statut { display: block; min-height: 1.2em; margin-top: 6px; font-size: 12px; color: var(--ia-doux, #b8b8b8); }
+    /* Boutons de zoom ronds et corbeille de Blockly : leurs icones sont gris fonce, quasi invisibles sur fond sombre.
+       On les inverse (clair sur sombre) dans les themes sombres ; le theme clair garde les icones d'origine. */
+    :root:not([data-theme="light"]) .blocklyZoom > image { filter: invert(1) brightness(1.15); opacity: 1; }
+    :root:not([data-theme="light"]) .blocklyTrash > image { filter: invert(1) brightness(1.1); opacity: 1; }
+    :root:not([data-theme="light"]) .blocklyZoom > image:hover, :root:not([data-theme="light"]) .blocklyTrash > image:hover { filter: invert(1) brightness(1.5); }
+    /* Bande de couleur de la colonne de categories : plus large, pour se voir d'un coup d'oeil. */
+    /* Police de la colonne de categories : meme famille que le reste de l'interface (Segoe UI, repli Arial). */
+    .blocklyToolboxDiv, .blocklyToolboxCategory, .blocklyTreeLabel { font-family: var(--font, 'Segoe UI', Arial, sans-serif) !important; }
+    /* Puces rondes (au lieu de la bande rectangulaire) : Blockly pose la couleur de la categorie en bordure gauche
+       de la ligne ; bandeau.js la copie dans --puce, la bordure est supprimee et la puce est dessinee en rond. */
+    /* Mesures de la version Arduino R4 (nov. 2026) : colonne de 160 px, lignes de 10 px de marge haute et basse, pastille de
+       14 px a 12 px du bord (apres le lisere de 3 px), texte 8 px plus loin ; un nom long passe sur deux lignes. */
+    .blocklyToolboxDiv { width: 160px !important; overflow-x: hidden !important; scrollbar-width: thin; }
+    .blocklyToolboxContents > *, .blocklyToolboxCategory { min-width: 0; max-width: 100%; box-sizing: border-box; }
+    .blocklyToolboxCategory .blocklyTreeLabel { white-space: normal !important; }
+    .blocklyToolboxCategory .blocklyTreeRow { border-left-width: 0 !important; position: relative; height: auto !important;
+        line-height: normal; white-space: normal; padding: 10px 12px 10px 37px !important; margin: 0 !important; }
+    /* Comme la version Arduino R4 (nov. 2026) : pas de marge de 3 px entre les rangees (defaut de Blockly), interligne normal,
+       et la fleche invisible des categories sans sous-categorie ne reserve plus 18 px (« Entrees/Sorties » tient sur une ligne). */
+    .blocklyToolboxCategory .blocklyTreeIcon:not(.blocklyTreeIconClosed):not(.blocklyTreeIconOpen) { display: none !important; }
+    .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeIcon { margin-block: -1px; }   /* fleche de 16 px : meme hauteur de rangee */
+    .blocklyToolboxCategory .blocklyTreeRowContentContainer { display: flex; align-items: center; }
+    .blocklyToolboxCategory .blocklyTreeLabel { min-width: 0; overflow-wrap: break-word; }
+    .blocklyToolboxCategory .blocklyTreeRow::before {
+        content: ''; position: absolute; left: 15px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%;
+        background: var(--puce, #888); }
+    /* Zone de recherche de blocs (bandeau.js), collee en haut de la colonne de categories pendant son defilement. */
+    #recherche-blocs { position: sticky; top: 0; z-index: 5; padding: 8px 8px 6px; background: inherit; }
+    #recherche-blocs svg { position: absolute; left: 17px; top: 50%; margin-top: -4px; color: #9a9a9a; pointer-events: none; }
+    #recherche-blocs input { width: 100%; box-sizing: border-box; padding: 6px 8px 6px 28px; font-size: 13px; font-family: var(--font, sans-serif);
+        border-radius: 4px; border: 1px solid var(--bordure-chrome); background: var(--fond-saisie); color: var(--texte-saisie); }
+    #recherche-blocs input::placeholder { color: #8a8a8a; }
+    /* Croix d'effacement (bandeau.js), comme la version Arduino R4 ; la croix native du champ de recherche est masquee. */
+    #recherche-blocs input { padding-right: 24px; }
+    #recherche-blocs input::-webkit-search-cancel-button { display: none; }
+    #recherche-blocs-effacer { display: none; position: absolute; right: 12px; top: 50%; margin-top: -8px; width: 18px; height: 18px;
+        border: none; border-radius: 50%; padding: 0; background: transparent; color: var(--texte-saisie); font-size: 11px; line-height: 18px; cursor: pointer; }
+    #recherche-blocs-effacer:hover { background: #666; color: #fff; }
+    #recherche-blocs.remplie #recherche-blocs-effacer { display: block; }
+    /* Titres des resultats de recherche (« Grove · LED ») : droits et en gras, comme le modele. */
+    .injectionDiv .blocklyFlyout .titre-recherche .blocklyFlyoutLabelText { font-style: normal !important; font-weight: 700 !important; }
+    #recherche-blocs input:focus { outline: 2px solid #ff5501; outline-offset: 0; }
+    /* Sous-categories (Radio > Groupe..., Grove > LED...) : comme le modele, pastille a 16 px du bord,
+       texte 6 px plus loin, marges de 7 px. */
+    .blocklyToolboxCategory .blocklyToolboxCategory .blocklyTreeRow { padding: 7px 4px 7px 39px !important; }
+    .blocklyToolboxCategory .blocklyToolboxCategory .blocklyTreeRow::before { left: 19px; }
+    /* Visite guidee (tuto.js) : le voile ne bloque pas les clics, l'utilisateur manipule les vrais outils. */
+    #tuto-voile { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 9000; pointer-events: none; }
+    #tuto-spot { display: none; position: fixed; z-index: 9001; pointer-events: none; border-radius: 6px;
+        border: 2px solid #ff5501; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55); transition: all 0.2s ease; }
+    #tuto-bulle { display: none; position: fixed; z-index: 9002; width: 340px; max-width: calc(100vw - 16px); box-sizing: border-box;
+        padding: 14px 16px; background: #fffdf5; color: #1b2733; border: 2px solid #ff5501; border-radius: 10px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); font-size: 13px; line-height: 1.45; }
+    #tuto-bulle h4 { margin: 0 0 6px; font-size: 15px; color: #1b2733; }
+    #tuto-bulle p { margin: 0 0 8px; }
+    #tuto-compteur { font-size: 11px; color: #8a3a10; margin-bottom: 2px; }
+    #tuto-consigne { font-weight: bold; color: #8a4b00; }
+    #tuto-fait { display: none; font-weight: bold; color: #1e8449; }
+    #tuto-boutons { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+    #tuto-nav { display: flex; gap: 6px; }
+    #tuto-bulle button { font-size: 12px; padding: 5px 10px; margin: 0; background: #4a4a4a; color: #fff; }
+    #tuto-bulle button:hover { background: #5e5e5e; }
+    #tuto-bulle #tuto-suivant.pret { background: #27ae60; }
+    /* Decor d'une visite (tuto.js) : menu du clic droit simule, construit a partir du vrai menu, et pointeur. */
+    .tuto-faux { position: fixed; z-index: 9001; pointer-events: none; }
+    .tuto-faux-menu { background: #fff; color: #000; border-radius: 4px; padding: 4px 0; min-width: 190px; font-size: 13px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+    .tuto-faux-menu div { padding: 6px 20px 6px 14px; white-space: nowrap; }
+    .tuto-faux-menu .inactif { color: #aaa; }
+    .tuto-faux-menu .surligne { background: #fff3bf; outline: 2px solid #f59f00; outline-offset: -2px; font-weight: 700; }
+    .tuto-faux-curseur { width: 22px; height: 22px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+    :root[data-contrast="high"] .tuto-faux-menu { border: 2px solid #000; box-shadow: none; }
+    /* Message d'accueil de tuto.js : propose de visiter le menu Fichier (visites guidees). */
+    #tuto-accueil { position: fixed; z-index: 9003; width: 320px; max-width: calc(100vw - 16px); box-sizing: border-box;
+        padding: 14px 16px; background: #fffdf5; color: #1b2733; border: 2px solid #ff5501; border-radius: 10px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); font-size: 13px; line-height: 1.45; }
+    #tuto-accueil h4 { margin: 0 0 6px; font-size: 15px; color: #1b2733; }
+    #tuto-accueil p { margin: 0 0 8px; }
+    #tuto-accueil-fleche { position: absolute; top: -9px; width: 14px; height: 14px; background: #fffdf5;
+        border-left: 2px solid #ff5501; border-top: 2px solid #ff5501; transform: rotate(45deg); }
+    #tuto-accueil-label { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+    #tuto-accueil-boutons { display: flex; justify-content: flex-end; gap: 8px; }
+    #tuto-accueil button { font-size: 12px; padding: 5px 10px; margin: 0; background: #4a4a4a; color: #fff; }
+    #tuto-accueil button:hover { background: #5e5e5e; }
+    #tuto-accueil button.pret { background: #27ae60; }
+    @keyframes tuto-clignote { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 85, 1, 0.9); } 50% { box-shadow: 0 0 0 6px rgba(255, 85, 1, 0); } }
+    .tuto-clignote { animation: tuto-clignote 1.2s ease-in-out infinite; outline: 2px solid #ff5501; }
+
+    #banniere-edition-code { display: none; margin: 10px 0; padding: 8px 10px; background: #4a3418;
+        border-left: 3px solid #cf4400; color: #ffcc80; font-size: 12px; border-radius: 3px; }
+    #banniere-edition-code.visible { display: block; }
+    #code-edit { display: none; width: 100%; box-sizing: border-box; flex: 1 1 auto; min-height: 200px;
+        background: var(--fond-saisie); color: var(--texte-code); font-family: Consolas, monospace; font-size: 13px; line-height: 1.5;
+        border: 1px solid var(--bordure-chrome); border-radius: 4px; padding: 10px; resize: none; }
+    #code-edit.visible { display: block; }
+
+    /* Les pilotes des modules sont replies : ils occupaient plus de place que
+       le programme lui-meme. Le .hex et le .py, eux, les contiennent toujours. */
+    .pilote-replie { margin: 2px 0; }
+    .pilote-replie > summary { cursor: pointer; color: #6a9955; font-style: italic;
+                               list-style: none; outline: none; }
+    .pilote-replie > summary::-webkit-details-marker { display: none; }
+    .pilote-replie > summary::before { content: '\25B8  '; }
+    .pilote-replie[open] > summary::before { content: '\25BE  '; }
+    .pilote-replie > summary:hover { color: #8fce9b; }
+    .pilote-replie > .pilote-corps { margin: 3px 0 3px 10px; padding-left: 9px;
+                                     border-left: 2px solid #3a3a3a; color: #8a8a8a;
+                                     white-space: pre-wrap; }
+    
+    /* scrollbar-gutter: stable — la place de la barre de defilement est
+       reservee en permanence. Sans cela, l'echelle de la carte et la presence
+       de la barre s'influencent l'une l'autre : une carte plus petite fait
+       disparaitre la barre, ce qui elargit le cadre, ce qui reagrandit la
+       carte, ce qui ramene la barre. */
+    /* Code masque (etat de depart) : simulateur plus large, boutons a droite de la carte. La poignee
+       (#simulateur-redimensionneur) fixe ensuite une largeur en pixels, qui l'emporte. */
+    #code-container.replie ~ #simulator-container { flex-basis: 37%; }
+    #simulator-container { flex: 0 0 24%; min-width: 250px; min-height: 0; height: 100%; background: var(--fond-chrome); display: flex; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; border-left: 2px solid var(--fond-chrome-profond); overflow-y: auto; scrollbar-gutter: stable;}
+    #simulator-container h3 { margin-top: 0; color: var(--violet-texte); font-size: 14px; text-transform: uppercase; width: 100%; text-align: left;}
+
+    /* Repositionnement automatique selon la place disponible (demande de
+       l'utilisateur, dans le prolongement de la mise a l'echelle fixe de la
+       carte micro:bit — voir adapterEchelleSimulateur dans un.js) : agrandir
+       le panneau simulateur par glisser ne doit ni etirer ni rapetisser la
+       carte, les boutons ou le panneau Grove — seulement
+       reorganiser leur PLACEMENT. Chacun garde sa largeur "naturelle" — celle
+       du panneau par defaut (24% d'une fenetre courante, moins son padding),
+       la taille a laquelle toute l'interface a ete concue et testee jusqu'ici
+       — et se repositionne via un simple retour a la ligne CSS (`flex-wrap`
+       pour la carte+les boutons, `grid` pour les panneaux repliables), sans
+       JS ni requete de conteneur : pas assez de place, tout reste empile en
+       une colonne comme avant ; assez de place, les blocs se rangent
+       cote a cote. Les panneaux repliables (Grove) sont
+       des cartes independantes qui peuvent legitimement se cotoyer ; la carte
+       micro:bit et ses 3 boutons d'action forment un groupe a part (une
+       "console") qui se range a cote de la carte plutot qu'au milieu des
+       panneaux, pour rester lisible comme un tout. */
+    #simulateur-console { width: 100%; margin-top: 20px; display: flex; flex-wrap: wrap;
+        justify-content: center; align-items: flex-start; gap: 20px; }
+    /* `auto-fit` (pas `auto-fill`) + `minmax(268px, 1fr)` : une piste vide est
+       repliee au lieu de garder sa largeur fixe, et les pistes restantes se
+       partagent l'espace libere — un seul panneau visible occupe alors toute la largeur au lieu de rester coince a
+       268px avec du vide a cote. Signale par l'utilisateur, capture d'ecran
+       du panneau Grove a l'appui : « pourquoi les elements s'affichent en
+       colonne ? j'avais demande un affichage auto adaptatif sur la zone ». */
+    #simulateur-panneaux { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
+        justify-content: center; gap: 20px; }
+    #simulateur-actions { width: 268px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Redimensionnement du panneau simulateur par glisser — seulement quand
+       la transcription est masquee (voir basculerPanneau dans un.js) : c'est
+       le seul cas ou cette bordure separe directement le simulateur de la
+       zone de blocs, sans le panneau de code entre les deux. */
+    #simulateur-redimensionneur { display: none; flex: 0 0 6px; min-height: 0; height: 100%;
+        cursor: col-resize; background: var(--fond-chrome-profond); }
+    #simulateur-redimensionneur:hover, #simulateur-redimensionneur.actif { background: #cf4400; }
+    #simulateur-redimensionneur.visible { display: block; }
+    
+    /* Le cadre porte la place occupee, la carte porte l'echelle. Un transform
+       ne modifie pas la mise en page : sans ce cadre dont on ajuste la hauteur,
+       la carte reduite laisserait un vide, ou la carte agrandie deborderait. */
+    /* Largeur fixe (pas 100%) : depuis que la carte est nichee dans
+       #simulateur-console (flex-wrap, voir plus haut), elle doit avoir sa
+       propre largeur pour que le retour a la ligne sache quand agir, plutot
+       que de s'etirer pour occuper toute la rangee. 210px = 280px (largeur
+       de la carte) x 0.75 (REDUCTION, voir adapterEchelleSimulateur) : la
+       largeur reellement occupee une fois la carte mise a l'echelle. */
+    #carte-cadre { width: 210px; flex: 0 0 auto; display: flex; justify-content: center;
+                   /* Ombre portee sur le cadre (pas box-shadow sur la carte) : elle suit la decoupe des trous. */
+                   filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6)); }
+    #microbit-board {
+        /* Coins bas peu arrondis (pas 25px) : sur la vraie carte, le bord du
+           bas est quasiment droit — un grand rayon ici "grignotait" en
+           arrondi les coins de la reglette de connecteurs, donnant a tort
+           l'impression d'encoches decoupees dans le bord dore. */
+        width: 280px; height: 230px; background: #121212; border-radius: 10px 10px 6px 6px;
+        position: relative;
+        overflow: hidden; user-select: none;
+        /* Trous des 5 pastilles du connecteur, mesures sur une photo de la carte (oct. 2026) :
+           decoupes dans la carte, on voit le fond derriere comme sur la vraie. */
+        -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 230' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 0H280V230H0ZM10.36 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM66.64 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM129.8 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM192.96 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM249.24 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0Z'/></svg>"); mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 230' preserveAspectRatio='none'><path fill-rule='evenodd' d='M0 0H280V230H0ZM10.36 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM66.64 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM129.8 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM192.96 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0ZM249.24 193.1a10.2 10.2 0 1 0 20.4 0a10.2 10.2 0 1 0 -20.4 0Z'/></svg>");
+        -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+        /* flex: 0 0 auto — sinon la colonne, en min-height: 0, ecrase la carte
+           des que son contenu deborde. */
+        flex: 0 0 auto;
+        transform-origin: top center;
+    }
+
+    #led-grid { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%); display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;}
+    /* LED eteinte : sur la vraie carte, le composant reste visible (petit
+       boitier blanc/argente), pas un carre sombre quasi invisible comme
+       avant — d'apres la photo officielle micro:bit V2 (microbit.org). */
+    .led { width: 8px; height: 14px; border-radius: 1.5px; transition: 0.05s;
+           background: linear-gradient(#d49a5a, #d49a5a) center / 3px 4px no-repeat, #e8e3d6;
+           box-shadow: inset 0 0 0 0.8px #a8a294; }
+    .led.on { background: #ff3333; box-shadow: 0 0 8px #ff3333; }
+    
+    /* --- NOUVEAU : GESTION DU TEXTE SUR LES LEDS --- */
+    #led-text-container {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%);
+        width: 70px; height: 70px; overflow: hidden; display: none; z-index: 10;
+        background: #111; pointer-events: none; align-items: center; justify-content: center;
+    }
+    #led-text-content {
+        color: #ff3333; font-family: monospace; font-size: 26px; font-weight: bold;
+        white-space: nowrap; text-shadow: 0 0 5px #ff3333;
+    }
+    @keyframes scroll-left {
+        from { transform: translateX(70px); }
+        to { transform: translateX(-100%); }
+    }
+    /* ----------------------------------------------- */
+
+    .mb-btn-wrap { position: absolute; top: 95px; display: flex; flex-direction: column; align-items: center;}
+    #wrap-a { left: 15px; } #wrap-b { right: 15px; }
+    .mb-btn-outer { width: 36px; height: 36px; border-radius: 2px; position: relative; box-sizing: border-box; border: 1px solid #6e6a64;
+                    background: radial-gradient(circle at 5px 5px, #222 2.4px, transparent 2.6px),
+                                radial-gradient(circle at 29px 5px, #222 2.4px, transparent 2.6px),
+                                radial-gradient(circle at 5px 29px, #222 2.4px, transparent 2.6px),
+                                radial-gradient(circle at 29px 29px, #222 2.4px, transparent 2.6px), #a9a59f; }
+    .mb-btn-inner { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; background: #141414; border-radius: 50%; cursor: pointer;
+                    box-shadow: 0 0 0 1px #3a3a3a, inset 0 2px 4px rgba(0,0,0,0.8); }
+    .mb-btn-inner:active { background: #333; }
+    /* Pattes metalliques aux 4 coins du poussoir (photo de la carte, oct. 2026) : chaque element dessine
+       la patte du bas, son ombre portee celle du haut. */
+    .mb-btn-tab { position: absolute; bottom: -4px; width: 6px; height: 4px; background: #d8d8d8; box-shadow: 0 -38px 0 #d8d8d8; }
+    .mb-btn-tab-l { left: -4px; } .mb-btn-tab-r { right: -4px; }
+    /* Etiquette A/B : sur la vraie carte c'est un petit triangle bleu avec la
+       lettre imprimee dedans, pas juste une lettre coloree isolee. */
+    .mb-btn-label { position: relative; width: 22px; height: 22px; margin-top: 7px; }
+    .mb-btn-label-tri { position: absolute; inset: 0; background: #1f9a80; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+    .mb-btn-label-lettre { position: absolute; left: 3px; bottom: 1px; color: #0b0b0b; font-weight: 700; font-size: 11px; font-family: Arial, sans-serif; }
+    #wrap-b .mb-btn-label { position: absolute; top: -30px; left: 12px; }
+
+    .mb-btn-label-ab { position: absolute; color: white; font-weight: bold; font-size: 13px; left: -32px; top: 8px; }
+
+    /* Indicateur "V2" : sur la vraie carte, ce texte est serigraphie au DOS
+       (pres du logo "micro:bit"), jamais sur la face avant que montre le
+       simulateur — un rond blanc pose sur la coque suggerait a tort une
+       impression qui n'y est pas. Deplace en etiquette d'interface a cote
+       du titre, pas sur le dessin de la carte lui-meme. */
+    #mb-version-tag { display: inline-block; background: #e4c558; color: #191919; font-family: var(--font, sans-serif);
+                       font-weight: bold; font-size: 11px; padding: 2px 7px; border-radius: 10px; vertical-align: middle; }
+    /* Accent en coin : deux triangles bleus separes (pas un seul zigzag),
+       d'apres la photo officielle micro:bit V2 — un grand triangle et un
+       plus petit distinct, avec un espace noir entre les deux. */
+    .mb-accent { position: absolute; top: 0; left: 0; width: 74px; height: 74px; background: #1f9a80; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .mb-accent2 { position: absolute; top: 0; left: 84px; width: 34px; height: 34px; background: #1f9a80; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .mb-accent3 { position: absolute; top: 0; left: 126px; width: 20px; height: 20px; background: #1f9a80; clip-path: polygon(0 0, 100% 0, 0 100%); }
+    /* Fond du circuit (photo) : zone gris fonce en haut a droite et pistes de cuivre discretes, sous tout le reste. */
+    .mb-pcb { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    /* Connecteur micro-USB : petit boitier gris qui depasse du bord haut. */
+    .mb-usb { position: absolute; top: -3px; left: 122px; width: 36px; height: 7px;
+              background: linear-gradient(180deg, #cfcfcf, #8f8f8f); border-radius: 2px 2px 0 0;
+              border: 1px solid #6b6b6b; border-bottom: none; }
+    .mb-usb-notch { position: absolute; top: 2px; left: 3px; right: 3px; height: 3px; background: #4a4a4a; border-radius: 1px; }
+    .mb-logo { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); width: 40px; height: 18px; border: 4px solid #c39a45; border-radius: 12px; display: flex; justify-content: center; align-items: center; gap: 6px; cursor: pointer; transition: 0.1s; }
+    .mb-logo:active { background: rgba(228, 197, 88, 0.3); }
+    .mb-logo-dot { width: 5px; height: 5px; background: #c39a45; border-radius: 50%; }
+    /* Indicateur du microphone (nouveaute V2, voir microbit.org/fr) : petit
+       cercle temoin + icone micro imprimee, a droite du logo tactile. */
+    .mb-mic-indicateur { position: absolute; top: 18px; right: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .mb-mic-point { width: 5px; height: 5px; border-radius: 50%; border: 1px solid #666; background: transparent; }
+    .mb-mic-icone { width: 8px; height: 10px; position: relative; }
+    .mb-mic-icone-tete { position: absolute; top: 0; left: 1px; width: 6px; height: 7px; border-radius: 3px; background: #e53935; }
+    .mb-mic-icone-pied { position: absolute; bottom: 0; left: 3px; width: 2px; height: 3px; background: #e53935; }
+    /* Connecteur, en SVG : image de reference fournie par l'utilisateur
+       (« je veux ça ») combinant les deux styles precedents — un dome rond
+       avec trou clair au-dessus de chaque etiquette (comme le simulateur
+       MakeCode, passe 6/7) ET le bord du bas onduleux "bosselé" du V2
+       (passe 8). Le dome est peint APRES la bande a dents (donc par-dessus,
+       en or plein uni, sans motif) pour eviter que les dents ne traversent
+       visuellement le dome — plus simple et plus fiable qu'exclure une
+       region d'un degrade de fond partage (voir le piege des coins qui se
+       touchaient, plus haut). */
+    .mb-edge { position: absolute; bottom: 0; left: 0; right: 0; height: 58px; }
+    .mb-edge svg { display: block; width: 100%; height: 100%; }
+    /* Connecteur mesure sur une photo de la carte (oct. 2026) : domes en demi-cercle, grands trous
+       (decoupes par le masque de #microbit-board), traits fins, encoches a fond plat, etiquettes de meme taille. */
+    .mb-edge-txt { font-family: Arial, sans-serif; font-weight: 800; font-size: 11px; fill: #111; text-anchor: middle; }
+    .mb-edge-trou { fill: none; stroke: #a47e35; stroke-width: 0.8; }
+    /* Retour visuel manquant apres le passage en SVG : le <rect> transparent
+       (voir un.js, lierCapteurTactile) n'assombrissait plus rien au clic,
+       contrairement a l'ancien filter: brightness() sur le <div> de plot. */
+    .mb-edge-zone { cursor: pointer; fill: transparent; }
+    .mb-edge-zone.mb-edge-zone-active { fill: rgba(0, 0, 0, 0.28); }
+
+    /* Masque : doublon du bouton vert « Lancer la simulation » du bandeau (#tb-lancer). Il reste dans la page car
+       c'est lui que le bandeau clique (bandeau.js) et que le simulateur Brython ecoute (lancer_simulation). */
+    #run-sim { display: none; background: #cf4400; width: 100%; font-size: 16px; padding: 12px; box-sizing: border-box; margin: 0; }
+    #run-sim:hover { background: #b33a00; }
+
+    /* Le geste « secouer » n'a pas de zone cliquable sur la carte : il lui faut
+       son propre bouton, sans quoi accelerometer.was_gesture() reste toujours
+       faux et les blocs correspondants ne se declenchent jamais. */
+    #btn-shake { background: #5e5e5e; width: 100%; font-size: 15px; padding: 10px; box-sizing: border-box; margin: 0; }
+    #btn-shake:hover { background: #747474; }
+
+    /* Vue montage (montage.js) : la micro:bit enfichee dans sa carte d'extension, modules et cables autour.
+       Posee sur la zone de blocs, la simulation continue derriere. */
+    #montage-panneau { position: absolute; inset: 10px; z-index: 75; /* au-dessus de la boite a outils Blockly (70) */ display: flex; flex-direction: column;
+        background: var(--fond-chrome); color: var(--texte-chrome); border: 2px solid var(--bordure-chrome);
+        border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); overflow: hidden; }
+    #montage-panneau[hidden] { display: none; }
+    .montage-entete { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 10px 14px; border-bottom: 1px solid var(--bordure-chrome); }
+    .montage-entete h3 { margin: 0; font-size: 16px; }
+    #montage-sous-titre { font-size: 13px; opacity: 0.85; }
+    #montage-fermer { min-height: 44px; padding: 8px 14px; }
+    .montage-zone { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 8px; }
+    .montage-cadre-echelle { position: relative; flex: 0 0 auto; overflow: hidden; }
+    #montage-scene { position: absolute; left: 0; top: 0; width: 1000px; transform-origin: 0 0; }
+    #montage-scene > svg { position: absolute; left: 0; top: 0; width: 1000px; height: 100%; overflow: visible; }
+    #montage-svg-haut { pointer-events: none; z-index: 3; }
+    #montage-carte { position: absolute; left: 360px; top: 20px; width: 280px; height: 230px; z-index: 2;
+        filter: drop-shadow(0 10px 16px rgba(0,0,0,0.55)); }
+    /* Dans le montage, la carte garde toujours sa taille reelle (la reduction du simulateur est annulee), sinon elle
+       ne tombe plus dans la fente du shield. La secousse y passe par translate et rotate, que ce !important ne bloque
+       pas (nov. 2026 : la classe .secoue reste posee apres l'animation, elle ne doit donc rien changer d'autre). */
+    #montage-carte #microbit-board { transform: none !important; }
+    /* Carte Kitronik vissee (STOP:bit, LAMP:bit) : la micro:bit est tournee d'un quart de tour, bord a anneaux le long
+       du poteau (montage.js : dessinVissee ; position left/top posee par le script). */
+    #montage-carte.montage-carte-tournee { transform: rotate(90deg); transform-origin: 50% 50%; }
+    @keyframes secousse-montage {
+        0%, 100% { translate: 0 0; rotate: 0deg; }
+        20% { translate: -7px 0; rotate: -2deg; }
+        40% { translate: 7px 0; rotate: 2deg; }
+        60% { translate: -5px 0; rotate: -1.5deg; }
+        80% { translate: 5px 0; rotate: 1.5deg; }
+    }
+    #montage-carte #microbit-board.secoue { animation: secousse-montage 0.4s ease-in-out; }
+    .montage-fil { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+    .montage-fil-ombre { fill: none; stroke: rgba(0,0,0,0.45); stroke-width: 5.4; stroke-linecap: round; }
+    .montage-serigraphie { fill: #f2f2f2; font: 600 18px sans-serif; }   /* lisible une fois la scene reduite */
+    .montage-serigraphie.petite { font-size: 14px; }
+    .montage-etiquette { fill: #111; font: 700 14px sans-serif; }
+    .montage-etiquette.moyenne { font-size: 10px; }
+    .montage-etiquette.petite { font-size: 9px; }
+    .montage-serigraphie.micro { font-size: 6px; font-weight: 500; }   /* noms des fils, a l'echelle de la carte */
+    /* Actionneurs en direct (montage.js, majVivant) : valeur sous le module, animations comme dans « Peripheriques ». */
+    .montage-valeur { fill: #7fd3e6; font: 600 14px sans-serif; }
+    :root[data-theme="light"]:not([data-contrast="high"]) .montage-valeur { fill: #0b5f70; }
+    :root[data-contrast="high"]:not([data-theme="light"]) .montage-valeur { fill: #ffffff; }
+    :root[data-theme="light"][data-contrast="high"] .montage-valeur { fill: #000000; }
+    .montage-lcd { font: 600 12px monospace; white-space: pre; }
+    /* « Peripheriques » pendant le montage dans la colonne (montage.js, majReglages) : reglages des capteurs seulement. */
+    .montage-reglages-bascule { grid-column: 1 / -1; justify-self: start; min-height: 44px; margin: 0 0 10px; padding: 8px 12px;
+        background: transparent; border: 1px solid var(--bordure-chrome); color: #b39ddb; font-size: 13px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; }
+    .montage-reglages-bascule[hidden] { display: none; }
+    .montage-reglages-bascule:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    #grove-panneau.montage-reglages > h4 { display: none; }
+    #grove-panneau.montage-reglages .grove-bloc:not(#grove-sec-ultrason):not(#grove-sec-joystick):not(#grove-sec-potentiometre):not(#grove-sec-bouton):not(#grove-sec-lumiere):not(#grove-sec-pir):not(#grove-sec-pression):not(#grove-sec-cov):not(#grove-sec-gestes):not(#grove-sec-th):not(#grove-sec-co2):not(#grove-sec-couleur):not(#grove-sec-radio):not(#grove-sec-stopbit):not(#grove-sec-lampbit):not(#grove-sec-accessbit) { display: none !important; }
+    /* Bouton poussoir : il s'actionne dans le montage ; seule la case « maintenu enfonce » reste a regler. */
+    #grove-panneau.montage-reglages #grove-bouton-appui { display: none; }
+    #grove-panneau.montage-reglages.reglages-replies .grove-bloc { display: none !important; }
+    /* Extensions Kitronik (feu, lampadaire, barriere) : toujours visibles, placees AVANT le volet « Reglages des
+       capteurs » (montage.js, rangerTableau : rangee .tab-extensions) ; le montage ne les dessine pas, les replier
+       les faisait disparaitre. */
+    #grove-panneau .tab-extensions { display: flex; flex-wrap: wrap; gap: 0 18px; }
+    #grove-panneau.montage-reglages.reglages-vides { display: none !important; }
+    .montage-appui { cursor: pointer; touch-action: none; }
+    .montage-appui:focus { outline: none; }
+    .montage-appui:focus-visible > :first-child { stroke: #4fc3d9; stroke-width: 4; }
+    .mv-pot { transform-box: view-box; }
+    .mv-manette { transition: transform 0.15s ease-out; }
+    .montage-4d { transform-origin: 0 0; display: flex; align-items: center; }
+    .mv-palonnier { transform-box: view-box; transition: transform 0.25s ease-out; }
+    .mv-kbras { transform-box: view-box; transition: transform 1s ease-in-out; }   /* barriere ACCESS:bit cablee (montage.js) */
+    .mv-palonnier.mv-tourne { animation: servo-tour var(--duree, 2s) linear infinite; transition: none; }
+    .mv-palonnier.mv-tourne.inverse { animation-direction: reverse; }
+    /* Servomoteur dessine d'apres le modele : roue du servo continu (meme vitesse que le cadran de « Peripheriques ») */
+    .mv-roue-servo { transform-box: fill-box; transform-origin: center; }
+    .mv-roue-servo.mv-tourne { animation: servo-tour var(--duree, 2s) linear infinite; }
+    .mv-roue-servo.mv-tourne.inverse { animation-direction: reverse; }
+    .mv-onde { opacity: 0; }
+    .mv-onde.actif { animation: mv-onde 0.9s ease-out infinite; }
+    @keyframes mv-onde { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+        #montage-scene .dfr-roue.tourne, .mv-palonnier.mv-tourne, .mv-roue-servo.mv-tourne { animation: none; }
+        .mv-onde.actif { animation: none; opacity: 0.9; }
+        .mv-palonnier, #montage-scene .dfr-axe { transition: none !important; }
+        .mv-kbras { transition: none !important; }   /* barriere ACCESS:bit : position finale sans animation */
+    }
+    /* Motor:bit : serigraphie noire sur carte blanche, cartouches blancs sur fond noir (montage.js). */
+    .montage-serigraphie-noire { fill: #111; font: 700 7px sans-serif; }
+    .montage-serigraphie-noire.mini { font-size: 5px; }
+    .montage-cartouche { fill: #fff; font: 700 6px sans-serif; }
+    .montage-etiquette-claire { fill: #f2f2f2; font: 700 12px sans-serif; }
+    .montage-pastille { fill: #4a3826; font: 600 10px sans-serif; }
+    /* Choix de la carte d'extension : etiquettes visibles d'une ligne, cible de 44 px, fleches du clavier natives. */
+    .montage-choix { border: 0; margin: 0 auto 0 12px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+    .montage-choix legend { float: left; padding: 0; margin-right: 6px; font-size: 13px; opacity: 0.85; }
+    .montage-choix label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap; cursor: pointer; font-size: 14px; }
+    .montage-choix input { width: 18px; height: 18px; margin: 0; accent-color: #0b7285; cursor: pointer; }
+    .montage-choix input:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    .montage-choix[hidden], .montage-choix-auto[hidden] { display: none; }
+    .montage-choix-auto { margin: 0 auto 0 12px; font-size: 13px; }
+    .montage-puce { fill: #fff; font: 600 10px sans-serif; }
+    .montage-segments { fill: #ff3b30; font: 700 30px monospace; letter-spacing: 2px; }
+    .montage-libelle { fill: var(--texte-chrome); font: 600 16px sans-serif; }
+    .montage-note { fill: var(--texte-chrome); opacity: 0.8; font: 14px sans-serif; }
+    /* Deux modules sur la meme broche (nov. 2026) : bandeau rouge en haut du montage, contour rouge des modules.
+       Contraste du texte : 11,9:1 en sombre, 9:1 en clair, 21:1 en contraste eleve. */
+    #montage-alerte { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 5; margin: 0; pointer-events: none;
+        display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-radius: 8px;
+        background: #3b1212; color: #ffd0d0; border: 2px solid #e24b4a; font: 600 14px/1.4 sans-serif; }
+    #montage-alerte[hidden] { display: none; }
+    /* Bouton « Cabler automatiquement » (cartes Kitronik en conflit, montage.js) : cliquable malgre le bandeau. */
+    #montage-alerte .montage-cabler-auto { pointer-events: auto; margin-top: 8px; min-height: 36px; padding: 6px 14px; font: inherit;
+        font-weight: 600; color: #fff; background: #a32d2d; border: 0; border-radius: 6px; cursor: pointer; }
+    #montage-alerte .montage-cabler-auto:hover { background: #8a2323; }
+    #montage-alerte .montage-cabler-auto:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    #montage-alerte span { display: flex; align-items: center; gap: 8px; }
+    #montage-alerte svg { flex: 0 0 auto; color: #ff8a80; }
+    :root[data-theme="light"] #montage-alerte { background: #fcebeb; color: #791f1f; border-color: #a32d2d; }
+    :root[data-theme="light"] #montage-alerte svg { color: #a32d2d; }
+    :root[data-contrast="high"] #montage-alerte { background: #000; color: #fff; border-color: #ff5252; }
+    :root[data-theme="light"][data-contrast="high"] #montage-alerte { background: #fff; color: #000; border-color: #b00020; }
+    .montage-conflit { fill: none; stroke: #e24b4a; stroke-width: 4; stroke-dasharray: 10 6; }
+    .montage-note.alerte.conflit { fill: #ff6b60; }
+    :root[data-theme="light"]:not([data-contrast="high"]) .montage-note.alerte.conflit { fill: #a32d2d; }
+    :root[data-theme="light"][data-contrast="high"] .montage-note.alerte.conflit { fill: #8b0000; }
+    .montage-note.alerte { fill: #ffb300; opacity: 1; }
+    :root[data-theme="light"]:not([data-contrast="high"]) .montage-note.alerte { fill: #9a5b00; }
+    :root[data-theme="light"][data-contrast="high"] .montage-note.alerte { fill: #5c3300; }   /* sur blanc : 9:1 au lieu de 1,8:1 */
+    .montage-aide { margin: 0; padding: 8px 14px; font-size: 13px; border-top: 1px solid var(--bordure-chrome); }
+    .montage-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #btn-montage { background: #0b7285; width: 100%; font-size: 15px; padding: 10px; box-sizing: border-box; margin: 0; }
+    #btn-montage:hover { background: #0f8aa0; }
+    #btn-montage[hidden] { display: none; }
+    /* Montage dans la colonne : il prend la place de la carte seule ; boutons d'action en ligne dessous. */
+    #montage-colonne { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    #montage-colonne[hidden] { display: none; }
+    .montage-colonne-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+    .montage-colonne-outils .montage-choix, .montage-colonne-outils .montage-choix-auto { margin: 0; color: var(--texte-chrome); }
+    /* « Agrandir » : case a cocher discrete (demande de l'utilisateur), cible de 44 px. */
+    .montage-agrandir { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 0 auto;
+        font-size: 13px; color: var(--texte-chrome); opacity: 0.85; cursor: pointer; white-space: nowrap; }
+    .montage-agrandir:hover { opacity: 1; }
+    .montage-agrandir[hidden] { display: none; }
+    .montage-agrandir input { width: 16px; height: 16px; margin: 0; accent-color: #2bb3a0; cursor: pointer; }
+    .montage-agrandir input:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    /* Zoom de la simulation (Ctrl + molette, montage.js) : rappel du niveau et retour a 100 %. */
+    .sim-zoom { align-self: flex-end; min-height: 32px; padding: 4px 10px; font-size: 12px; background: transparent;
+        color: var(--texte-chrome); border: 1px solid var(--bordure-chrome); border-radius: 6px; cursor: pointer; }
+    .sim-zoom[hidden] { display: none; }
+    .sim-zoom:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    /* Dans la barre du montage : pastille a gauche d'« Agrandir » ; a 100 % simple aide (variante 3, nov. 2026). */
+    .sim-zoom { display: inline-flex; align-items: center; gap: 5px; }
+    .montage-colonne-outils .sim-zoom { align-self: center; margin: 0 0 0 auto; border-radius: 999px; white-space: nowrap; }
+    .montage-colonne-outils .sim-zoom + .montage-agrandir { margin-left: 0; }
+    .sim-zoom.indication { cursor: default; border-style: dashed; }
+    .montage-colonne-zone { display: flex; justify-content: center; overflow: hidden; border-radius: 8px;
+        background: var(--fond-chrome-profond); padding: 8px; }
+    .montage-colonne-agrandi { display: none; margin: 0; padding: 16px; text-align: center; font-size: 13px;
+        border: 1px dashed var(--bordure-chrome); border-radius: 8px; color: var(--texte-chrome); }
+    #montage-colonne.agrandi .montage-colonne-zone, #montage-colonne.agrandi .montage-colonne-outils { display: none; }
+    #montage-colonne.agrandi .montage-colonne-agrandi { display: block; }
+    #simulateur-console.montage-en-colonne #carte-cadre { display: none; }
+    #simulateur-console.montage-en-colonne #simulateur-actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    #simulateur-console.montage-en-colonne #simulateur-actions > button { flex: 1 1 150px; width: auto; }
+    #carte-cadre.montage-carte-absente { align-items: center; }
+    #carte-cadre.montage-carte-absente::after { content: "La carte est affichée dans le montage."; font-size: 13px;
+        color: var(--texte-chrome); opacity: 0.8; text-align: center; }
+
+    /* ═══ SIMULATION COMME ESPACE DE TRAVAIL (montage.js, comme la version Arduino R4, nov. 2026) ═══
+       La scene (carte seule ou montage) est toujours affichee dans une zone a ECHELLE FIXE : elargir la colonne donne de
+       la place autour, la carte ne grossit pas. Molette = zoom, glisser le fond = se deplacer, boutons Recentrer / + / −
+       en bas a droite. Le cadre remplit sa zone ; la scene y est placee par une transformation (translation + echelle). */
+    .montage-colonne-zone { position: relative; height: clamp(280px, 55vh, 640px); padding: 0; background: transparent;
+        border: 1px solid var(--ec-bord, var(--bordure-chrome)); }
+    .montage-zone { position: relative; overflow: hidden; padding: 0; }
+    .montage-cadre-echelle { position: absolute; inset: 0; overflow: hidden; cursor: default; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .montage-cadre-echelle.vue-deplacee { cursor: grabbing; }
+    #montage-scene { transform-origin: 0 0; }
+    /* Curseurs comme le modele : doigt = appuyer (bouton, joystick du montage, boutons et logo de la carte) */
+    .montage-cadre-echelle .montage-appui, .montage-cadre-echelle #microbit-board .mb-btn-inner,
+    .montage-cadre-echelle #mb-logo { cursor: pointer; }
+    /* Fleches en croix = deplacer un module (montage.js) ; bouton et joystick se deplacent par leurs libelles. */
+    .montage-cadre-echelle .montage-module { cursor: move; }
+    .montage-cadre-echelle .montage-module.montage-appui { cursor: pointer; }
+    /* Ruban de LED : fixe au-dessus de la carte, il ne se deplace pas */
+    .montage-cadre-echelle .montage-module[data-fixe] { cursor: default; }
+    /* Modules dessines d'apres le modele (bouton) : doigt sur la touche seulement, fleches ailleurs. */
+    .montage-cadre-echelle .montage-module.montage-appui:has(.mv-appui),
+    .montage-cadre-echelle .montage-module.montage-appui:has(.mv-manche) { cursor: move; }
+    .montage-cadre-echelle .montage-module .mv-appui { cursor: pointer; }
+    /* Bouton du potentiometre dessine : main pour le tourner (comme le modele) */
+    .montage-cadre-echelle .montage-module .mv-tourner, .montage-cadre-echelle .montage-module .mv-manche { cursor: grab; }
+    .montage-cadre-echelle.module-tourne, .montage-cadre-echelle.module-tourne * { cursor: grabbing; }
+    .montage-module[role="slider"]:focus { outline: none; }
+    .montage-module[role="slider"]:focus-visible .mv-tourner circle { stroke: #4fc3d9; stroke-width: 4; }
+    .montage-cadre-echelle .montage-module.montage-appui text,
+    .montage-cadre-echelle.module-deplace, .montage-cadre-echelle.module-deplace * { cursor: move; }
+    .vue-boutons { position: absolute; right: 10px; bottom: 10px; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+    /* Modules dessines d'apres le modele (modules-dessins.js) : encoche du circuit = fond de la simulation ; menu des
+       couleurs de la LED (clic sur le module). */
+    .mod-encoche { fill: var(--ec-sim); }
+    #menu-couleur-module { display: block; min-width: 160px; }
+    #menu-couleur-module .menu-pastille { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%;
+        border: 1px solid rgba(0,0,0,.35); vertical-align: -1px; }
+    .vue-boutons button { width: 32px; height: 32px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1px solid var(--bordure-chrome); background: var(--fond-chrome); color: var(--texte-chrome);
+        box-shadow: 0 1px 3px rgba(0,0,0,.25); cursor: pointer; opacity: .85; }
+    .vue-boutons button:hover { opacity: 1; }
+    .vue-boutons button:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    :root[data-contrast="high"] .vue-boutons button { opacity: 1; border-width: 2px; }
+
+    /* Barre de la simulation (comme le modele) : titre, menus Affichage et Carte d'extension, Reinitialiser, puis
+       Agrandir / Fermer a droite. Jamais sur deux lignes : les libelles disparaissent par paliers (bandeau.js). */
+    #sim-barre { width: 100%; display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; margin-bottom: 4px; }
+    #sim-barre h3 { width: auto; margin: 0 4px 0 0; white-space: nowrap; flex-shrink: 0; }
+    #sim-barre > * { flex-shrink: 0; }
+    .sim-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 4px 8px; margin: 0; width: auto;
+        border: 1px solid var(--bordure-chrome); border-radius: 6px; background: transparent; color: var(--texte-chrome);
+        font: 13px var(--font); white-space: nowrap; cursor: pointer; }
+    .sim-btn:hover { background: rgba(127,127,127,.15); }
+    .sim-btn:focus-visible { outline: 3px solid #4fc3d9; outline-offset: 2px; }
+    #sim-agrandir { margin-left: auto; }
+    .sim-menu[hidden] { display: none; }
+    .sim-menu .tb-dropdown-menu { min-width: 170px; }
+    .sim-menu .montage-choix-auto { margin: 0; padding: 6px 14px 10px; font-size: 12px; color: #666; white-space: normal; max-width: 230px; }
+    #sim-barre.compact-1 #sim-reinit .sim-lib { display: none; }
+    #sim-barre.compact-2 #sim-agrandir .sim-lib { display: none; }
+    #sim-barre.compact-3 .sim-menu .sim-lib { display: none; }
+    #sim-barre.compact-4 h3 { display: none; }
+    /* Ancien bouton « Reinitialiser la simulation » : remplace par celui de la barre ; il reste le moteur d'« Arreter ». */
+    #simulateur-actions #btn-reset { display: none; }
+    /* Affichage : simulation seule, tableau seul, ou les deux (bandeau.js) */
+    #simulator-container.vue-tableau #simulateur-console { display: none; }
+    #simulator-container.vue-simulation #simulateur-panneaux { display: none; }
+    #simulator-container.vue-simulation .montage-colonne-zone { height: calc(100vh - 210px); max-height: none; }
+    /* Vue agrandie : par-dessus les colonnes de categories et de blocs, le bandeau reste visible ; le tableau prend
+       toute la hauteur de la colonne de droite. */
+    #montage-panneau { inset: 0; border-radius: 0; border-width: 0 2px 0 0; }
+    #simulator-container.simulation-agrandie #simulateur-panneaux { display: grid; }
+    @keyframes secousse {
+        0%, 100% { transform: translateX(0) rotate(0deg); }
+        20% { transform: translateX(-7px) rotate(-2deg); }
+        40% { transform: translateX(7px) rotate(2deg); }
+        60% { transform: translateX(-5px) rotate(-1.5deg); }
+        80% { transform: translateX(5px) rotate(1.5deg); }
+    }
+    #microbit-board.secoue { animation: secousse 0.4s ease-in-out; }
+
+    #btn-reset { background: #8c8c8c; width: 100%; font-size: 14px; padding: 9px; box-sizing: border-box; margin: 0; }
+    #btn-reset:hover { background: #6e6e6e; }
+
+    /* --- Peripheriques Grove --- */
+    /* Chaque module Grove actif (.grove-bloc) est une carte independante des
+       autres : meme principe d'adaptation que #simulateur-panneaux (plus
+       haut) applique un niveau plus bas, pour que les modules se rangent a
+       plusieurs par ligne des que le panneau Grove a la largeur pour — pas
+       seulement le panneau Grove entier. */
+    /* Tableau range en colonnes, comme la version Arduino R4 (r4RangerTableau, nov. 2026, montage.js) : autant de colonnes
+       de 190 px au moins que la largeur le permet ; chaque panneau va, du plus haut au plus petit, dans la colonne la moins
+       haute (plus de trous sous les petits panneaux). */
+    #grove-panneau { width: 100%; box-sizing: border-box; border-top: 1px solid var(--bordure-chrome); padding-top: 12px; }
+    #grove-panneau .tab-colonnes { display: flex; gap: 0 18px; align-items: flex-start; }
+    #grove-panneau .tab-col { flex: 1 1 0; min-width: 0; }
+    #grove-panneau h4 { margin: 0 0 10px 0; color: #b39ddb; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .grove-bloc { margin-bottom: 12px; font-size: 12px; color: var(--texte-chrome); }
+    .grove-titre { display: block; margin-bottom: 4px; color: #b8b8b8; }
+    /* Theme clair (nov. 2026) : le gris #b8b8b8 du theme sombre ne contrastait qu'a 1,85:1 sur le fond clair. */
+    :root[data-theme="light"] .grove-titre { color: #4a4d55; }
+    :root[data-theme="light"][data-contrast="high"] .grove-titre { color: #000; }
+    .grove-bloc label { display: block; margin: 3px 0; }
+    .grove-bloc input[type="range"] { width: 100%; vertical-align: middle; }
+    .grove-case { display: flex !important; align-items: center; gap: 6px; }
+    .grove-case input { width: auto; }
+
+    #grove-ruban { display: flex; flex-wrap: wrap; gap: 3px; min-height: 14px;
+                   padding: 5px; background: var(--fond-saisie); border-radius: 4px; }
+    .grove-led { width: 11px; height: 11px; border-radius: 50%; background: #2a2a2a;
+                 box-shadow: inset 0 0 2px #000; }
+    .grove-vide { color: #6b7f93; font-style: italic; }
+
+    /* Afficheur a sept segments : on dessine les segments reellement allumes,
+       d'apres le motif que le pilote TM1637 envoie a la puce. Les segments
+       eteints restent faiblement visibles, comme sur un vrai module. */
+    /* Boitier noir a bord arrondi, chiffres cyan legerement penches : c'est
+       l'aspect du module reel. L'inclinaison porte sur tout l'ecran, deux
+       points compris, comme sur un afficheur du commerce. */
+    #grove-4digit { background: linear-gradient(#242424, #131313);
+                    border: 1px solid #4a4f52; border-radius: 9px; padding: 9px 14px;
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 1px 3px rgba(0,0,0,0.6); }
+    #grove-4digit-ecran { display: flex; align-items: center; justify-content: center; gap: 6px;
+                          transform: skewX(-8deg); }
+    .digit7 { width: 26px; height: 46px; display: block; }
+    .digit7 .seg { fill: #383838; transition: fill 0.08s; }
+    /* Rouge comme le vrai afficheur et le modele R4 (choix du professeur, nov. 2026) */
+    .digit7 .seg.on { fill: #ff2a1a; filter: drop-shadow(0 0 3px rgba(255, 42, 26, 0.85)); }
+    .digit7-points { display: flex; flex-direction: column; justify-content: center; gap: 11px;
+                     height: 46px; padding: 0 1px; }
+    .digit7-points span { width: 5px; height: 5px; border-radius: 50%; background: #383838;
+                          transition: background 0.08s; }
+    .digit7-points.on span { background: #ff2a1a; box-shadow: 0 0 4px rgba(255, 42, 26, 0.9); }
+
+    /* LED simples : une pastille par broche pilotee. L'eclat suit la valeur
+       ecrite ; la pastille eteinte reste visible, comme une LED au repos. */
+    #grove-leds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .led-broche { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+    /* Le socle sombre porte l'apparence de la LED au repos ; la pastille, elle,
+       porte l'eclat. Ils sont separes parce que l'opacite s'applique a tous les
+       descendants : une pastille eteinte emporterait son propre socle. */
+    .led-socle { position: relative; width: 13px; height: 13px; border-radius: 50%;
+                 background: #3a3527; box-shadow: inset 0 0 0 1px #55503c; }
+    .led-pastille { position: absolute; inset: 0; border-radius: 50%;
+                    background: radial-gradient(circle at 35% 30%, #fff6a8, #ffcf2e 45%, #d99400);
+                    box-shadow: 0 0 7px rgba(255, 200, 40, 0.85);
+                    transition: opacity 0.1s; }
+    .led-nom { color: #b8b8b8; }
+    .led-val { color: #8c8c8c; }
+
+    /* Ecran LCD 1602 : cadre noir, retro-eclairage bleu, caracteres clairs.
+       Chaque caractere occupe sa propre cellule, comme sur le composant : le
+       texte s'aligne donc en colonnes, et une cellule vide reste visible.
+       Le pas de la trame est de 2 px, soit une cellule de 5x8 points = 10x16. */
+    #grove-lcd-module { display: inline-block; padding: 7px; border-radius: 5px;
+                        background: #0b0b0b;
+                        box-shadow: inset 0 0 0 1px #3d3d3d, 0 2px 5px rgba(0,0,0,0.55); }
+    #grove-lcd { position: relative; padding: 6px; border-radius: 2px;
+                 background: linear-gradient(180deg, #3059ea 0%, #1f41c9 55%, #1a35ad 100%);
+                 box-shadow: inset 0 0 9px rgba(0,0,0,0.45); }
+    .lcd-ligne { display: flex; gap: 2px; }
+    .lcd-ligne + .lcd-ligne { margin-top: 2px; }
+    .lcd-cell { width: 10px; height: 16px; overflow: hidden;
+                background: rgba(255,255,255,0.055);
+                font-family: Consolas, "DejaVu Sans Mono", monospace;
+                font-size: 14px; line-height: 16px; text-align: center;
+                color: var(--lcd-texte, #f4f8ff); text-shadow: var(--lcd-ombre, 0 0 3px rgba(215,232,255,0.8)); }
+    /* La trame est une grille sombre au pas du point, posee PAR-DESSUS le
+       texte : elle decoupe les jambages en points et donne l'aspect matriciel
+       sans avoir a redessiner une fonte 5x8 caractere par caractere. */
+    .lcd-trame { position: absolute; inset: 0; pointer-events: none; border-radius: 2px;
+                 background-image:
+                   repeating-linear-gradient(to right,  rgba(6,16,64,0.34) 0 1px, transparent 1px 2px),
+                   repeating-linear-gradient(to bottom, rgba(6,16,64,0.34) 0 1px, transparent 1px 2px); }
+    /* Affichage eteint ("LCD : eteindre l'affichage") : sur le module reel
+       (Grove LCD 16x2 v1, JHD1802) le retro-eclairage est cable en
+       permanence et n'est PAS commandable en I2C — seul le bit "display
+       off" du controleur existe : les caracteres disparaissent (la memoire
+       d'affichage est conservee, ils reviennent a l'allumage) mais le fond
+       bleu reste allume. Signale par l'utilisateur : l'ancien rendu gris-vert
+       laissait croire a un retro-eclairage coupe, ce que la carte ne fait pas. */
+    #grove-lcd.eteint .lcd-cell { color: transparent; text-shadow: none; }
+
+    #grove-couleur { width: 100%; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+    #grove-moteurs, #grove-servos { background: var(--fond-saisie); border-radius: 4px; padding: 6px 8px; font-size: 11px; }
+    #grove-servos { display: flex; flex-wrap: wrap; gap: 4px; }
+    /* Carte moteurs DFR0548 (un.js, dessinerDfr) : une vignette par moteur pilote (motoreducteur jaune « TT » et sa
+       roue qui tourne, jauge de vitesse) et par moteur pas a pas (dessin selon le modele, repere sur l'axe). */
+    #dfr-moteurs, #dfr-pas, #motorbit-moteurs { display: flex; flex-wrap: wrap; gap: 6px; }
+    #dfr-pas { margin-top: 6px; }
+    #dfr-moteurs[hidden], #dfr-pas[hidden], #motorbit-moteurs[hidden] { display: none; }
+    .dfr-vignette { background: var(--fond-saisie); border-radius: 4px; padding: 6px 8px; font-size: 11px;
+                    display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    #dfr-moteurs .dfr-vignette svg, #motorbit-moteurs .dfr-vignette svg { width: 85px; height: 45px; }
+    #dfr-pas .dfr-vignette svg { width: 56px; height: 56px; }
+    #dfr-pas .dfr-jauge { display: none; }
+    .dfr-vignette.arret svg { filter: grayscale(1); opacity: 0.6; }
+    .dfr-roue { transform-box: fill-box; transform-origin: center; }
+    .dfr-roue.tourne { animation: dfr-tourne var(--duree, 1s) linear infinite; }
+    .dfr-roue.tourne.inverse { animation-direction: reverse; }
+    @keyframes dfr-tourne { to { transform: rotate(360deg); } }
+    .dfr-axe { transform-box: view-box; }
+    .dfr-trou { fill: var(--fond-saisie); }
+    .dfr-jauge { width: 100%; height: 4px; border-radius: 2px; background: var(--bordure-chrome); }
+    .dfr-jauge div { height: 100%; border-radius: 2px; background: #0b7285; width: 0; transition: width 0.2s; }
+    .dfr-nom { white-space: nowrap; }
+
+    /* Un servo positionnel se place a un angle : rotation animee par une
+       transition. Un servo a rotation continue tourne sans fin : rotation
+       animee par des images cles, dont la duree vient de la vitesse. */
+    .servo { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; }
+    /* Premier lot Grove : bouton poussoir, buzzer, relais, ecran OLED. */
+    /* Bouton poussoir Grove dessine (meme carte que le potentiometre) : le capuchon s'enfonce tant qu'on appuie
+       ou que « maintenu enfonce » est coche (un.js). */
+    .grove-bouton-poussoir { display: block; margin: 2px auto 4px; padding: 0; border: 0; background: none; cursor: pointer;
+        touch-action: none; user-select: none; border-radius: 8px; }
+    .grove-bouton-poussoir:hover { background: none; }
+    .grove-bouton-poussoir:focus-visible { outline: 2px solid #4dabf7; outline-offset: 2px; }
+    .grove-bouton-poussoir svg { display: block; }
+    .bp-socle { fill: #2b2f36; }
+    .bp-coin { fill: #8a9099; }
+    .bp-ombre { fill: #15171b; }
+    .bp-capuchon { fill: #4a4f57; stroke: #5d636c; stroke-width: 1.5; transition: transform 0.05s; }
+    .grove-bouton-poussoir.enfonce .bp-capuchon { transform: translateY(3px); fill: #2f3339; stroke: #69db7c; stroke-width: 2.5; }   /* liseré vert : enfoncé */
+    .grove-bouton-poussoir.enfonce .bp-ombre { fill: #2b2f36; }
+    .grove-sortie { display: flex; align-items: center; gap: 6px; font-size: 11px; margin: 2px 0; }
+    .buzzer-pastille { width: 14px; height: 14px; border-radius: 50%; background: #3b3f46; border: 2px solid #6b7480; box-sizing: border-box; }
+    .buzzer-pastille.on { background: #ffb020; border-color: #ffd27a; animation: buzzer-vibre 0.12s linear infinite; }
+    /* Lecteur MP3 Grove (un.js, dessinerMp3) : symbole lecture / pause / arret, vert quand ca joue */
+    .mp3-symbole { min-width: 18px; text-align: center; font-size: 11px; color: #8b95a1; }
+    .mp3-symbole.on { color: #3fb950; }
+    @keyframes buzzer-vibre { 50% { transform: translateX(1px); } }
+    /* Capteurs a curseur (modele C) : petit module Grove dessine + afficheur numerique vert, curseur dessous. */
+    .mesure-ligne { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+    .mesure-module { flex: 0 0 auto; }
+    .mesure-lecture { font-family: Consolas, monospace; font-size: 14px; color: #7dffb0; background: #04070b;
+        border: 3px solid #1f6fb2; border-radius: 4px; padding: 2px 8px; min-width: 96px; text-align: right; white-space: nowrap; }
+    .mesure-lecture b { font-weight: normal; color: inherit; }
+    .mesure-curseur { display: block; font-size: 10px; color: #9aa4ad; margin-top: 2px; }
+    /* Barre de LED (MY9221) : 10 LED dans un boitier bleu ; 1 rouge, 2 orange, 3 a 10 vertes. */
+    #grove-barreled { display: flex; gap: 3px; padding: 6px; background: #1f6fb2; border-radius: 5px; width: max-content; margin: 2px auto; }
+    .barre-led { width: 12px; height: 22px; border-radius: 2px; background: #1d3b1d; border: 1px solid #0d1a0d; }
+    .barre-led.on { background: #3ddc4f; box-shadow: 0 0 6px #3ddc4f; }
+    .barre-led.orange { background: #4a3410; } .barre-led.orange.on { background: #ffb020; box-shadow: 0 0 6px #ffb020; }
+    .barre-led.rouge { background: #4a1612; } .barre-led.rouge.on { background: #ff3b30; box-shadow: 0 0 6px #ff3b30; }
+    /* Horloge temps reel : afficheur sombre */
+    #grove-rtc { display: flex; flex-direction: column; align-items: center; padding: 6px 10px; margin: 2px auto; width: max-content;
+        background: #04070b; border: 4px solid #1f6fb2; border-radius: 5px; }
+    .rtc-heure { font-family: Consolas, monospace; font-size: 20px; color: #7dffb0; letter-spacing: 1px; }
+    .rtc-date { font-family: Consolas, monospace; font-size: 11px; color: #9aa4ad; }
+    /* Modules dessines (PIR, relais) : voyant rouge allume quand le module est actif. */
+    #grove-pir-visuel { display: block; margin: 2px auto; cursor: pointer; }
+    #grove-pir-visuel:focus-visible { outline: 2px solid #ff7a33; outline-offset: 2px; border-radius: 6px; }
+    .pir-dome { fill: #e9ecef; }
+    .pir-facettes { fill: none; stroke: #c9cfd6; stroke-width: 1; }
+    .module-led { fill: #5a2a2a; transition: fill .15s; }
+    .actif .module-led { fill: #ff3b30; }
+    #grove-relais { display: flex; flex-wrap: wrap; gap: 8px; }
+    /* Extension Kitronik STOP:bit (nov. 2026) : feu tricolore dessine, allume d'apres P0 (rouge), P1 (orange), P2 (vert). */
+    .stopbit-module { display: flex; align-items: center; gap: 12px; }
+    #grove-stopbit-visuel { flex: 0 0 auto; }
+    .stopbit-carte { fill: #26262b; stroke: #0d0d10; stroke-width: 2; }
+    .stopbit-visiere { fill: #111114; }
+    .stopbit-feu { transition: fill .12s, filter .12s; }
+    .stopbit-feu.rouge { fill: #4a1714; }
+    .stopbit-feu.orange { fill: #4a3410; }
+    .stopbit-feu.vert { fill: #133a22; }
+    .stopbit-feu.rouge.allume { fill: #ff3b30; filter: drop-shadow(0 0 5px #ff3b30); }
+    .stopbit-feu.orange.allume { fill: #ffb000; filter: drop-shadow(0 0 5px #ffb000); }
+    .stopbit-feu.vert.allume { fill: #2fd16a; filter: drop-shadow(0 0 5px #2fd16a); }
+    .stopbit-marque { fill: #d0d0d6; font-size: 7px; font-family: sans-serif; font-weight: 600; }
+    .stopbit-legende { font-size: 11px; line-height: 1.6; }
+    .stopbit-legende b { font-weight: 600; }
+    @media (prefers-reduced-motion: reduce) { .stopbit-feu { transition: none; } }
+    /* Extensions Kitronik LAMP:bit et ACCESS:bit (nov. 2026) : lampadaire et barriere dessines (un.js). */
+    .lampbit-poteau { fill: #8a8f98; }
+    .lampbit-tete { fill: #6b7078; stroke: #3a3d42; stroke-width: 1.5; }
+    .lampbit-ampoule { fill: #55524a; transition: fill .15s, filter .15s; }
+    .lampbit-halo { fill: #ffe9a8; opacity: 0; transition: opacity .15s; }
+    #grove-lampbit-visuel.allume .lampbit-ampoule { fill: #fff6d0; filter: drop-shadow(0 0 6px #ffd860); }
+    #grove-lampbit-visuel.allume .lampbit-halo { opacity: .35; }
+    #grove-sec-lampbit input[type=range] { width: 100%; }
+    .accessbit-poteau { fill: #8a8f98; }
+    .accessbit-bras-fond { fill: #f4f4f4; stroke: #18181b; stroke-width: 1; }
+    .accessbit-bande { fill: #d62828; }
+    .accessbit-pivot { fill: #9aa0a6; }
+    #grove-accessbit-bras { transition: transform 1s ease-in-out; }
+    @media (prefers-reduced-motion: reduce) { .lampbit-ampoule, .lampbit-halo, #grove-accessbit-bras { transition: none; } }
+    .relais-module { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+    .relais-boitier { fill: #2f63c9; stroke: #1a3f86; stroke-width: 2; }
+    .relais-marque { fill: #cfe0ff; font-size: 8px; font-family: sans-serif; }
+    .relais-bornier { fill: #2e8b57; }
+    .relais-vis { fill: #1b5e3a; }
+    #grove-oled { display: block; width: 100%; max-width: 256px; margin: 4px auto 0; image-rendering: pixelated;
+        border: 6px solid #1f6fb2; border-radius: 4px; box-sizing: border-box; background: #04070b; }
+
+    /* Potentiometre Grove (module dessine) : le bouton tourne de -150° a +150° autour de son axe (60, 52). */
+    #grove-pot-visuel { display: block; margin: 2px auto 4px; cursor: grab; touch-action: none; }
+    #grove-pot-visuel:active { cursor: grabbing; }
+    .pot-carte { fill: #1f6fb2; }
+    .pot-trou { fill: var(--fond-saisie); }
+    .pot-connecteur { fill: #f2f2f2; }
+    .pot-texte { fill: #cfe6fb; font-size: 7px; font-family: sans-serif; }
+    .pot-socle { fill: #d9dde2; }
+    .pot-bouton { fill: #3b3f46; }
+    .pot-repere { fill: #ffffff; }
+    #grove-pot-rotor { transform-box: view-box; transform-origin: 60px 52px; }
+
+    /* Servo vu de dessus (SVG cree par cadranServo, un.js) : boitier bleu, palonnier blanc. Le rotor
+       tourne autour de l'axe (42, 52) du dessin : transform-box: view-box rend l'origine en unites du viewBox. */
+    .servo-cadran { display: block; overflow: visible; }
+    .servo-corps { fill: #1f6fb2; }
+    .servo-dessus { fill: #2a82c9; }
+    .servo-trou { fill: var(--fond-saisie); }
+    .servo-bras { stroke: #f4f4f4; stroke-width: 9; stroke-linecap: round; fill: none; }
+    .servo-moyeu { fill: #f4f4f4; }
+    .servo-trou-bras { fill: #9aa4ad; }
+    .servo-rotor { transform-box: view-box; transform-origin: 42px 52px; transform: rotate(0deg);
+                   transition: transform 0.35s ease-out; }
+    .servo-cadran.continu .servo-rotor {
+        transition: none;
+        animation: servo-tour var(--duree, 2s) linear infinite;
+    }
+    .servo-cadran.continu.inverse .servo-rotor { animation-direction: reverse; }
+    /* Servo arrete (signal coupe) : boitier et palonnier gris. */
+    .servo-cadran.arret .servo-corps, .servo-cadran.arret .servo-dessus { fill: #6b7480; }
+    .servo-cadran.arret .servo-bras { stroke: #b4b9bf; }
+    .servo-cadran.arret .servo-moyeu { fill: #b4b9bf; }
+    @keyframes servo-tour { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .servo-nom { font-size: 10px; color: #b8b8b8; }
+    .servo-etat { font-size: 10px; color: var(--texte-chrome); text-align: center; line-height: 1.2; }
+
+    #grove-geste { width: 100%; padding: 4px; margin-bottom: 6px; font: inherit; font-size: 12px; }
+    #grove-geste-btn { width: 100%; background: #6e6e6e; font-size: 13px; padding: 7px; margin: 0; }
+    #grove-geste-btn:hover { background: #7d3c98; }
+    /* ═══════════════════════════════════════════════════════════════════════
+       APPARENCE ALIGNEE SUR LA VERSION ARDUINO R4 (« Prompt police et couleurs »).
+       Purement esthetique : aucune categorie, aucun bloc, aucune fonction n'est modifie.
+       Mes modes d'affichage : sombre = defaut (aucun attribut), clair = :root[data-theme="light"],
+       contraste eleve = :root[data-contrast="high"] (sombre + eleve = les deux sans « light »).
+       Les valeurs de chaque mode sont des variables --ec-* ; les regles plus bas ne contiennent plus de couleur.
+       ═══════════════════════════════════════════════════════════════════════ */
+    :root {   /* SOMBRE, contraste normal */
+      --ec-page: #1b1c1f;
+      --ec-cat-txt: #ddd; --ec-cat-hover: #35373c; --ec-cat-sel: #3f4146; --ec-cat-sel-txt: #fff; --ec-cat-lisere: #e8a020;   /* comme le modele (nov. 2026) */
+      --ec-cat-fw: normal; --ec-cat-bord-droit: 0 solid transparent;
+      --ec-puce-lisere: transparent; --ec-puce-lisere-w: 0px;   /* pastille sans lisere (modele) ; contour en contraste eleve seulement */
+      --ec-grille: #40434a; --ec-flyout: #35373c; --ec-flyout-contour: none;   /* fonds de la version Arduino R4 v1.2.9 (nov. 2026) */
+      --ec-label: #b5b8bf; --ec-label-fw: normal;
+      --ec-sim: #2a2c30; --ec-bord: #3c3f45; --ec-bord-w: 2px; --ec-code: #222327; --ec-code-bord: #3c3f45;
+      --ec-pan: #2a2c31; --ec-pan-bord: #3c3f45; --ec-pan-w: 1px; --ec-pan-txt: #e6e6e6; --ec-sep: #3c3f45;
+    }
+    :root[data-theme="light"] {   /* CLAIR, contraste normal */
+      --ec-page: #e8e8e8;
+      --ec-cat-txt: #ddd; --ec-cat-hover: #444; --ec-cat-sel: #555;
+      --ec-grille: #d9d9d9; --ec-flyout: #d9d9d9;   /* fonds de la version Arduino R4 v1.2.9 (nov. 2026) */
+      --ec-label: #555;
+      --ec-sim: #f7f7f7; --ec-bord: #aaa; --ec-code: var(--fond-code); --ec-code-bord: var(--fond-chrome); --ec-sep: #ccc;
+    }
+    /* Clair, contraste normal : page et panneaux gris doux (essai B choisi par l'utilisateur, 31 oct. 2026) et bandeau
+       Educatech, le meme qu'en sombre. Zone de blocs, grille, colonne de blocs et simulation : fonds de la version
+       Arduino R4 (nov. 2026, variables ci-dessus et theme Blockly dans un.js). */
+    :root[data-theme="light"]:not([data-contrast="high"]) {
+      --ec-page: #e4e4e0; --fond-chrome-profond: #dadad5; --fond-chrome: #e7e7e3; --bordure-chrome: #c6c6c0;
+    }
+    :root[data-theme="light"]:not([data-contrast="high"]) #toolbar {
+      background: #6a2c91; border-bottom: none; }   /* violet uni, sans degrade ni filet magenta (demande de l'utilisateur, nov. 2026) */
+    :root[data-contrast="high"] {   /* SOMBRE + CONTRASTE ELEVE : noir, bord et texte blancs */
+      --ec-page: #000;
+      --ec-cat-txt: #fff; --ec-cat-hover: #333; --ec-cat-sel: #fff; --ec-cat-sel-txt: #000; --ec-cat-lisere: transparent;
+      --ec-cat-fw: 600; --ec-cat-bord-droit: 3px solid #fff;
+      --ec-puce-lisere: #fff; --ec-puce-lisere-w: 2px;
+      --ec-grille: #444; --ec-flyout: #000; --ec-flyout-contour: 3px solid #fff;
+      --ec-label: #fff; --ec-label-fw: 700;
+      --ec-sim: #000; --ec-bord: #fff; --ec-bord-w: 3px; --ec-code: #000; --ec-code-bord: #fff;
+      --ec-pan: #000; --ec-pan-bord: #fff; --ec-pan-w: 2px; --ec-pan-txt: #fff; --ec-sep: #fff;
+    }
+    :root[data-theme="light"][data-contrast="high"] {   /* CLAIR + CONTRASTE ELEVE : blanc, bord et texte noirs */
+      --ec-page: #e8e8e8;
+      --ec-cat-txt: #000; --ec-cat-hover: #e6e6e6; --ec-cat-sel: #000; --ec-cat-sel-txt: #fff;
+      --ec-cat-bord-droit: 3px solid #000;
+      --ec-puce-lisere: #000;
+      --ec-grille: #bbb; --ec-flyout: #fff; --ec-flyout-contour: 3px solid #000;
+      --ec-label: #000;
+      --ec-sim: #fff; --ec-bord: #000; --ec-code: #fff; --ec-code-bord: #000;
+      --ec-pan: transparent; --ec-pan-bord: #000; --ec-pan-txt: #000; --ec-sep: #000;
+    }
+    body { background: var(--ec-page); }
+
+    /* ═══ THEMES DE SAISON (printemps, ete, automne, Noel, micro:bit, meteo, salon) : menu Affichage > Saison, bandeau.js ═══
+       Variantes du theme sombre en contraste normal seulement (le clair et le contraste eleve passent avant).
+       Les couleurs des blocs et des puces ne changent pas : elles servent de repere aux eleves.
+       Decorations dans #deco-saison (cree par bandeau.js) : jamais cliquables, animations coupees si
+       le systeme demande de reduire les animations. */
+    :root[data-saison="printemps"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #2f7d4a; --accent-fonce: #f783ac;
+      --fond-saisie: #0b1610; --texte-saisie: #e6f7ec; --fond-code: #0e1c13; --bordure-chrome: #2e5a3d;
+      --ec-page: #0b1610; --ec-cat-hover: #1c3626; --ec-cat-sel: #24452f; --ec-cat-lisere: #f783ac;
+      --ec-grille: #1c3024; --ec-flyout: #14261b;
+      --ec-sim: #0f1d15; --ec-bord: #24452f; --ec-code: #0e1c13; --ec-code-bord: #24452f;
+      --ec-pan: #14261b; --ec-pan-bord: #24452f; --ec-sep: #24452f;
+    }
+    :root[data-saison="ete"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #0b6e99; --accent-fonce: #ffd43b;
+      --fond-saisie: #071824; --texte-saisie: #e3f2fb; --fond-code: #0a1d2b; --bordure-chrome: #1f4f6e;
+      --ec-page: #071824; --ec-cat-hover: #13354d; --ec-cat-sel: #163d57; --ec-cat-lisere: #ffd43b;
+      --ec-grille: #13304a; --ec-flyout: #0d2738;
+      --ec-sim: #0a1d2b; --ec-bord: #163d57; --ec-code: #0a1d2b; --ec-code-bord: #163d57;
+      --ec-pan: #0d2738; --ec-pan-bord: #163d57; --ec-sep: #163d57;
+    }
+    :root[data-saison="automne"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #8a3b12; --accent-fonce: #fd7e14;
+      --fond-saisie: #140c06; --texte-saisie: #fbeee2; --fond-code: #1a1009; --bordure-chrome: #5a3418;
+      --ec-page: #140c06; --ec-cat-hover: #33200f; --ec-cat-sel: #3d2512; --ec-cat-lisere: #fd7e14;
+      --ec-grille: #2e1d10; --ec-flyout: #24160c;
+      --ec-sim: #1a1009; --ec-bord: #3d2512; --ec-code: #1a1009; --ec-code-bord: #3d2512;
+      --ec-pan: #24160c; --ec-pan-bord: #3d2512; --ec-sep: #3d2512;
+    }
+    :root[data-saison="microbit"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #1d2a3a; --accent-fonce: #00c853;
+      --fond-saisie: #0a1118; --texte-saisie: #e3f0ea; --fond-code: #0c141c; --bordure-chrome: #2a4256;
+      --ec-page: #0a1118; --ec-cat-hover: #182a38; --ec-cat-sel: #1d3040; --ec-cat-lisere: #00c853;
+      --ec-grille: #172634; --ec-flyout: #111c27;
+      --ec-sim: #0c141c; --ec-bord: #1d3040; --ec-code: #0c141c; --ec-code-bord: #1d3040;
+      --ec-pan: #111c27; --ec-pan-bord: #1d3040; --ec-sep: #1d3040;
+    }
+    :root[data-saison="meteo"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #3a4652; --accent-fonce: #adb5bd;
+      --fond-saisie: #0a1017; --texte-saisie: #e6edf5; --fond-code: #0e151d; --bordure-chrome: #2e3f52;
+      --ec-page: #0a1017; --ec-cat-hover: #1b2a3a; --ec-cat-sel: #22344a; --ec-cat-lisere: #74c0fc;
+      --ec-grille: #1a2735; --ec-flyout: #142130;
+      --ec-sim: #0e151d; --ec-bord: #22344a; --ec-code: #0e151d; --ec-code-bord: #22344a;
+      --ec-pan: #142130; --ec-pan-bord: #22344a; --ec-sep: #22344a;
+    }
+    :root[data-saison="meteo"][data-meteo="soleil"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #1971c2; --accent-fonce: #ffd43b; }
+    :root[data-saison="meteo"][data-meteo="nuit"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #1b1f3b; --accent-fonce: #b197fc; }
+    :root[data-saison="meteo"][data-meteo="nuages"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #495867; --accent-fonce: #ced4da; }
+    :root[data-saison="meteo"][data-meteo="pluie"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #364a63; --accent-fonce: #74c0fc; }
+    :root[data-saison="meteo"][data-meteo="orage"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #2c2541; --accent-fonce: #ffd43b; }
+    :root[data-saison="meteo"][data-meteo="neige"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #4a6075; --accent-fonce: #f1f3f5; }
+    :root[data-saison="meteo"][data-meteo="brouillard"]:not([data-theme="light"]):not([data-contrast="high"]) { --bandeau-sombre: #55606b; --accent-fonce: #ced4da; }
+    :root[data-saison="noel"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #b3122e; --accent-fonce: #f1f3f5;
+      --fond-saisie: #08131f; --texte-saisie: #e3eefa; --fond-code: #0b1826; --bordure-chrome: #2a4a6b;
+      --ec-page: #0a1622; --ec-cat-hover: #1b3350; --ec-cat-sel: #22405f; --ec-cat-lisere: #ffd43b;
+      --ec-grille: #1c2e44; --ec-flyout: #13263a;
+      --ec-sim: #0d1b2a; --ec-bord: #22405f; --ec-code: #0b1826; --ec-code-bord: #22405f;
+      --ec-pan: #13263a; --ec-pan-bord: #22405f; --ec-sep: #22405f;
+    }
+    /* Charte Educatech : bandeau et accents du theme sombre par defaut (demande de l'utilisateur, 31 oct. 2026) et du
+       salon. Ses fonds bleu nuit ne servent plus qu'au theme « Salon » : le sombre par defaut prend ceux de la version
+       Arduino R4 (nov. 2026). */
+    :root:is([data-saison="salon"], :not([data-saison])):not([data-theme="light"]):not([data-contrast="high"]) {
+      --bandeau-sombre: #4b3a9e; --accent-fonce: #e0218a;
+      --couleur-bandeau: #6a2c91;   /* violet du degrade, comme en clair (choix de l'utilisateur, nov. 2026) */
+    }
+    :root[data-saison="salon"]:not([data-theme="light"]):not([data-contrast="high"]) {
+      --fond-saisie: #0c1030; --texte-saisie: #e6e9ff; --fond-code: #0f1438; --bordure-chrome: #2f3a7a;
+      --ec-page: #0c1030; --ec-cat-hover: #222a63; --ec-cat-sel: #2c3577; --ec-cat-lisere: #2bb3a0;
+      --ec-grille: #222a5c; --ec-flyout: #171c47;
+      --ec-sim: #12163a; --ec-bord: #2c3577; --ec-code: #0f1438; --ec-code-bord: #2c3577;
+      --ec-pan: #171c47; --ec-pan-bord: #2c3577; --ec-sep: #2c3577;
+    }
+    :root:is([data-saison="salon"], :not([data-saison])):not([data-theme="light"]):not([data-contrast="high"]) #toolbar {
+      background: #6a2c91; border-bottom: none; }   /* violet uni, sans degrade ni filet magenta (demande de l'utilisateur, nov. 2026) */
+    /* Filet du bandeau : couleur d'accent du theme (4 px) ; salon : aucun (regle ci-dessus). */
+    :root[data-saison]:not([data-saison="salon"]):not([data-theme="light"]):not([data-contrast="high"]) #toolbar {
+      border-bottom: 4px solid var(--accent-fonce); }
+    #tb-saison, #deco-saison, #guirlande-saison { display: none; }
+    :root[data-saison]:not([data-theme="light"]):not([data-contrast="high"]) #tb-saison { display: block; font-size: 20px; line-height: 1; margin: 0 2px; user-select: none; }
+    :root[data-saison]:not([data-theme="light"]):not([data-contrast="high"]) #deco-saison {
+      display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 60; }
+    #deco-saison > * { position: absolute; display: none; }
+    :root[data-saison="printemps"] #deco-saison > .deco-printemps,
+    :root[data-saison="ete"] #deco-saison > .deco-ete,
+    :root[data-saison="automne"] #deco-saison > .deco-automne,
+    :root[data-saison="noel"] #deco-saison > .deco-noel,
+    :root[data-saison="microbit"] #deco-saison > .deco-microbit,
+    :root[data-saison="salon"] #deco-saison > .deco-salon,
+    :root[data-saison="meteo"][data-meteo="soleil"] #deco-saison > .m-soleil,
+    :root[data-saison="meteo"][data-meteo="nuit"] #deco-saison > .m-nuit,
+    :root[data-saison="meteo"][data-meteo="nuages"] #deco-saison > .m-nuages,
+    :root[data-saison="meteo"][data-meteo="pluie"] #deco-saison > .m-pluie,
+    :root[data-saison="meteo"][data-meteo="orage"] #deco-saison > .m-orage,
+    :root[data-saison="meteo"][data-meteo="neige"] #deco-saison > .m-neige,
+    :root[data-saison="meteo"][data-meteo="brouillard"] #deco-saison > .m-brouillard { display: block; }
+    #deco-saison svg { overflow: visible; }
+
+    /* Printemps « Jardin en fleurs » : prairie, tulipes et marguerites, petales qui tombent, papillon. */
+    .deco-prairie { left: 0; right: 0; bottom: 0; width: 100%; height: 40px; }   /* basse : laisse voir la corbeille */
+    .deco-fleurs { right: 170px; bottom: 6px; width: 170px; height: 80px; }
+    .deco-petales { inset: 0; opacity: 0.8;
+      background-image: radial-gradient(5px 3px, #ffc9de 92%, transparent 100%), radial-gradient(4px 2.5px, #fcc2d7 92%, transparent 100%);
+      background-size: 150px 130px, 110px 170px; background-position: 0 0, 60px 40px; animation: deco-petales 16s linear infinite; }
+    @keyframes deco-petales { to { background-position: 90px 130px, -50px 210px; } }
+    .deco-papillon { top: 40px; right: 120px; width: 46px; height: 40px; animation: deco-papillon-vol 9s ease-in-out infinite; }
+    .deco-papillon .aile { transform-box: fill-box; transform-origin: right center; animation: deco-battre 0.5s ease-in-out infinite alternate; }
+    .deco-papillon .aile-d { transform-origin: left center; }
+    @keyframes deco-battre { to { transform: scaleX(0.35); } }
+    @keyframes deco-papillon-vol { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(-60px, 18px); } 60% { transform: translate(-20px, -14px); } }
+
+    /* Ete « Bord de mer » : soleil qui pulse, mouettes, vagues qui ondulent, plage et palmier. */
+    .deco-soleil { top: 18px; right: 40px; width: 76px; height: 76px; }
+    .deco-soleil .rayons { transform-box: fill-box; transform-origin: center; animation: deco-tourne 40s linear infinite; }
+    .deco-soleil .disque { transform-box: fill-box; transform-origin: center; animation: deco-pulse 4s ease-in-out infinite; }
+    @keyframes deco-tourne { to { transform: rotate(360deg); } }
+    @keyframes deco-pulse { 50% { transform: scale(1.08); } }
+    .deco-mouettes { top: 70px; right: 170px; width: 90px; height: 30px; }
+    .deco-vagues, .deco-vagues-2 { left: 0; right: 0; bottom: 0; height: 30px; background-repeat: repeat-x;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='30'%3E%3Cpath d='M0 12 Q20 2 40 12 T80 12 V30 H0Z' fill='%234dabf7'/%3E%3C/svg%3E");
+      animation: deco-vague 6s linear infinite; }
+    .deco-vagues { bottom: 10px; opacity: 0.55; animation-duration: 9s; animation-direction: reverse; }
+    @keyframes deco-vague { to { background-position: 80px 0; } }
+    .deco-plage { right: 150px; bottom: 0; width: 230px; height: 120px; }   /* a gauche de la corbeille et du zoom */
+
+    /* Automne « Foret d'automne » : feuilles qui tombent en tournoyant, sol de feuilles, champignon, gland. */
+    .deco-sol { left: 0; right: 0; bottom: 0; width: 100%; height: 36px; }
+    .deco-sous-bois { right: 180px; bottom: 4px; width: 110px; height: 50px; }
+    .deco-feuille { top: -40px; width: 26px; height: 26px; animation: deco-feuille 12s linear infinite; }
+    .deco-feuille > svg { animation: deco-tournoie 3s ease-in-out infinite alternate; }
+    @keyframes deco-feuille { 0% { top: -40px; transform: translateX(0); } 50% { transform: translateX(-50px); } 100% { top: 105%; transform: translateX(20px); } }
+    @keyframes deco-tournoie { from { transform: rotate(-40deg); } to { transform: rotate(60deg); } }
+
+    /* micro:bit « Circuit imprime » : matrice de LED dont le coeur bat, pistes qui s'allument, connecteur dore. */
+    .deco-matrice { top: 20px; right: 30px; width: 96px; height: 96px; }
+    .deco-matrice .coeur { transform-box: fill-box; transform-origin: center; animation: deco-coeur 1.4s ease-in-out infinite; }
+    @keyframes deco-coeur { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.12); } 25% { transform: scale(0.96); } }
+    .deco-connecteur { right: 150px; bottom: 0; width: 240px; height: 36px; }
+
+    /* Meteo : ambiance selon le temps local (bandeau.js). Soleil, nuit etoilee, nuages qui passent, pluie, eclair,
+       neige (memes flocons que Noel), brume. */
+    .deco-nuages { top: 10px; right: 20px; width: 300px; height: 90px; animation: deco-nuages 30s ease-in-out infinite alternate; }
+    @keyframes deco-nuages { to { transform: translateX(-80px); } }
+    .deco-pluie { inset: 0; opacity: 0.55;
+      background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgba(116, 192, 252, 0.9) 22px 23.5px, transparent 23.5px 48px);
+      background-size: 100% 60px; -webkit-mask-image: repeating-linear-gradient(transparent 0 6px, #000 6px 20px);
+      mask-image: repeating-linear-gradient(transparent 0 6px, #000 6px 20px); animation: deco-pluie 0.6s linear infinite; }
+    @keyframes deco-pluie { to { background-position: -16px 60px; } }
+    .deco-eclair { top: 70px; right: 140px; width: 40px; height: 70px; opacity: 0; animation: deco-eclair 7s linear infinite; }
+    @keyframes deco-eclair { 0%, 88%, 92%, 96%, 100% { opacity: 0; } 89%, 91%, 95% { opacity: 1; } }
+    .deco-etoiles { inset: 0; width: 100%; height: 100%; }
+    .deco-lune { top: 18px; right: 50px; width: 56px; height: 56px; filter: drop-shadow(0 0 14px rgba(255, 243, 191, 0.45)); }
+    .deco-brume { left: 0; right: 0; bottom: 0; height: 120px;
+      background: linear-gradient(to top, rgba(206, 212, 218, 0.28), rgba(206, 212, 218, 0)); animation: deco-brume 7s ease-in-out infinite alternate; }
+    @keyframes deco-brume { to { opacity: 0.45; } }
+    /* Repere meteo du bandeau : temperature et temps qu'il fait. */
+    #tb-meteo { display: none; }
+    :root[data-saison="meteo"]:not([data-theme="light"]):not([data-contrast="high"]) #tb-meteo {
+      display: inline-block; flex-shrink: 0; margin: 0 4px; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+      background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 12px; line-height: 18px; }
+    /* Fenetre d'accord du theme Meteo (bandeau.js). */
+    #meteo-accord { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.5); }
+    #meteo-accord[hidden] { display: none; }
+    #meteo-accord .boite { max-width: 440px; margin: 16px; padding: 18px 20px; border-radius: 10px; background: var(--fond-code, #fff);
+      color: var(--texte-code, #222); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4); font: 14px/1.55 var(--font); }
+    #meteo-accord h2 { margin: 0 0 8px; font-size: 16px; color: inherit; }
+    #meteo-accord p { margin: 0 0 10px; }
+    #meteo-accord .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    #meteo-accord button { padding: 7px 14px; border-radius: 6px; border: 1px solid #868e96; background: transparent; color: inherit;
+      font: inherit; cursor: pointer; }
+    #meteo-accord button.principal { background: #1864ab; border-color: #1864ab; color: #fff; }
+    #meteo-accord button:focus-visible { outline: 3px solid #74c0fc; outline-offset: 2px; }
+    .deco-lueur { animation: deco-lueur 2.4s ease-in-out infinite; }
+    .deco-lueur-2 { animation: deco-lueur 2.4s ease-in-out -1.2s infinite; }
+    @keyframes deco-lueur { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    /* Noel « Village enneige » : guirlande sous le bandeau, flocons de trois tailles, collines, sapins, etoile. */
+    :root[data-saison="noel"]:not([data-theme="light"]):not([data-contrast="high"]) #guirlande-saison {
+      display: block; position: absolute; left: 0; top: calc(100% + 1px); width: 100%; height: 26px; pointer-events: none; overflow: hidden; }
+    .deco-neige { inset: 0; opacity: 0.75;
+      background-image: radial-gradient(circle, #fff 2.4px, transparent 3.2px), radial-gradient(circle, #cfe8ff 1.5px, transparent 2.2px);
+      background-size: 110px 110px, 70px 70px; background-position: 0 0, 35px 20px;
+      animation: deco-neige 14s linear infinite; }
+    .deco-neige-2 { opacity: 0.5; background-size: 160px 160px, 95px 95px; background-position: 50px 30px, 10px 60px; animation-name: deco-neige-2; animation-duration: 22s; }
+    .deco-neige-3 { opacity: 0.85; background-image: radial-gradient(circle, #fff 3.6px, transparent 4.6px); background-size: 230px 230px; background-position: 90px 0;
+      animation-name: deco-neige-3; animation-duration: 11s; }
+    @keyframes deco-neige { to { background-position: 30px 110px, 50px 90px; } }
+    @keyframes deco-neige-2 { to { background-position: 30px 190px, 0 155px; } }
+    @keyframes deco-neige-3 { to { background-position: 130px 230px; } }
+    .deco-collines { left: 0; right: 0; bottom: 0; width: 100%; height: 70px; opacity: 0.9; }
+    .deco-sapins { right: 110px; bottom: 14px; width: 150px; height: 70px; }
+    .deco-etoile { top: 14px; right: 30px; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.6)); }
+    /* Salon Educatech Expo (2-4 decembre 2026, stand K3) : pistes de circuit qui s'allument, badge du stand,
+       banniere defilante pour les visiteurs. */
+    .deco-circuit-haut { top: 96px; right: 0; width: 320px; height: 190px; }   /* sous le badge du stand */
+    .deco-circuit-bas { left: 230px; bottom: 30px; width: 260px; height: 120px; }
+    .deco-piste { stroke-dasharray: 8 8; animation: deco-piste 3s linear infinite; }
+    @keyframes deco-piste { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+    .deco-badge-salon { top: 14px; right: 24px; padding: 8px 12px; border-radius: 8px; border: 1px solid #e0218a;
+      background: rgba(224, 33, 138, 0.16); color: #ffd6ec; font: 13px/1.35 var(--font); text-align: right; }
+    .deco-badge-salon b { display: block; color: #ffffff; font-size: 14px; }
+    .deco-badge-salon .stand { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #2bb3a0; color: #04211d; font-weight: 700; }
+    .deco-banniere-salon { left: 0; right: 0; bottom: 0; height: 26px; overflow: hidden; white-space: nowrap; background: #e0218a; color: #ffffff;
+      font: 600 13px/26px var(--font); opacity: 0.94; }
+    .deco-banniere-salon span { display: inline-block; padding-left: 24px; animation: deco-defile 20s linear infinite; }   /* texte repete 4 fois : -25 % boucle sans a-coup */
+    @keyframes deco-defile { from { transform: translateX(0); } to { transform: translateX(-25%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #deco-saison *, #guirlande-saison * { animation: none !important; }
+      .deco-banniere-salon span { padding-left: 24px; } }
+
+    /* Colonne des categories : fond et bord droit (le fond lui-meme vient du theme Blockly, voir un.js). */
+    .blocklyToolboxDiv { border-right: var(--ec-cat-bord-droit); box-sizing: border-box; }
+    .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeLabel {
+        font-size: 12.5px; font-weight: var(--ec-cat-fw); color: var(--ec-cat-txt) !important; }
+    .blocklyToolboxCategory .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeLabel { font-size: 11.5px; }
+    .blocklyToolboxCategory > .blocklyTreeRow:hover { background-color: var(--ec-cat-hover) !important; }
+    .blocklyToolboxCategory > .blocklyTreeRow.blocklyTreeSelected {
+        background-color: var(--ec-cat-sel) !important; box-shadow: inset 3px 0 0 var(--ec-cat-lisere); }
+    .blocklyToolboxCategory > .blocklyTreeRow.blocklyTreeSelected .blocklyTreeLabel { color: var(--ec-cat-sel-txt) !important; }
+    /* Pastille : couleur exacte de la categorie et de ses blocs (posee dans --puce par bandeau.js), fin liseré (blanc, noir ou blanc epais selon le mode). */
+    .blocklyToolboxCategory .blocklyTreeRow::before {
+        background: var(--puce, #888);
+        box-shadow: 0 0 0 var(--ec-puce-lisere-w) var(--ec-puce-lisere); }
+
+    /* Fleche de depliage (Radio, Grove) : le sprite noir de Blockly est remplace par ▸ / ▾ a la couleur du texte (visible dans les 4 modes). */
+    /* Comme le modele (nov. 2026) : ▸ de 16 px en gras, a droite du nom, qui pivote vers le bas a l'ouverture. */
+    .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeIcon { background-image: none !important; color: var(--ec-cat-txt); font-size: 16px; font-weight: 700;
+        line-height: 1; width: auto !important; height: auto !important; order: 2; margin-left: auto; padding-left: 4px; transition: transform 0.15s; }
+    .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeIcon::before { content: '▸'; }
+    .blocklyToolboxCategory > .blocklyTreeRow .blocklyTreeIconOpen { transform: rotate(90deg); }
+    /* Categorie parente d'une sous-categorie ouverte (classe posee par bandeau.js) : lisere orange et texte blanc, comme le modele. */
+    .blocklyToolboxCategory > .blocklyTreeRow.contient-actif { box-shadow: inset 3px 0 0 var(--ec-cat-lisere); }
+    .blocklyToolboxCategory > .blocklyTreeRow.contient-actif .blocklyTreeLabel,
+    .blocklyToolboxCategory > .blocklyTreeRow.contient-actif .blocklyTreeIcon { color: var(--ec-cat-sel-txt) !important; }
+    .blocklyToolboxCategory > .blocklyTreeRow.blocklyTreeSelected .blocklyTreeIcon { color: var(--ec-cat-sel-txt); }
+    /* Zone de programmation : grille (le fond vient du theme Blockly). */
+    pattern line { stroke: var(--ec-grille) !important; }
+
+    /* Colonne de blocs */
+    .blocklyFlyoutBackground { fill: var(--ec-flyout) !important; fill-opacity: 1 !important; }
+    .injectionDiv .blocklyFlyout { outline: var(--ec-flyout-contour); }
+    .injectionDiv .blocklyFlyout .blocklyFlyoutLabelText, .injectionDiv .blocklyFlyoutLabelText {
+        fill: var(--ec-label) !important; font-style: italic; font-weight: var(--ec-label-fw); }
+
+    /* Trait entre deux groupes de blocs d'une meme sous-categorie (un.js : titres groupe-flyout). */
+    /* Titres et traits de groupe comme la version Arduino R4 (nov. 2026) : titre droit en epaisseur 600, trait gris de 2 px
+       aux bouts arrondis (#8a8f98 en clair, #8c9099 en sombre ; couleur du texte en contraste eleve). */
+    .injectionDiv .blocklyFlyout .groupe-flyout .blocklyFlyoutLabelText { font-style: normal !important; font-weight: 600 !important; }
+    :root[data-contrast="high"] .injectionDiv .blocklyFlyout .groupe-flyout .blocklyFlyoutLabelText { font-weight: 700 !important; }
+    .trait-groupe-flyout { stroke: #8a8f98; stroke-width: 2px; stroke-linecap: round; }
+    :root:not([data-theme="light"]) .trait-groupe-flyout { stroke: #8c9099; }
+    :root[data-contrast="high"] .trait-groupe-flyout { stroke: var(--ec-label); }
+
+    /* Simulation, panneau de code, console : fond, bord et separateur (« :root » = specificite superieure aux regles d'origine). */
+    :root #simulator-container { background: var(--ec-sim); border-left: var(--ec-bord-w) solid var(--ec-bord); }
+    :root #code-container { background: var(--ec-code); border-left: var(--ec-bord-w) solid var(--ec-code-bord); }
+    :root #console-panneau, :root #ia-panneau { background: var(--ec-code); border-top: var(--ec-bord-w) solid var(--ec-code-bord); }
+    :root #simulateur-redimensionneur { background: var(--ec-sep); }
+    :root #simulateur-redimensionneur:hover, :root #simulateur-redimensionneur.actif { background: #cf4400; }
+    /* Panneau de la simulation (Grove) : encadre en sombre et en contraste eleve ; en clair, le tien. */
+    :root:not([data-theme="light"]) #grove-panneau,
+    :root[data-theme="light"][data-contrast="high"] #grove-panneau {
+        background: var(--ec-pan); border: var(--ec-pan-w) solid var(--ec-pan-bord); border-radius: 6px; padding: 12px; color: var(--ec-pan-txt); }
+
+    /* Boutons de la colonne de blocs (« Creer une variable... ») en contraste eleve : fond du tiroir, bord et texte de la couleur des libelles. */
+    :root[data-contrast="high"] .blocklyFlyoutButton .blocklyFlyoutButtonBackground { fill: var(--ec-flyout) !important; stroke: var(--ec-label) !important; stroke-width: 2px; }
+    :root[data-contrast="high"] .blocklyFlyoutButton .blocklyFlyoutButtonShadow { fill: none !important; }
+    /* Blocs en contraste eleve, CLAIR : blancs, bord noir 3 px, texte noir, champs blancs a bord noir (l'inverse en sombre, voir plus haut). */
+    :root[data-theme="light"][data-contrast="high"] .blocklyPath { fill: #fff !important; stroke: #000 !important; stroke-width: 3px !important; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyPathDark,
+    :root[data-theme="light"][data-contrast="high"] .blocklyPathLight { fill: none !important; stroke: none !important; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyBlock.blocklyDisabled > .blocklyPath,
+    :root[data-theme="light"][data-contrast="high"] .blocklyBlock.blocklyDisabledPattern > .blocklyPath { fill: #ddd !important; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyText,
+    :root[data-theme="light"][data-contrast="high"] .blocklyText tspan { fill: #000 !important; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyFieldRect { fill: #fff !important; fill-opacity: 1 !important; stroke: #000 !important; stroke-width: 1.5px; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyIconShape { fill: #fff !important; stroke: #000; stroke-width: 1.5px; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyIconSymbol { fill: #000 !important; }
+    :root[data-theme="light"][data-contrast="high"] .blocklyBlock image { filter: grayscale(1) brightness(0.6); }
+    /* Blocs en contraste eleve, SOMBRE : complements (champs, icones, fleches des menus deroulants). */
+    :root[data-contrast="high"]:not([data-theme="light"]) .blocklyBlock.blocklyDisabled > .blocklyPath { fill: #333 !important; }
+    :root[data-contrast="high"]:not([data-theme="light"]) .blocklyFieldRect { fill: #000 !important; fill-opacity: 1 !important; stroke: #fff !important; stroke-width: 1.5px; }
+    :root[data-contrast="high"]:not([data-theme="light"]) .blocklyIconShape { fill: #000 !important; stroke: #fff; stroke-width: 1.5px; }
+    :root[data-contrast="high"]:not([data-theme="light"]) .blocklyIconSymbol { fill: #fff !important; }
+    :root[data-contrast="high"]:not([data-theme="light"]) .blocklyBlock image { filter: grayscale(1) brightness(1.6); }
+    /* ═══ Fenetre IA (oct. 2026, sur le modele de la version Arduino R4) : le bouton IA ouvre une fenetre centree sur un
+       voile. Bandeau titre (il suit le type d'apprentissage), onglets (apprentissage immediat, modeles Teachable Machine
+       camera et micro, QR codes), contenu, pied (Tout effacer, seuil, envoi a la carte, Termine). Apprentissage immediat :
+       pastilles du type, une carte par classe a gauche (Une photo / Plusieurs photos / Ajouter des images, ou Enregistrer
+       pour les sons), camera, test et aide a droite. Couleurs : --texte-code (clair / sombre) par color-mix ; contraste
+       eleve : bords pleins. Comportement : fin d'ia.js (onglets, pastilles, pied, fermeture) et ia-immediat.js (cartes). */
+    #ia-panneau { --ia-or: #cf4400; --ia-or-vif: #f76707; --ia-or-texte: #ff8f50;
+        --ia-doux: color-mix(in srgb, var(--texte-code) 64%, transparent);
+        --ia-trait: color-mix(in srgb, var(--texte-code) 16%, transparent);
+        --ia-trait-fort: color-mix(in srgb, var(--texte-code) 32%, transparent);
+        --ia-fond-carte: color-mix(in srgb, var(--texte-code) 4%, transparent); }
+    :root[data-theme="light"] #ia-panneau { --ia-or-texte: #a8430f; }
+    :root #ia-panneau { position: fixed; inset: 0; z-index: 8000; display: flex; align-items: center; justify-content: center;
+        padding: 16px; max-height: none; overflow: hidden; background: rgba(0, 0, 0, 0.5); border: none; }
+    #ia-fenetre { display: flex; flex-direction: column; width: min(1140px, 100%); max-height: 100%; border-radius: 12px; overflow: hidden;
+        background: var(--ec-code, var(--fond-code)); color: var(--texte-code); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
+    :root[data-contrast="high"] #ia-fenetre { border: 3px solid var(--ec-code-bord); box-shadow: none; }
+    #ia-entete { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; padding: 12px 16px 12px 22px;
+        background: var(--ia-or); color: #fff; }
+    #ia-entete h3 { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0; color: #fff; font-size: 18px;
+        text-transform: none; letter-spacing: 0; }
+    #ia-boutons button { background: rgba(255, 255, 255, 0.18); color: #fff; border: none; border-radius: 8px; padding: 5px 11px; }
+    #ia-boutons button:hover { background: rgba(255, 255, 255, 0.32); }
+    #ia-onglets { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 2px; padding: 0 16px; border-bottom: 1px solid var(--ia-trait); }
+    #ia-onglets .ia-onglet { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 11px 12px 8px; font-size: 13px;
+        background: transparent; color: var(--ia-doux); border: none; border-bottom: 3px solid transparent; border-radius: 0; }
+    #ia-onglets .ia-onglet:hover { background: var(--ia-fond-carte); color: var(--texte-code); }
+    #ia-onglets .ia-onglet.actif { color: var(--texte-code); border-bottom-color: var(--ia-or-vif); }
+    #ia-onglets .ia-onglet[hidden] { display: none; }   /* onglets Teachable Machine caches tant que la case n'est pas cochee (ia.js) */
+    .ia-imm-option { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 12px; color: var(--ia-doux); cursor: pointer; }
+    .ia-imm-option input { margin: 0; cursor: pointer; }
+    .ia-onglet-point { width: 8px; height: 8px; border-radius: 50%; }
+    .ia-onglet-point[data-etat="pret"] { background: #339af0; }
+    .ia-onglet-point[data-etat="marche"] { background: #40c057; }
+    #btn-vue-ia.ia-en-marche { box-shadow: inset 0 -3px 0 #40c057; }
+    #ia-colonnes { display: block; flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 18px 22px; }
+    #ia-colonnes > .ia-colonne { display: none; min-width: 0; margin: 0; padding: 0; background: transparent; border: none; border-radius: 0; }
+    #ia-panneau[data-onglet="immediat"] .ia-colonne[data-genre="immediat"], #ia-panneau[data-onglet="vision"] .ia-colonne[data-genre="vision"],
+    #ia-panneau[data-onglet="son"] .ia-colonne[data-genre="son"], #ia-panneau[data-onglet="qr"] .ia-colonne[data-genre="qr"] { display: block; }
+    .ia-colonne > h4 { display: none; }
+    .ia-colonne[data-genre="vision"], .ia-colonne[data-genre="son"], .ia-colonne[data-genre="qr"] { max-width: 760px; }
+    .ia-intro { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--ia-doux); }
+    #ia-pied { flex: 0 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; padding: 12px 22px;
+        border-top: 1px solid var(--ia-trait); background: var(--ia-fond-carte); }
+    #ia-pied button { margin: 0; border-radius: 8px; font-size: 14px; }
+    #ia-pied .ia-imm-exporter, #ia-pied .ia-imm-importer { display: inline-flex; align-items: center; gap: 6px; }
+    #ia-panneau button:has(> .ia-icone) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    #ia-panneau .ia-icone { flex: 0 0 auto; }
+    #ia-pied .ia-pied-effacer { padding: 8px 16px; background: transparent; color: var(--texte-code); border: 1px solid var(--ia-trait-fort); }
+    #ia-pied .ia-pied-effacer:hover { background: var(--ia-fond-carte); }
+    #ia-panneau:not([data-onglet="immediat"]) .ia-pied-effacer { visibility: hidden; transition: none; }
+    #ia-pied .ia-pied-termine { margin-left: auto; padding: 9px 22px; font-size: 15px; background: var(--ia-or); color: #fff; border: none; }
+    #ia-pied .ia-pied-termine:hover { background: #b33a00; }
+    #ia-seuil-groupe { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    #ia-seuil { accent-color: var(--ia-or-vif); width: 140px; }
+    .ia-pilule { display: inline-block; min-width: 3.4em; text-align: center; padding: 1px 9px; border-radius: 999px; font-size: 12px;
+        background: color-mix(in srgb, var(--ia-or-vif) 20%, transparent); color: var(--texte-code); }
+    #ia-carte-label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    #ia-vers-carte { appearance: none; -webkit-appearance: none; position: relative; width: 34px; height: 20px; margin: 0; flex: 0 0 auto;
+        border-radius: 999px; background: color-mix(in srgb, var(--texte-code) 28%, transparent); cursor: pointer; transition: background .15s; }
+    #ia-vers-carte::before { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+    #ia-vers-carte:checked { background: var(--ia-or-vif); }
+    #ia-vers-carte:checked::before { left: 16px; }
+    #ia-vers-carte:focus-visible { outline: 2px solid var(--ia-or-vif); outline-offset: 2px; }
+    #ia-etat-carte { flex: 0 1 auto; }
+    /* Boutons, champs et barres des onglets */
+    .ia-colonne button { border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; background: transparent;
+        color: var(--texte-code); border: 1px solid var(--ia-trait-fort); }
+    .ia-colonne button:hover:not(:disabled) { background: color-mix(in srgb, var(--texte-code) 9%, transparent); }
+    .ia-colonne button:disabled { opacity: 0.45; }
+    .ia-colonne button.ia-demarrer { background: var(--ia-or); border-color: var(--ia-or); color: #fff; }
+    .ia-colonne button.ia-demarrer:hover:not(:disabled) { background: #b33a00; }
+    .ia-colonne button.en-marche, .ia-colonne button.ia-demarrer.en-marche, .ia-colonne button.ia-imm-camera.en-marche,
+    .ia-colonne button.enregistre { background: #e03131; border-color: #e03131; color: #fff; }
+    .ia-url, .ia-ex-nom, .ia-imm-type { border-radius: 8px !important; }
+    .ia-url { font-size: 13px !important; padding: 7px 10px !important; }
+    .ia-statut, .ia-creer-aide, .ia-ex-n, .ia-classe-pct, .ia-creer > summary { color: var(--ia-doux); }
+    .ia-statut { font-size: 13px; }
+    .ia-classe { font-size: 13px; }
+    .ia-classe-barre { height: 9px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--texte-code) 13%, transparent); }
+    .ia-classe-barre > i { border-radius: 999px; background: color-mix(in srgb, var(--texte-code) 38%, transparent); }
+    .ia-classe.retenue .ia-classe-barre > i { background: var(--ia-or-vif); }
+    .ia-classe.retenue .ia-classe-nom { color: var(--ia-or-texte); }
+    .ia-apercu, .ia-imm-vignette { border-radius: 8px; }
+    /* Apprentissage immediat */
+    .ia-imm-choix { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+    .ia-imm-choix-titre { font-size: 14px; }
+    .ia-imm-type-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .ia-imm-pastilles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ia-colonne button.ia-pastille { border-radius: 999px; padding: 7px 16px; font-size: 14px; color: var(--ia-or-texte); border-color: var(--ia-or-vif); }
+    .ia-colonne button.ia-pastille[aria-pressed="true"] { background: var(--ia-or); border-color: var(--ia-or); color: #fff; }
+    .ia-imm-grille { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+    @media (max-width: 760px) { .ia-imm-grille { grid-template-columns: minmax(0, 1fr); } }
+    .ia-creer-classes { display: flex; flex-direction: column; gap: 12px; }
+    .ia-colonne .ia-imm-ex { display: block; margin: 0; padding: 14px 18px; border: 1px solid var(--ia-trait); border-radius: 10px; background: var(--ia-fond-carte); }
+    .ia-ex-haut { display: flex; align-items: center; gap: 8px; }
+    .ia-colonne .ia-ex-nom { flex: 1 1 auto; min-width: 0; font-size: 17px; font-weight: 600; padding: 3px 6px;
+        background: transparent; color: var(--texte-code); border: 1px solid transparent; }
+    .ia-colonne .ia-ex-nom:hover, .ia-colonne .ia-ex-nom:focus { border-color: var(--ia-trait-fort); }
+    .ia-ex-compte { flex: 0 0 auto; font-size: 13px; color: var(--ia-doux); white-space: nowrap; margin-right: 4px; }
+    .ia-ex-compte .ia-ex-n { color: inherit; }
+    .ia-colonne button.ia-ex-icone { padding: 3px 7px; font-size: 15px; font-weight: normal; border-color: transparent; background: transparent; }
+    .ia-ex-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ia-ex-actions button { padding: 7px 12px; font-size: 14px; color: var(--ia-or-texte) !important; border-color: var(--ia-or-vif) !important; }
+    .ia-colonne .ia-ex-actions button.enregistre { color: #fff !important; }
+    .ia-colonne .ia-imm-vignettes { margin-top: 10px; max-height: 84px; }
+    .ia-colonne button.ia-ajouter-classe { margin-top: 12px; padding: 8px 16px; font-size: 14px; color: var(--ia-or-texte); border: 1px dashed var(--ia-or-vif); }
+    .ia-imm-note { margin: 14px 0 8px; font-size: 13px; color: var(--ia-doux); }
+    .ia-creer-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .ia-colonne .ia-imm-cadre { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 10; margin: 0; border-radius: 8px; background: #111; }
+    .ia-imm-cadre.eteint > video, .ia-imm-cadre.eteint > canvas { visibility: hidden; }
+    .ia-imm-cadre-vide { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: #8a8a8a; font-size: 13px; }
+    .ia-imm-cadre.eteint > .ia-imm-cadre-vide { display: flex; }
+    .ia-colonne.type-sons .ia-imm-cadre { display: none; }
+    .ia-colonne .ia-imm-niveau { width: 100%; height: 14px; margin: 0 0 6px; }
+    .ia-imm-capteur { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0 12px; }
+    .ia-colonne .ia-creer-statut { flex: 1 1 160px; margin: 0; font-size: 14px; line-height: 1.4; color: var(--texte-code); min-height: 0; }
+    .ia-imm-test { padding-top: 12px; border-top: 1px solid var(--ia-trait); }
+    .ia-imm-test .ia-classes { margin-top: 8px; }
+    .ia-colonne .ia-imm-droite .ia-creer-aide, .ia-imm-prive { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--ia-doux); }
+    :root[data-contrast="high"] .ia-colonne .ia-imm-ex { background: transparent; border: 2px solid var(--ec-code-bord); }
+    :root[data-contrast="high"] .ia-colonne button, :root[data-contrast="high"] #ia-pied .ia-pied-effacer { border: 2px solid var(--texte-code); }
+    :root[data-contrast="high"] .ia-statut, :root[data-contrast="high"] .ia-creer-aide, :root[data-contrast="high"] .ia-imm-prive,
+    :root[data-contrast="high"] .ia-imm-note, :root[data-contrast="high"] .ia-ex-compte, :root[data-contrast="high"] .ia-intro,
+    :root[data-contrast="high"] #ia-onglets .ia-onglet { color: var(--texte-code); }

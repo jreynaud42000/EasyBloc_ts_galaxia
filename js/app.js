@@ -1,160 +1,256 @@
-// app.js : mise en place de l'espace de travail, thèmes, fichiers, console et boutons.
+// app.js : espace de travail et liaisons entre l'interface (reprise d'EasyBloc micro:bit) et les fonctions Galaxia :
+// fichiers, panneaux, console, simulation, téléversement. Chargé avant bandeau.js, qui en dépend (window.workspace,
+// #run-sim, #btn-reset, window.simuEnCours, #btn-theme, #btn-contraste).
 'use strict';
 
 (function () {
-  const $ = s => document.querySelector(s);
-  const CLE_PROGRAMME = 'eb_galaxia_programme', CLE_THEME = 'eb_galaxia_theme';
+  const $ = id => document.getElementById(id);
+  const racine = document.documentElement;
+  const CLE_PROGRAMME = 'eb_galaxia_programme';
   const stocker = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } };
   const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
-  // ------------------------------------------------------------------ thèmes Blockly
-  const POLICE = { family: "Inter, 'Segoe UI', Arial, sans-serif", weight: '500', size: 11 };
-  const themes = {
-    dark: Blockly.Theme.defineTheme('galaxiaSombre', {
-      base: Blockly.Themes.Classic, fontStyle: POLICE,
-      componentStyles: {
-        workspaceBackgroundColour: '#1e1f23', toolboxBackgroundColour: '#141517', toolboxForegroundColour: '#e9e9ea',
-        flyoutBackgroundColour: '#2a2c31', flyoutForegroundColour: '#ddd', flyoutOpacity: 1,
-        scrollbarColour: '#555', insertionMarkerColour: '#fff', insertionMarkerOpacity: 0.3,
-      },
-    }),
-    light: Blockly.Theme.defineTheme('galaxiaClair', {
-      base: Blockly.Themes.Classic, fontStyle: POLICE,
-      componentStyles: {
-        workspaceBackgroundColour: '#ffffff', toolboxBackgroundColour: '#2e2e2e', toolboxForegroundColour: '#ffffff',
-        flyoutBackgroundColour: '#d9d9d9', flyoutForegroundColour: '#222', flyoutOpacity: 1, scrollbarColour: '#999',
-      },
-    }),
-  };
-  const themeCourant = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-
-  // ------------------------------------------------------------------ espace de travail
+  // ------------------------------------------------------------------ espace de travail (réglages de la version micro:bit)
   const ws = Blockly.inject('blocklyDiv', {
-    toolbox: window.EB_BOITE, theme: themes[themeCourant()], media: 'lib/blockly/media/', renderer: 'thrasos',
-    grid: { spacing: 20, length: 3, colour: themeCourant() === 'light' ? '#e8e8e8' : '#34373d', snap: true },
-    zoom: { controls: true, wheel: true, startScale: 0.9, minScale: 0.3, maxScale: 3, scaleSpeed: 1.2 },
-    trashcan: true, move: { scrollbars: true, drag: true, wheel: false },
+    toolbox: window.EB_BOITE, renderer: 'thrasos', media: 'lib/blockly/media/',
+    theme: Blockly.Theme.defineTheme('demarrageGalaxia', { base: Blockly.Themes.Classic, fontStyle: { family: "Inter, 'Segoe UI', Arial, sans-serif", weight: '500' } }),
+    grid: { spacing: 20, length: 3, colour: '#e8e8e8', snap: true },
+    zoom: { controls: true, wheel: true, startScale: 1, minScale: 0.3, maxScale: 3, scaleSpeed: 1.2 },
+    move: { scrollbars: true, drag: true, wheel: false }, trashcan: true,
   });
   window.workspace = ws;
   ws.addChangeListener(Blockly.Events.disableOrphans);
 
-  const PROGRAMME_DE_DEPART = {
-    blocks: { languageVersion: 0, blocks: [
-      { type: 'g_au_demarrage', x: 30, y: 30, inputs: { DO: { block: {
-        type: 'g_afficher', inputs: { VALUE: { shadow: { type: 'text', fields: { TEXT: 'Bonjour !' } } } } } } } },
-      { type: 'g_toujours', x: 30, y: 170 },
-    ] },
-  };
-
+  const PROGRAMME_DE_DEPART = { blocks: { languageVersion: 0, blocks: [
+    { type: 'g_au_demarrage', x: 30, y: 30 },
+    { type: 'g_toujours', x: 30, y: 150 },
+  ] } };
   function charger(etat) {
     ws.clear();
     try { Blockly.serialization.workspaces.load(etat, ws); }
-    catch (e) { console.error(e); log('Programme illisible : ' + e.message + '\n', 'erreur'); Blockly.serialization.workspaces.load(PROGRAMME_DE_DEPART, ws); }
+    catch (e) { log('Programme illisible : ' + e.message + '\n', 'erreur'); Blockly.serialization.workspaces.load(PROGRAMME_DE_DEPART, ws); }
   }
-  let sauve = null;
-  try { sauve = JSON.parse(lire(CLE_PROGRAMME)); } catch (e) { sauve = null; }
-  charger(sauve && sauve.blocks ? sauve : PROGRAMME_DE_DEPART);
 
-  // ------------------------------------------------------------------ code affiché
+  // ------------------------------------------------------------------ état (sous le bandeau, comme la version micro:bit)
+  let minuterieEtat = null;
+  function afficherEtat(texte, erreur) {
+    const el = $('etat'); if (!el) return;
+    el.textContent = texte; el.classList.toggle('erreur', !!erreur);
+    clearTimeout(minuterieEtat);
+    minuterieEtat = setTimeout(() => { el.textContent = ''; }, erreur ? 6000 : 3000);
+  }
+
+  // ------------------------------------------------------------------ console
+  const sortie = $('console-sortie');
+  function log(texte, genre) {
+    const s = document.createElement('span');
+    if (genre) s.className = genre;
+    s.textContent = texte.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+    const enBas = sortie.scrollHeight - sortie.scrollTop - sortie.clientHeight < 30;
+    sortie.appendChild(s);
+    while (sortie.childNodes.length > 2000) sortie.removeChild(sortie.firstChild);
+    if (enBas) sortie.scrollTop = sortie.scrollHeight;
+    if (genre === 'erreur') afficherEtat(texte.trim(), true);
+  }
+  window.EB_console = log;
+  const barre = document.createElement('div'); barre.id = 'progression'; barre.hidden = true; barre.appendChild(document.createElement('div'));
+  document.body.appendChild(barre);
+  window.EB_progression = p => { barre.hidden = p === null; barre.firstElementChild.style.width = (p || 0) + '%'; };
+
+  // ------------------------------------------------------------------ panneaux Console, Simulation, Code
+  function basculer(bouton, panneau, ouvrir) {
+    const replie = ouvrir === undefined ? !panneau.classList.contains('replie') : !ouvrir;
+    panneau.classList.toggle('replie', replie);
+    bouton.classList.toggle('inactif', replie);
+    setTimeout(() => Blockly.svgResize(ws), 0);
+  }
+  const panneauConsole = $('console-panneau');
+  $('btn-vue-console').onclick = () => basculer($('btn-vue-console'), panneauConsole);
+  $('btn-console-fermer').onclick = () => basculer($('btn-vue-console'), panneauConsole, false);
+  $('btn-vue-simu').onclick = () => basculer($('btn-vue-simu'), $('simulator-container'));
+  $('btn-vue-code').onclick = () => { basculer($('btn-vue-code'), $('code-container')); majCode(); };
+  const ouvrirConsole = () => basculer($('btn-vue-console'), panneauConsole, true);
+  window.addEventListener('resize', () => Blockly.svgResize(ws));
+
+  // ------------------------------------------------------------------ code MicroPython
   let codePython = '';
   function majCode() {
     try { codePython = window.genererPython(ws); }
     catch (e) { codePython = '# Erreur de génération : ' + e.message; console.error(e); }
-    $('#code-python').textContent = codePython;
+    $('code-display').textContent = codePython;
   }
+  $('btn-copier-code').onclick = async () => {
+    try { await navigator.clipboard.writeText(codePython); afficherEtat('Code copié.'); }
+    catch (e) { afficherEtat('Copie impossible : ' + e.message, true); }
+  };
+
+  // ------------------------------------------------------------------ fichiers
+  const champNom = $('nom-fichier');
+  function nomFichier(ext) {
+    const base = (champNom && champNom.value || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim();
+    return (base || 'programme_galaxia') + ext;
+  }
+  function telecharger(nom, contenu, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(contenu instanceof Blob ? contenu : new Blob([contenu], { type }));
+    a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('nouveau-projet-btn').onclick = () => {
+    if (ws.getAllBlocks(false).length > 2 && !confirm('Effacer le programme en cours ?')) return;
+    charger(PROGRAMME_DE_DEPART);
+    if (champNom) champNom.value = '';
+  };
+  $('download-json-btn').onclick = () => telecharger(nomFichier('.json'),
+    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, nom: champNom ? champNom.value : '', ...Blockly.serialization.workspaces.save(ws) }, null, 1),
+    'application/json');
+  $('download-py-btn').onclick = () => { majCode(); telecharger(nomFichier('.py'), codePython, 'text/x-python'); afficherEtat('Script .py téléchargé.'); };
+  $('import-json-btn').onclick = () => $('import-json-input').click();
+  $('import-json-input').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const donnees = JSON.parse(await f.text());
+      charger(donnees);
+      if (champNom) champNom.value = donnees.nom || f.name.replace(/\.(json|easybloc)$/i, '');
+      afficherEtat(`Programme « ${f.name} » ouvert.`);
+    } catch (err) { afficherEtat('Fichier illisible : ' + err.message, true); }
+    e.target.value = '';
+  };
+
+  // Menus déroulants (même comportement que la version micro:bit, un.js) : un clic ouvre, un clic ailleurs ou sur une entrée ferme.
+  document.querySelectorAll('.menu-deroulant').forEach(menu => {
+    const bouton = menu.querySelector('.menu-btn'), panneau = menu.querySelector('.menu-panneau');
+    if (!bouton || !panneau) return;
+    bouton.addEventListener('click', e => {
+      e.stopPropagation();
+      const ouvrir = !panneau.classList.contains('visible');
+      document.querySelectorAll('.menu-panneau.visible').forEach(p => p.classList.remove('visible'));
+      if (ouvrir) panneau.classList.add('visible');
+    });
+    panneau.querySelectorAll('button').forEach(b => b.addEventListener('click', () => panneau.classList.remove('visible')));
+  });
+  document.addEventListener('click', e => {
+    document.querySelectorAll('.menu-panneau.visible').forEach(p => {
+      const menu = p.closest('.menu-deroulant');
+      if (!menu || !menu.contains(e.target)) p.classList.remove('visible');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.menu-panneau.visible').forEach(p => p.classList.remove('visible'));
+  });
+
+  // Défaire / Refaire
+  $('btn-annuler').onclick = () => ws.undo(false);
+  $('btn-refaire').onclick = () => ws.undo(true);
+
+  // Capture des blocs en PNG
+  $('capture-ecran-btn').onclick = () => {
+    const toile = ws.getCanvas(), boite = toile.getBBox();
+    if (!boite.width) { afficherEtat('Aucun bloc à capturer.', true); return; }
+    const marge = 20, l = Math.ceil(boite.width + 2 * marge), h = Math.ceil(boite.height + 2 * marge);
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).filter(t => t.includes('.blockly')).join('\n');
+    const copie = toile.cloneNode(true);
+    copie.setAttribute('transform', `translate(${marge - boite.x},${marge - boite.y})`);
+    const fond = ws.getTheme().getComponentStyle('workspaceBackgroundColour') || '#ffffff';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}" class="${ws.getInjectionDiv().className}">` +
+      `<style>${css}</style><rect width="100%" height="100%" fill="${fond}"/>${new XMLSerializer().serializeToString(copie)}</svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = l * 2; c.height = h * 2;
+      const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+      c.toBlob(b => { telecharger(nomFichier('.png'), b); afficherEtat('Capture des blocs téléchargée.'); });
+    };
+    img.onerror = () => afficherEtat('Capture impossible dans ce navigateur.', true);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  };
+
+  // ------------------------------------------------------------------ thème et contraste (moteurs #btn-theme / #btn-contraste)
+  $('btn-theme').onclick = () => {
+    const clair = racine.dataset.theme !== 'light';
+    if (clair) racine.dataset.theme = 'light'; else delete racine.dataset.theme;
+    stocker('themeApp', clair ? 'light' : 'dark');
+    window.appliquerThemeBlockly && window.appliquerThemeBlockly();
+  };
+  $('btn-contraste').onclick = () => {
+    const eleve = racine.dataset.contrast !== 'high';
+    if (eleve) racine.dataset.contrast = 'high'; else delete racine.dataset.contrast;
+    stocker('contrasteApp', eleve ? 'high' : 'normal');
+    window.appliquerThemeBlockly && window.appliquerThemeBlockly();
+  };
+
+  // ------------------------------------------------------------------ simulation (#run-sim et #btn-reset : moteurs du bouton vert)
+  for (const id of ['run-sim', 'btn-reset']) {
+    const b = document.createElement('button'); b.id = id; b.hidden = true; document.body.appendChild(b);
+  }
+  function lancerSimulation() {
+    let code;
+    try { code = window.genererSimulation(ws); } catch (e) { log('Erreur : ' + e.message + '\n', 'erreur'); return; }
+    window.EB_simulateur.lancer(code);
+  }
+  $('run-sim').onclick = lancerSimulation;
+  $('btn-reset').onclick = () => window.EB_simulateur.arreter();
+  $('sim-reinit').onclick = async () => { await window.EB_simulateur.arreter(); lancerSimulation(); };
+  $('btn-shake').onclick = () => window.EB_simulateur.geste('shake');
+  setInterval(() => { window.simuEnCours = window.EB_simulateur.enCours(); }, 200);
+  window.EB_simulateur.initialiser();
+
+  // ------------------------------------------------------------------ carte : connexion, téléversement, console
+  const serie = window.EB_serie;
+  async function connecter() {
+    if (serie.connectee()) { await serie.deconnecter(); return; }
+    ouvrirConsole();
+    await serie.connecter();
+  }
+  $('port-refresh').onclick = connecter;
+  $('btn-console-carte').onclick = connecter;
+  $('btn-console-interrompre').onclick = () => serie.interrompre();
+  $('btn-envoyer').onclick = async () => {
+    majCode();
+    if (codePython.startsWith('# Erreur')) { afficherEtat('Corrigez le programme avant de le téléverser.', true); return; }
+    ouvrirConsole();
+    if (await serie.televerser(codePython)) afficherEtat('Programme envoyé sur la carte.');
+  };
+  new MutationObserver(() => {
+    const connectee = document.body.classList.contains('carte-connectee');
+    const b = $('btn-console-carte');
+    b.classList.toggle('connecte', connectee);
+    b.textContent = connectee ? 'Déconnecter' : 'Connecter';
+    $('console-entree').disabled = $('console-envoyer').disabled = !connectee;
+    $('btn-console-interrompre').disabled = !connectee;
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  $('btn-console-interrompre').disabled = true;
+  $('btn-console-effacer').onclick = () => { sortie.textContent = ''; };
+  $('console-saisie').onsubmit = async e => {
+    e.preventDefault();
+    const champ = $('console-entree');
+    await serie.envoyerLigne(champ.value);
+    champ.value = '';
+  };
+  if (!serie.disponible()) {
+    $('btn-envoyer').title = $('port-refresh').title = 'Web Serial indisponible : utilisez Chrome ou Edge sur ordinateur';
+  }
+
+  // Aide
+  $('aide-demarrer-btn').onclick = () => {
+    ouvrirConsole();
+    log('Bien démarrer : glissez des blocs dans « au démarrage » ou « répéter indéfiniment », puis « Lancer la simulation ». ' +
+      'Pour la vraie carte : branchez-la en USB, « Connecter », puis « Téléverser » (Chrome ou Edge).\n', 'info');
+  };
+
+  // ------------------------------------------------------------------ chargement et sauvegarde automatique
+  let sauve = null;
+  try { sauve = JSON.parse(lire(CLE_PROGRAMME)); } catch (e) { sauve = null; }
+  charger(sauve && sauve.blocks ? sauve : PROGRAMME_DE_DEPART);
+  if (champNom && sauve && sauve.nom) champNom.value = sauve.nom;
+  window.appliquerThemeBlockly && window.appliquerThemeBlockly();
   let minuterie = null;
   ws.addChangeListener(e => {
     if (e.isUiEvent) return;
     clearTimeout(minuterie);
     minuterie = setTimeout(() => {
-      majCode();
-      stocker(CLE_PROGRAMME, JSON.stringify(Blockly.serialization.workspaces.save(ws)));
+      if (!$('code-container').classList.contains('replie')) majCode();
+      stocker(CLE_PROGRAMME, JSON.stringify({ nom: champNom ? champNom.value : '', ...Blockly.serialization.workspaces.save(ws) }));
     }, 150);
   });
   majCode();
-
-  // ------------------------------------------------------------------ console
-  const zone = $('#console-texte');
-  function log(texte, genre) {
-    const s = document.createElement('span');
-    if (genre) s.className = genre;
-    // On retire les codes de contrôle (REPL brut, effacement d'écran) sauf retours à la ligne.
-    s.textContent = texte.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
-    const enBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight < 30;
-    zone.appendChild(s);
-    while (zone.childNodes.length > 2000) zone.removeChild(zone.firstChild);
-    if (enBas) zone.scrollTop = zone.scrollHeight;
-  }
-  window.EB_console = log;
-  window.EB_progression = p => {
-    const barre = $('#progression');
-    barre.hidden = p === null;
-    barre.firstElementChild.style.width = (p || 0) + '%';
-  };
-  $('#btn-effacer-console').onclick = () => { zone.textContent = ''; };
-  $('#console-saisie').addEventListener('keydown', async e => {
-    if (e.key !== 'Enter') return;
-    if (!window.EB_serie.connectee()) { log('Connectez d\'abord la carte.\n', 'erreur'); return; }
-    await window.EB_serie.envoyerLigne(e.target.value);
-    e.target.value = '';
-  });
-
-  // ------------------------------------------------------------------ fichiers
-  function telecharger(nom, contenu, type) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([contenu], { type }));
-    a.download = nom; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  }
-  $('#btn-nouveau').onclick = () => {
-    if (ws.getAllBlocks(false).length > 2 && !confirm('Effacer le programme en cours ?')) return;
-    charger(PROGRAMME_DE_DEPART);
-  };
-  $('#btn-enregistrer').onclick = () => telecharger('programme_galaxia.json',
-    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, ...Blockly.serialization.workspaces.save(ws) }, null, 1), 'application/json');
-  $('#btn-exporter').onclick = () => telecharger('code.py', codePython, 'text/x-python');
-  $('#btn-ouvrir').onclick = () => $('#fichier').click();
-  $('#fichier').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { charger(JSON.parse(await f.text())); log(`Programme « ${f.name} » ouvert.\n`, 'info'); }
-    catch (err) { log('Fichier illisible : ' + err.message + '\n', 'erreur'); }
-    e.target.value = '';
-  };
-  $('#btn-copier').onclick = async () => {
-    try { await navigator.clipboard.writeText(codePython); log('Code copié.\n', 'info'); }
-    catch (e) { log('Copie impossible : ' + e.message + '\n', 'erreur'); }
-  };
-
-  // ------------------------------------------------------------------ simulation et carte
-  window.EB_simulateur.initialiser();
-  $('#btn-simuler').onclick = () => {
-    let code;
-    try { code = window.genererSimulation(ws); } catch (e) { log('Erreur : ' + e.message + '\n', 'erreur'); return; }
-    window.EB_simulateur.lancer(code);
-  };
-  $('#btn-arreter-sim').onclick = () => window.EB_simulateur.arreter();
-  $('#btn-connecter').onclick = () => window.EB_serie.connecter();
-  $('#btn-stop-carte').onclick = () => window.EB_serie.interrompre();
-  $('#btn-televerser').onclick = async () => {
-    majCode();
-    if (codePython.startsWith('# Erreur')) { log('Corrigez le programme avant de le téléverser.\n', 'erreur'); return; }
-    await window.EB_serie.televerser(codePython);
-  };
-  if (!window.EB_serie.disponible()) {
-    $('#btn-connecter').title = $('#btn-televerser').title = 'Web Serial indisponible : utilisez Chrome ou Edge sur ordinateur';
-  }
-
-  // ------------------------------------------------------------------ thème
-  $('#btn-theme').onclick = () => {
-    const t = themeCourant() === 'light' ? 'dark' : 'light';
-    if (t === 'light') document.documentElement.dataset.theme = 'light';
-    else delete document.documentElement.dataset.theme;
-    stocker(CLE_THEME, t === 'light' ? 'light' : '');
-    ws.setTheme(themes[t]);
-    const grille = document.querySelector('.blocklyMainBackground')?.ownerSVGElement?.querySelectorAll('pattern line');
-    grille && grille.forEach(l => l.setAttribute('stroke', t === 'light' ? '#e8e8e8' : '#34373d'));
-  };
-
-  window.addEventListener('resize', () => Blockly.svgResize(ws));
-  log('EasyBloc Galaxia prêt. « Simuler » exécute le programme dans la page ; « Téléverser » l\'envoie sur la carte (Chrome ou Edge).\n', 'info');
 })();

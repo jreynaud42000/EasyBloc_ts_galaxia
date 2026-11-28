@@ -307,5 +307,5 @@
     reinitialiser(); majBoutons();
   }
 
-  window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours };
+  window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours, geste: g => declencher('geste_' + g) };
 })();

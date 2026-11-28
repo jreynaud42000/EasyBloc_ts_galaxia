@@ -1,4 +1,4 @@
-EasyBloc Galaxia - V0.2
+EasyBloc Galaxia - V0.3
 =======================
 
 Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
@@ -11,16 +11,19 @@ Démarrer
 
 Utiliser
 --------
+- L'interface est celle d'EasyBloc micro:bit : menus Affichage, Fichier et Aide,
+  boutons Console, Simulation et Code, recherche de blocs en haut des catégories.
 - Glisser les blocs depuis les catégories. Un programme commence par
   « au démarrage » et/ou « répéter indéfiniment », ou par un bloc « quand ... ».
   Les blocs isolés sont grisés et ignorés.
 - « Simuler » exécute le programme sur la carte dessinée : cliquer sur A, B
   et les touches jaunes, régler les capteurs avec les curseurs.
-- « Connecter » puis « Téléverser » envoie le programme dans le fichier
+- Le bouton de rafraîchissement à côté de « Galaxia » (ou « Connecter » dans la
+  console) relie la carte ; « Téléverser » envoie le programme dans le fichier
   code.py de la carte, puis la redémarre. La console affiche ce que la carte
   écrit ; « Interrompre » arrête le programme de la carte.
-- « Enregistrer » / « Ouvrir » : fichier .json du programme.
-  « Exporter .py » : code Python seul.
+- Menu Fichier : ouvrir ou enregistrer le programme (.json), télécharger le
+  code Python (.py). Le bouton appareil photo enregistre une image des blocs.
 - Le programme en cours est gardé dans le navigateur d'une visite à l'autre.
 
 Limites connues
