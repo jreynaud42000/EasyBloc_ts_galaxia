@@ -1,4 +1,4 @@
-EasyBloc Galaxia - V0.4
+EasyBloc Galaxia - V0.5
 =======================
 
 Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
@@ -25,6 +25,10 @@ Utiliser
 - Menu Fichier : ouvrir ou enregistrer le programme (.json), télécharger le
   code Python (.py). Le bouton appareil photo enregistre une image des blocs.
 - Le programme en cours est gardé dans le navigateur d'une visite à l'autre.
+- Vue montage : dès qu'un bloc de la catégorie Modules est posé, le simulateur
+  montre la Galaxia enfichée dans une carte d'extension (menu au-dessus : Grove
+  Shield v2.0, BitMaker V2, Motor:bit) avec les modules câblés sur leurs
+  broches. « Agrandir » l'affiche par-dessus les blocs.
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
 - Menu Aide : visites guidées (générale, console, transfert sur la carte).

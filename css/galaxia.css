@@ -81,3 +81,10 @@ details button { cursor: pointer; }
 #progression { position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 100; }
 #progression div { height: 100%; width: 0; background: #ffd43b; transition: width .2s; }
 @media (prefers-reduced-motion: reduce) { .capuchon, .secteur, #sim-led { transition: none; } }
+
+/* ---------- Vue montage (js/montage.js) : la Galaxia, debout, remplace la micro:bit couchée ----------
+   Son connecteur (x 10 à 290 sur 300) se place sur celui de la micro:bit (x 360 à 640, bas à y 250) : la carte
+   occupe x 350 à 650 et y -230 à 250 dans la scène. Les dessins débordent du cadre SVG vers le haut. */
+#montage-carte { left: 350px; top: -230px; width: 300px; height: 480px; }
+#montage-carte #carte { width: 300px; max-width: none; margin: 0; }
+#montage-scene, #montage-svg-bas, #montage-svg-haut { overflow: visible; }

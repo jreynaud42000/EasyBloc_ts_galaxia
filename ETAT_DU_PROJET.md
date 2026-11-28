@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.4, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.5, 28/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -15,6 +15,9 @@
 | `js/options.js` | Panneau administrateur (Ctrl+Alt+Maj+A puis « Options ») : catégories (ordre, masquage, nom, couleur) et Aide |
 | `js/tuto.js` | Visites guidées : moteur et accueil repris de tuto.js micro:bit ; visites générale, console et transfert réécrites |
 | `multi.html` | Multi-éditeur radio repris de la micro:bit : deux éditeurs (?editeur=1 et 2), données séparées, radio par BroadcastChannel |
+| `js/montage.js` | Vue montage reprise de la micro:bit (module ES) : Galaxia enfichée dans la Grove Shield v2.0, la BitMaker V2 ou la Motor:bit, modules et câbles d'après les blocs, zoom, « Agrandir » |
+| `js/modules-dessins.js`, `js/icones.js` | Dessins des modules et icônes, copiés tels quels de la micro:bit |
+| `js/montage-galaxia.js` | État des modules du montage lu dans le simulateur Galaxia (servomoteurs, LED, relais, buzzer, ruban, capteurs) |
 | `js/themes.js` | Thèmes Blockly repris de un.js micro:bit (clair, sombre, contraste élevé, saisons) |
 | `js/blocs.js` | Blocs Galaxia, générateur MicroPython (`genererPython`), générateur du simulateur (`genererSimulation`) |
 | `js/blocs2.js` | Blocs V0.2 (modèle : boîte à outils Galaxia de Vittascience) : dessin à l'écran, compteurs d'appuis, gestes, inclinaison, servomoteurs, buzzer, Neopixel, ultrasons, DHT, modules Grove simples, Wi-Fi, HTTP, conversion d'échelle |
@@ -53,9 +56,18 @@ Reprise de l'interface d'EasyBloc micro:bit (session « 2. blockly_ts_microbit (
 commit 5a2868d) : bandeau violet, menus Affichage / Fichier / Aide, nom du programme, Défaire / Refaire, Capture,
 bascules Console / Simulation / Code, sélecteur de carte, Téléverser, Lancer la simulation, colonne de catégories à
 pastilles avec recherche, panneau « Simulateur visuel », console en bas. Repris ensuite en V0.4 : onglet Graphique, thème Météo,
-panneau Options (onglets Catégories et Aide), visites guidées, multi-éditeur radio. Toujours non repris : IA, cartes
-d'extension et montage, exercices, langue anglaise, onglets Sous-menus et Libellés du panneau Options, export Excel.
+panneau Options (onglets Catégories et Aide), visites guidées, multi-éditeur radio. Repris en V0.5 : vue montage (voir plus bas). Toujours non repris : IA, exercices, langue anglaise, onglets Sous-menus et Libellés du panneau Options, export Excel.
 Après une mise à jour de l'interface micro:bit, recopier `css/interface.css` et les parties de `js/bandeau.js`.
+
+## Vue montage V0.5 (28/11/2026)
+
+Hypothèse à confirmer sur une vraie carte : le connecteur doré de la Galaxia a le format de celui de la micro:bit (photo
+de face, broches P0 à P20, robot Maqueen pris en charge par Thingz), donc elle s'enfiche dans les cartes d'extension
+micro:bit. `js/montage.js` est la copie de montage.js micro:bit avec : la Galaxia (#carte, 300 × 480 unités, debout,
+HAUT_CARTE = -230) à la place de la micro:bit, son connecteur sur celui de la micro:bit ; les blocs Galaxia reconnus
+(MODULES, `typeVirtuel` pour g_dht et g_module_*) ; « P0 » lu comme « pin0 » ; état des modules par
+`window.EB_LECTEURS_MONTAGE` et appuis par `window.EB_appuiMontage` (js/montage-galaxia.js). La carte DFR0548 n'est
+proposée que par ses blocs micro:bit, absents ici. Les cartes Kitronik et le tableau « Périphériques » restent inactifs.
 
 ## Vérifié (navigateur intégré, sans carte)
 
@@ -65,6 +77,9 @@ Après une mise à jour de l'interface micro:bit, recopier `css/interface.css` e
 - Simulation : programme principal, boucle, bouton B (événement), touche N (événement), geste, réception
   radio simulée, broches, LED. Code du simulateur compilé sans erreur pour un programme varié.
 - Le module `numbers` (absent de MicroPython) n'apparaît plus dans le code produit.
+- V0.5 : montage d'un programme avec ruban Neopixel (P2), ultrasons (P0) et servomoteur (P1) : carte Grove Shield,
+  trois modules câblés, état affiché pendant la simulation (« 1 LED allumée sur 8 », « 50 cm », « 30° ») ;
+  BitMaker V2 et Motor:bit dessinées ; Galaxia seule quand aucun module n'est utilisé ; vue agrandie.
 - V0.4 : graphique (41 points tracés à partir de « temp:… lum:… » et d'un nombre seul), panneau Options (masquer puis
   réafficher « Réseau »), visite guidée (étapes 0 et 1), multi-éditeur (un message envoyé sur le canal 3 par la carte 1
   est reçu par la carte 2, un message sur le canal 4 ne l'est pas ; pastilles « Carte 1 » et « Carte 2 »).

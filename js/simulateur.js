@@ -25,7 +25,7 @@
     boutons: { a: false, b: false }, boutonsVus: { a: false, b: false },
     touches: { n: false, s: false, e: false, w: false }, touchesVues: { n: false, s: false, e: false, w: false },
     capteurs: {}, broches: {}, entrees: {}, radio: [], chrono: 0,
-    objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', wifi: false,
+    objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', wifi: false, servos: {},
   };
 
   let enCours = false, arretDemande = false, gestionnaires = {}, dernierePause = 0;
@@ -215,8 +215,16 @@
       return r * 180 / Math.PI;
     },
     mliArreter(p) { delete etat.broches[p]; majBroches(); },
-    servo(p, a) { etat.broches[p] = 'servo ' + Math.round(borne(a, 0, 180)) + '°'; majBroches(); },
-    servoContinu(p, v) { etat.broches[p] = 'servo ' + Math.round(borne(v, -100, 100)) + ' %'; majBroches(); },
+    servo(p, a) {
+      a = Math.round(borne(a, 0, 180));
+      etat.servos[p] = { angle: a, continu: false, vitesse: 0 };
+      etat.broches[p] = 'servo ' + a + '°'; majBroches();
+    },
+    servoContinu(p, v) {
+      v = Math.round(borne(v, -100, 100));
+      etat.servos[p] = { angle: 90, continu: v !== 0, vitesse: v };
+      etat.broches[p] = 'servo ' + v + ' %'; majBroches();
+    },
     async buzzer(p, f, d) {
       etat.broches[p] = 'buzzer ' + Math.round(f) + ' Hz'; majBroches(); son(f);
       try { await S.attendre(d); } finally { son(0); etat.broches[p] = 0; majBroches(); }
@@ -260,7 +268,7 @@
   function reinitialiser() {
     son(0);
     Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [],
-      objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '' });
+      objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', servos: {} });
     S.wifiConnecte = false;
     etat.boutonsVus = { a: false, b: false }; etat.touchesVues = { n: false, s: false, e: false, w: false };
     S.messageRadio = ''; S.canalRadio = 1; volume = 1; etat.chrono = performance.now();
@@ -323,5 +331,6 @@
     reinitialiser(); majBoutons();
   }
 
-  window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours, geste: g => declencher('geste_' + g) };
+  window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours, geste: g => declencher('geste_' + g),
+    etat: () => etat, majBroches: () => majBroches() };
 })();
