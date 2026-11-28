@@ -42,14 +42,32 @@
 
   // ------------------------------------------------------------------ console
   const sortie = $('console-sortie');
+  // Une ligne = un élément .console-ligne horodaté (data-t) avec sa source (data-src : carte, sim ou info), comme la
+  // version micro:bit : l'onglet Graphique (graphique.js) lit ces lignes. Le flux de la carte arrive par morceaux :
+  // la ligne en cours reste ouverte jusqu'au retour à la ligne.
+  const lignesOuvertes = {};
   function log(texte, genre) {
-    const s = document.createElement('span');
-    if (genre) s.className = genre;
-    s.textContent = texte.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+    const src = genre === 'carte' || genre === 'sim' ? genre : 'info';
+    const propre = texte.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '').replace(/\r/g, '').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
     const enBas = sortie.scrollHeight - sortie.scrollTop - sortie.clientHeight < 30;
-    sortie.appendChild(s);
+    const morceaux = propre.split('\n');
+    morceaux.forEach((m, i) => {
+      const fermee = i < morceaux.length - 1;
+      if (!m && !fermee) return;
+      let ligne = lignesOuvertes[src];
+      if (!ligne) {
+        ligne = document.createElement('div');
+        ligne.className = 'console-ligne' + (genre ? ' ' + genre : '');
+        ligne.dataset.src = src; ligne.dataset.t = Date.now();
+        sortie.appendChild(ligne);
+        lignesOuvertes[src] = ligne;
+      }
+      ligne.textContent += m;
+      if (fermee) delete lignesOuvertes[src];
+    });
     while (sortie.childNodes.length > 2000) sortie.removeChild(sortie.firstChild);
     if (enBas) sortie.scrollTop = sortie.scrollHeight;
+    if (window.EB_graphique) window.EB_graphique.planifier();
     if (genre === 'erreur') afficherEtat(texte.trim(), true);
   }
   window.EB_console = log;
@@ -219,7 +237,7 @@
     $('btn-console-interrompre').disabled = !connectee;
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   $('btn-console-interrompre').disabled = true;
-  $('btn-console-effacer').onclick = () => { sortie.textContent = ''; };
+  $('btn-console-effacer').onclick = () => { sortie.textContent = ''; for (const k in lignesOuvertes) delete lignesOuvertes[k]; };
   $('console-saisie').onsubmit = async e => {
     e.preventDefault();
     const champ = $('console-entree');

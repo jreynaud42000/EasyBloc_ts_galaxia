@@ -29,6 +29,19 @@
   };
 
   let enCours = false, arretDemande = false, gestionnaires = {}, dernierePause = 0;
+
+  // Radio entre éditeurs (multi.html) : comme la version micro:bit, un BroadcastChannel relie les simulations ouvertes
+  // dans le même navigateur. Un message arrive si l'autre simulation tourne et écoute le même canal. Rien ne sort du navigateur.
+  const ID_RADIO = Math.random().toString(36).slice(2);
+  let busRadio = null;
+  try { busRadio = 'BroadcastChannel' in window ? new BroadcastChannel('galaxia-radio-v1') : null; } catch (e) { busRadio = null; }
+  if (busRadio) busRadio.onmessage = ev => {
+    const d = ev.data || {};
+    if (d.id === ID_RADIO || !enCours || Number(d.canal) !== Number(S.canalRadio)) return;
+    etat.radio.push(String(d.message));
+    if (etat.radio.length > 50) etat.radio.shift();
+    window.EB_console && window.EB_console(`[radio, canal ${d.canal}] reçu : ${d.message}\n`, 'sim');
+  };
   let audio = null, oscillateur = null, gain = null, volume = 1;
 
   // ------------------------------------------------------------------ écran
@@ -177,7 +190,10 @@
     async sonDuree(f, d) { son(f); try { await S.attendre(d); } finally { son(0); } },
     volume(v) { volume = borne(v, 0, 100) / 100; if (gain) gain.gain.value = 0.08 * volume; },
     messageRadio: '', canalRadio: 1,
-    radioEnvoyer(v) { window.EB_console && window.EB_console(`[radio, canal ${S.canalRadio}] envoyé : ${texte(v)}\n`, 'sim'); },
+    radioEnvoyer(v) {
+      window.EB_console && window.EB_console(`[radio, canal ${S.canalRadio}] envoyé : ${texte(v)}\n`, 'sim');
+      if (busRadio) busRadio.postMessage({ id: ID_RADIO, canal: S.canalRadio, message: texte(v) });
+    },
     radioRecevoir() {
       if (!etat.radio.length) return false;
       S.messageRadio = etat.radio.shift(); return true;

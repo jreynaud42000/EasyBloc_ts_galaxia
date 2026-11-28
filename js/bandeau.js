@@ -1,14 +1,10 @@
 // bandeau.js (Galaxia) : comportement du bandeau, repris d'EasyBloc micro:bit (bandeau.js, commit 5a2868d).
 // Parties reprises telles quelles : thèmes de saison et décorations, coches du menu Affichage, libellés des bascules,
 // bouton « Lancer la simulation / Arrêter », puces de couleur des catégories, recherche de blocs, nom du programme et
-// fenêtre « Renommer », bandeau sur une seule ligne. Retirés : multi-éditeur radio, thème Météo, sélecteur de cartes
+// fenêtre « Renommer », bandeau sur une seule ligne, thème Météo (Open-Meteo, après accord). Multi-éditeur radio repris (multi.html). Retirés : sélecteur de cartes
 // micro:bit, montage, accueil. Les liaisons propres à la Galaxia sont dans app.js.
 'use strict';
 (function () {
-// Thème Météo non repris (il interroge un service en ligne) : fonctions neutres pour le code de saison.
-function accordMeteo() { return true; }
-function demanderAccordMeteo() {}
-function suivreMeteo() {}
 
 const $ = id => document.getElementById(id);
 const racine = document.documentElement;
@@ -197,6 +193,198 @@ if ($('toolbar') && !$('guirlande-saison')) {
     guirlande.innerHTML = dessinGuirlande();
     $('toolbar').appendChild(guirlande);
 }
+
+// ---------- Multi-editeur radio (multi.html) ----------
+// Fichier > Multi-editeur radio ouvre deux editeurs cote a cote dans un nouvel onglet (le travail en cours reste ici).
+// Dans chacun d'eux (?editeur=1 ou 2), une pastille « Carte 1 / Carte 2 » suit le logo et l'entree du menu disparait.
+if ($('multi-editeur-btn')) {
+    if (racine.dataset.editeur) $('multi-editeur-btn').hidden = true;
+    else $('multi-editeur-btn').addEventListener('click', () => { window.open('multi.html', '_blank', 'noopener'); });
+}
+// Bouton « Radio » du bandeau (a droite de IA) : meme effet que l'entree du menu Fichier, cache dans le multi-editeur.
+if ($('btn-radio-multi')) {
+    if (racine.dataset.editeur || !$('multi-editeur-btn')) $('btn-radio-multi').hidden = true;
+    else $('btn-radio-multi').addEventListener('click', () => $('multi-editeur-btn').click());
+}
+// Proposition du multi-editeur : quand l'eleve glisse un bloc Radio (types radio_*) dans la zone de programmation,
+// un bandeau (#proposition-radio) propose d'ouvrir le multi-editeur. Seul le glisser declenche (evenement 'drag' de
+// fin) : charger un fichier, un exercice ou un exemple ne glisse rien. Une seule fois par onglet (sessionStorage) ;
+// « Ne plus proposer » est memorise dans le navigateur (localStorage). Jamais dans le multi-editeur lui-meme.
+const CLE_RADIO_VUE = 'propositionRadioVue', CLE_RADIO_JAMAIS = 'propositionRadioJamais';
+function lireStockage(stockage, cle) { try { return stockage.getItem(cle); } catch (erreur) { return null; } }
+function ecrireStockage(stockage, cle) { try { stockage.setItem(cle, '1'); } catch (erreur) { /* navigation privee */ } }
+function installerPropositionRadio() {
+    const bandeau = $('proposition-radio'), ws = window.workspace, reactiver = $('proposition-radio-reactiver');
+    if (reactiver && (racine.dataset.editeur || !$('multi-editeur-btn'))) reactiver.hidden = true;
+    if (!bandeau || !ws || racine.dataset.editeur || !$('multi-editeur-btn')) return;
+    const fermer = () => { bandeau.hidden = true; };
+    // Bandeau et confirmation : centres sur l'espace de programmation, a droite de la colonne de categories
+    // (qui les recouvrirait sinon).
+    const placer = el => {
+        const boite = ws.getToolbox && ws.getToolbox();
+        const colonne = boite && boite.getWidth ? boite.getWidth() : 0;
+        el.style.left = 'calc(' + colonne + 'px + (100% - ' + colonne + 'px) / 2)';
+        el.style.maxWidth = 'calc(100% - ' + (colonne + 24) + 'px)';
+    };
+    // Menu Aide > Reactiver : annule « Ne plus proposer » (et le « deja propose » de l'onglet), grisee sinon.
+    const majReactiver = () => { if (reactiver) reactiver.disabled = !lireStockage(localStorage, CLE_RADIO_JAMAIS); };
+    majReactiver();
+    if (reactiver) reactiver.addEventListener('click', () => {
+        try { localStorage.removeItem(CLE_RADIO_JAMAIS); sessionStorage.removeItem(CLE_RADIO_VUE); } catch (erreur) { /* navigation privee */ }
+        majReactiver();
+        const info = $('proposition-radio-info');
+        if (info) { placer(info); info.hidden = false; clearTimeout(info.minuteur); info.minuteur = setTimeout(() => { info.hidden = true; }, 3500); }
+    });
+    $('proposition-radio-ouvrir').addEventListener('click', () => { fermer(); $('multi-editeur-btn').click(); });
+    $('proposition-radio-plus-tard').addEventListener('click', fermer);
+    $('proposition-radio-jamais').addEventListener('click', () => { ecrireStockage(localStorage, CLE_RADIO_JAMAIS); fermer(); majReactiver(); });
+    ws.addChangeListener(ev => {
+        if (ev.type !== Blockly.Events.BLOCK_DRAG || ev.isStart) return;
+        if (lireStockage(sessionStorage, CLE_RADIO_VUE) || lireStockage(localStorage, CLE_RADIO_JAMAIS)) return;
+        const bloc = ws.getBlockById(ev.blockId);   // absent si le bloc a fini a la corbeille
+        if (!bloc || !bloc.getDescendants(false).some(b => b.type.startsWith('g_radio'))) return;
+        ecrireStockage(sessionStorage, CLE_RADIO_VUE);
+        placer(bandeau);
+        bandeau.hidden = false;
+    });
+}
+if (window.workspace) installerPropositionRadio();
+else window.addEventListener('load', installerPropositionRadio);
+if (racine.dataset.editeur && $('tb-logo')) {
+    const pastille = document.createElement('span');
+    pastille.id = 'tb-carte';
+    pastille.textContent = 'Carte ' + racine.dataset.editeur;
+    pastille.title = 'Multi-éditeur radio : carte simulée n° ' + racine.dataset.editeur;
+    $('tb-logo').after(pastille);
+}
+
+// Repere de saison du bandeau : la meme icone SVG au trait que le menu Affichage (pas d'emoji, comme la version Arduino R4).
+function majRepereSaison() {
+    const repere = $('tb-saison');
+    if (!repere) return;
+    const bouton = racine.dataset.saison && $('aff-saison-' + racine.dataset.saison);
+    const icone = bouton && bouton.querySelector('svg');
+    repere.innerHTML = '';
+    if (icone) {
+        const copie = icone.cloneNode(true);
+        copie.setAttribute('width', '20');
+        copie.setAttribute('height', '20');
+        repere.appendChild(copie);
+    }
+}
+
+function majCoches() {
+    const bascule = (id, vrai) => { const b = $(id); if (b) b.classList.toggle('choisi', !!vrai); };
+    bascule('aff-theme-clair', themeClair());
+    bascule('aff-theme-sombre', !themeClair());
+    bascule('aff-contraste-normal', !contrasteEleve());
+    bascule('aff-contraste-eleve', contrasteEleve());
+    const saison = choixSaison();
+    SAISONS.forEach(choix => bascule('aff-saison-' + choix, saison === choix));
+    majRepereSaison();
+}
+if ($('aff-theme-clair')) $('aff-theme-clair').addEventListener('click', () => { quitterSaison(); choisirTheme(true); });
+if ($('aff-theme-sombre')) $('aff-theme-sombre').addEventListener('click', () => choisirTheme(false));
+if ($('aff-contraste-normal')) $('aff-contraste-normal').addEventListener('click', () => choisirContraste(false));
+if ($('aff-contraste-eleve')) $('aff-contraste-eleve').addEventListener('click', () => { quitterSaison(); choisirContraste(true); });
+new MutationObserver(majCoches).observe(racine, { attributes: true, attributeFilter: ['data-theme', 'data-contrast', 'data-saison'] });
+majCoches();
+
+
+// ---------- Theme Meteo (nov. 2026) ----------
+// Le decor suit le temps qu'il fait autour de l'eleve. La position est demandee au navigateur (sa propre fenetre
+// d'autorisation), arrondie a 0,1 degre (environ 10 km) et envoyee seulement a Open-Meteo (gratuit, sans cle ni
+// compte), toutes les 30 minutes tant que le theme est affiche. Elle n'est jamais enregistree : seul le dernier releve
+// (ambiance, temperature, heure) l'est, dans meteoReleve. Une fenetre explique tout cela avant la premiere demande
+// (accord retenu dans meteoAccord). Sans autorisation ni connexion : dernier releve de moins de 3 h, sinon ambiance
+// neutre et « Météo indisponible ». Jamais choisi par « Selon la date ».
+const trM = (texte, vars) => (typeof window.tr === 'function' ? window.tr(texte, vars) : texte);
+const CLE_METEO_ACCORD = 'meteoAccord', CLE_METEO_RELEVE = 'meteoReleve';
+const METEO_PERIODE = 30 * 60e3, METEO_VALIDITE = 3 * 3600e3;
+const CIELS = { soleil: 'Ensoleillé', nuit: 'Ciel dégagé', nuages: 'Nuageux', pluie: 'Pluie', orage: 'Orage', neige: 'Neige', brouillard: 'Brouillard' };
+const accordMeteo = () => lireStockage(localStorage, CLE_METEO_ACCORD) === '1';
+function cielDeCode(code, jour) {   // codes meteo OMM (WMO) renvoyes par Open-Meteo
+    if (code <= 1) return jour ? 'soleil' : 'nuit';
+    if (code <= 3) return 'nuages';
+    if (code === 45 || code === 48) return 'brouillard';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'neige';
+    if (code >= 95) return 'orage';
+    return 'pluie';   // bruine, pluie, pluie verglacante, averses (51 a 67, 80 a 82)
+}
+function lireReleve() {
+    try { const r = JSON.parse(localStorage.getItem(CLE_METEO_RELEVE) || 'null'); return r && CIELS[r.ciel] ? r : null; }
+    catch (erreur) { return null; }
+}
+let repereMeteo = null;
+if ($('tb-saison') && !$('tb-meteo')) {
+    repereMeteo = document.createElement('span');
+    repereMeteo.id = 'tb-meteo';
+    repereMeteo.setAttribute('role', 'status');
+    $('tb-saison').after(repereMeteo);
+}
+function afficherMeteo(releve) {
+    const frais = releve && Date.now() - releve.quand < METEO_VALIDITE;
+    racine.dataset.meteo = frais ? releve.ciel : 'indispo';
+    if (!repereMeteo) return;
+    repereMeteo.textContent = frais ? Math.round(releve.temp) + ' °C · ' + trM(CIELS[releve.ciel]) : trM('Météo indisponible');
+    repereMeteo.title = frais
+        ? trM('Météo locale relevée à {heure} (Open-Meteo)', { heure: new Date(releve.quand).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })
+        : trM('Position refusée ou pas de connexion : le décor reste neutre.');
+}
+function releverMeteo() {
+    if (!navigator.geolocation) { afficherMeteo(lireReleve()); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+        const lat = pos.coords.latitude.toFixed(1), lon = pos.coords.longitude.toFixed(1);   // environ 10 km
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+              '&current=temperature_2m,weather_code,is_day&timezone=auto', { cache: 'no-store' })
+            .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(d => {
+                const c = d.current;
+                const releve = { quand: Date.now(), temp: c.temperature_2m, ciel: cielDeCode(c.weather_code, c.is_day === 1) };
+                try { localStorage.setItem(CLE_METEO_RELEVE, JSON.stringify(releve)); } catch (erreur) { /* navigation privee */ }
+                if (racine.dataset.saison === 'meteo') afficherMeteo(releve);
+            })
+            .catch(() => { if (racine.dataset.saison === 'meteo') afficherMeteo(lireReleve()); });
+    }, () => { if (racine.dataset.saison === 'meteo') afficherMeteo(lireReleve()); },
+    { maximumAge: METEO_PERIODE, timeout: 20000 });
+}
+let minuteurMeteo = null;
+function suivreMeteo() {   // demarre ou arrete le suivi selon le theme affiche
+    clearInterval(minuteurMeteo); minuteurMeteo = null;
+    if (racine.dataset.saison !== 'meteo') { delete racine.dataset.meteo; return; }
+    const releve = lireReleve();
+    afficherMeteo(releve);
+    if (!releve || Date.now() - releve.quand >= METEO_PERIODE) releverMeteo();
+    minuteurMeteo = setInterval(releverMeteo, METEO_PERIODE);
+}
+function demanderAccordMeteo() {
+    let fenetre = $('meteo-accord');
+    if (!fenetre) {
+        fenetre = document.createElement('div');
+        fenetre.id = 'meteo-accord';
+        fenetre.innerHTML = '<div class="boite" role="dialog" aria-modal="true" aria-labelledby="meteo-accord-titre">' +
+            '<h2 id="meteo-accord-titre">Thème Météo</h2>' +
+            '<p>Ce thème adapte le décor au temps qu\'il fait autour de vous. Le navigateur va vous demander votre position.</p>' +
+            '<p>Votre position est arrondie à environ 10 km. Elle est envoyée seulement au service météo Open-Meteo, toutes ' +
+            'les 30 minutes tant que le thème est affiché, et n\'est pas enregistrée.</p>' +
+            '<div class="actions"><button type="button" id="meteo-accord-non">Annuler</button>' +
+            '<button type="button" class="principal" id="meteo-accord-oui">Autoriser la météo</button></div></div>';
+        document.body.appendChild(fenetre);
+        const fermer = () => { fenetre.hidden = true; };
+        $('meteo-accord-non').addEventListener('click', fermer);
+        $('meteo-accord-oui').addEventListener('click', () => {
+            fermer();
+            ecrireStockage(localStorage, CLE_METEO_ACCORD);
+            appliquerSaison('meteo');
+        });
+        fenetre.addEventListener('click', ev => { if (ev.target === fenetre) fermer(); });
+        fenetre.addEventListener('keydown', ev => { if (ev.key === 'Escape') fermer(); });
+    }
+    fenetre.hidden = false;
+    $('meteo-accord-oui').focus();
+}
+suivreMeteo();
+
 
 // Repere de saison du bandeau : la meme icone SVG au trait que le menu Affichage (pas d'emoji, comme la version Arduino R4).
 function majRepereSaison() {

@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.3, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.4, 28/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -11,6 +11,10 @@
 | `css/interface.css` | Feuille de style d'EasyBloc micro:bit, reprise telle quelle (commit 5a2868d) : bandeau violet, thèmes, contraste, saisons |
 | `css/galaxia.css` | Ajouts propres à la Galaxia : carte dessinée, capteurs simulés, Neopixel, couleurs de la console |
 | `js/bandeau.js` | Repris de bandeau.js micro:bit : saisons, coches du menu Affichage, bouton Lancer/Arrêter, puces des catégories, recherche de blocs, nom du programme, bandeau sur une ligne |
+| `js/graphique.js` | Onglet Graphique de la console : traceur repris de un.js micro:bit ; exports Image et CSV |
+| `js/options.js` | Panneau administrateur (Ctrl+Alt+Maj+A puis « Options ») : catégories (ordre, masquage, nom, couleur) et Aide |
+| `js/tuto.js` | Visites guidées : moteur et accueil repris de tuto.js micro:bit ; visites générale, console et transfert réécrites |
+| `multi.html` | Multi-éditeur radio repris de la micro:bit : deux éditeurs (?editeur=1 et 2), données séparées, radio par BroadcastChannel |
 | `js/themes.js` | Thèmes Blockly repris de un.js micro:bit (clair, sombre, contraste élevé, saisons) |
 | `js/blocs.js` | Blocs Galaxia, générateur MicroPython (`genererPython`), générateur du simulateur (`genererSimulation`) |
 | `js/blocs2.js` | Blocs V0.2 (modèle : boîte à outils Galaxia de Vittascience) : dessin à l'écran, compteurs d'appuis, gestes, inclinaison, servomoteurs, buzzer, Neopixel, ultrasons, DHT, modules Grove simples, Wi-Fi, HTTP, conversion d'échelle |
@@ -48,9 +52,9 @@ ThingSpeak, page web servie par la carte, IA, exceptions. À traiter en V3 si be
 Reprise de l'interface d'EasyBloc micro:bit (session « 2. blockly_ts_microbit (fork) », dossier `Easybloc_ts_microbit`,
 commit 5a2868d) : bandeau violet, menus Affichage / Fichier / Aide, nom du programme, Défaire / Refaire, Capture,
 bascules Console / Simulation / Code, sélecteur de carte, Téléverser, Lancer la simulation, colonne de catégories à
-pastilles avec recherche, panneau « Simulateur visuel », console en bas. Non repris (propres à la micro:bit ou à
-traiter à part) : IA, multi-éditeur radio, thème Météo, cartes d'extension et montage, exercices, visites guidées,
-langue anglaise, panneau administrateur, onglet Graphique de la console.
+pastilles avec recherche, panneau « Simulateur visuel », console en bas. Repris ensuite en V0.4 : onglet Graphique, thème Météo,
+panneau Options (onglets Catégories et Aide), visites guidées, multi-éditeur radio. Toujours non repris : IA, cartes
+d'extension et montage, exercices, langue anglaise, onglets Sous-menus et Libellés du panneau Options, export Excel.
 Après une mise à jour de l'interface micro:bit, recopier `css/interface.css` et les parties de `js/bandeau.js`.
 
 ## Vérifié (navigateur intégré, sans carte)
@@ -61,6 +65,10 @@ Après une mise à jour de l'interface micro:bit, recopier `css/interface.css` e
 - Simulation : programme principal, boucle, bouton B (événement), touche N (événement), geste, réception
   radio simulée, broches, LED. Code du simulateur compilé sans erreur pour un programme varié.
 - Le module `numbers` (absent de MicroPython) n'apparaît plus dans le code produit.
+- V0.4 : graphique (41 points tracés à partir de « temp:… lum:… » et d'un nombre seul), panneau Options (masquer puis
+  réafficher « Réseau »), visite guidée (étapes 0 et 1), multi-éditeur (un message envoyé sur le canal 3 par la carte 1
+  est reçu par la carte 2, un message sur le canal 4 ne l'est pas ; pastilles « Carte 1 » et « Carte 2 »).
+  Thème Météo : non essayé (demande l'accord et la position) ; code repris à l'identique.
 - V0.3 : menus (ouverture, fermeture), thèmes clair / sombre / contraste élevé / saisons (avec les thèmes Blockly),
   Lancer / Arrêter, bascules Console et Code, recherche de blocs (« servo »), puces de couleur, téléchargement .py.
 - V0.2 : les 105 blocs de la boîte à outils, assemblés en un seul programme, produisent un code Python et un code de
