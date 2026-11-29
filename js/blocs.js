@@ -313,6 +313,10 @@
           ].map(l => P.INDENT + l).join('\n') + '\n' + P.prefixLines(corps(P, b), P.INDENT);
           break;
         }
+        case 'grove_bouton_lorsque':   // Grove (grove.js) : appui détecté dans la boucle principale (front montant)
+          P.blockToCode(b);   // déclare le pilote du bouton
+          sondage += P.INDENT + 'if _grove_bouton_front(' + b.getFieldValue('BROCHE') + '):\n' + P.prefixLines(corps(P, b), P.INDENT);
+          break;
         default:
           if (b.type.startsWith('procedures_def')) P.blockToCode(b);
       }
@@ -413,6 +417,8 @@
           evenements.push(`S.sur('geste_${b.getFieldValue('GESTE')}', async () => {\n${J.statementToCode(b, 'DO')}});`); break;
         case 'g_radio_recu':
           sondage += `${J.INDENT}if (S.radioRecevoir()) {\n${J.prefixLines(J.statementToCode(b, 'DO'), J.INDENT)}${J.INDENT}}\n`; break;
+        case 'grove_bouton_lorsque':
+          sondage += `${J.INDENT}if (S.front('P${b.getFieldValue('BROCHE').slice(3)}')) {\n${J.prefixLines(J.statementToCode(b, 'DO'), J.INDENT)}${J.INDENT}}\n`; break;
         default:
           if (b.type.startsWith('procedures_def')) J.blockToCode(b);
       }

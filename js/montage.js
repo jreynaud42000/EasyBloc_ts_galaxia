@@ -348,8 +348,11 @@ function lireMontage() {
         const def = MODULES.find(m => m.motif.test(typeVirtuel(b)));
         if (!def) continue;
         if (def.i2c) {
-            ajouter(def.nom, { nom: def.nom, picto: def.picto, large: def.large, etiquette: 'I2C', i2c: true,
-                fils: dfr ? filsI2cDfr() : motorbit ? filsI2cMotorbit() : bitmaker ? filsPortBitmaker('I2C') : filsPort(PORTS_GROVE.I2C) });
+            // Galaxia seule : bus I2C sur le port Grove 1 (P19 / P20), qui n'est alors plus libre pour un autre module.
+            ajouter(def.nom, { nom: def.nom, picto: def.picto, large: def.large, etiquette: galaxiaSeule ? 'I2C · Grove 1 (Galaxia)' : 'I2C', i2c: true,
+                occupe: galaxiaSeule ? ['Grove 1'] : [],
+                fils: dfr ? filsI2cDfr() : motorbit ? filsI2cMotorbit() : bitmaker ? filsPortBitmaker('I2C')
+                    : galaxiaSeule ? filsPort(PORTS_GALAXIA['Grove 1']) : filsPort(PORTS_GROVE.I2C) });
             // Pilote 16 servos : servomoteur dessine sur chaque voie ecrite en nombre (voie 0 = P1 ... 15 = P16)
             if (def.picto === 'servo16' && /^grove_pca_(angle|continu)$/.test(b.type)) {
                 const cible = b.getInputTargetBlock('VOIE'), voie = cible && cible.type === 'math_number' ? Number(cible.getFieldValue('NUM')) : NaN;
@@ -437,7 +440,7 @@ function lireMontage() {
     // Un meme couple peut se partager le port et la broche : une seule ligne, avec la broche (pin0 -> P0) si connue.
     const conflits = new Map();
     for (const [port, liste] of Object.entries(parPort)) {
-        if (liste.length < 2) continue;
+        if (liste.length < 2 || liste.every(m => m.i2c)) continue;   // modules I2C : bus partage, pas un conflit
         const cle = liste.map(m => m.id).sort().join('|'), broche = /^pin\d+$/.test(port) ? 'P' + port.slice(3) : '';
         const deja = conflits.get(cle);
         if (!deja) conflits.set(cle, { port: broche || port.replace(/^port\s*/, ''), noms: liste.map(m => m.nom) });
@@ -1449,10 +1452,11 @@ const enteteGrand = panneau ? panneau.querySelector('.montage-entete') : null;
 // mode : 'carte' (carte seule), 'colonne' (montage dans la colonne) ou 'grand' (par-dessus les blocs).
 let mode = 'carte', grandDemande = false, utile = false, hauteurScene = 600, emplacement = null, attente = null;
 
-// Carte Grove ou BitMaker, memorisee dans le navigateur (Grove par defaut, ou si le stockage est indisponible).
+// Carte choisie, memorisee dans le navigateur : Galaxia seule (ports Grove integres) par defaut, ou si le stockage est
+// indisponible ; Grove Shield, BitMaker ou Motor:bit sur choix explicite.
 const CLE_CARTE = 'montageCarte';
 function choixCarte() {
-    try { const c = localStorage.getItem(CLE_CARTE); return c === 'bitmaker' || c === 'motorbit' || c === 'galaxia' ? c : 'grove'; } catch (erreur) { return 'grove'; }
+    try { const c = localStorage.getItem(CLE_CARTE); return c === 'bitmaker' || c === 'motorbit' || c === 'grove' ? c : 'galaxia'; } catch (erreur) { return 'galaxia'; }
 }
 // Carte Kitronik vissee avec une carte d'extension : « pinces » (variante A, par defaut) ou « mention » (variante B).
 const CLE_VISSEE = 'montageKitronikVissee';
@@ -2805,4 +2809,5 @@ function installer() {
 })(1200);
 
 // Galaxia : dessins des actionneurs, pour les lecteurs d'état de js/montage-galaxia.js
-window.EB_dessinsMontage = { allumerServo, allumerLed, allumerRuban, allumerRelais, allumerBouton, allumerPir, allumerPotentiometre, allumerLumiere };
+window.EB_dessinsMontage = { allumerServo, allumerLed, allumerRuban, allumerRelais, allumerBouton, allumerPir, allumerPotentiometre, allumerLumiere,
+    allumerBarreLed, allumerQuatreDigits, allumerLcdRgb, allumerGestes };

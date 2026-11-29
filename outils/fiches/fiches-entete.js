@@ -63,4 +63,28 @@ function COMPARE(op, a, b) { return B('logic_compare', { OP: op }, { A: V(a), B:
 function TJOIN(a, b) { return Object.assign(B('text_join', null, { ADD0: a, ADD1: b }), { extraState: { itemCount: 2 } }); }
 function ETVAL(t, v) { return B('g_afficher_texte_valeur', null, { TEXTE: T(t), VALEUR: V(v) }); }
 
+/** Programme d'exemple écrit en blocs micro:bit (JSON de l'aide micro:bit) -> blocs Galaxia. */
+function convertirMB(blocs) {
+  var conv = function (b) {
+    if (!b || typeof b !== 'object') return b;
+    var r = b.type === 'afficher_icone' ? ICONE(b.fields && b.fields.ICONE) : B(b.type, b.fields ? JSON.parse(JSON.stringify(b.fields)) : null, null);
+    if (r.fields && r.fields.TEXT === 'micro:bit') r.fields.TEXT = 'Galaxia';
+    if (r.fields && /^pin\d+, pin\d+$/.test(r.fields.PORT) && ['pin7, pin6', 'pin19, pin20'].indexOf(r.fields.PORT) < 0) r.fields.PORT = 'pin7, pin6';
+    if (b.inputs) {
+      var map = VERS_GALAXIA[b.type] && VERS_GALAXIA[b.type].entrees || {};
+      r.inputs = {};
+      Object.keys(b.inputs).forEach(function (k) {
+        var v = b.inputs[k], n = {};
+        if (v.block) n.block = conv(v.block);
+        if (v.shadow) n.shadow = conv(v.shadow);
+        r.inputs[map[k] || k] = n;
+      });
+    }
+    if (b.extraState) r.extraState = b.extraState;
+    if (b.next) r.next = { block: conv(b.next.block) };
+    return r;
+  };
+  return (blocs || []).map(conv);
+}
+
 window.FICHES = [

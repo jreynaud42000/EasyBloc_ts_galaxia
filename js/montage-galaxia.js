@@ -9,6 +9,8 @@
   const D = () => window.EB_dessinsMontage || {};
   const actif = () => window.EB_simulateur && window.EB_simulateur.enCours();
   const capteur = nom => Number(etat().capteurs[nom] || 0);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const oled = {};
 
   window.EB_LECTEURS_MONTAGE = {
     servo(g, cle) {
@@ -19,9 +21,15 @@
       return s.continu || s.vitesse ? 'vitesse ' + s.vitesse + ' %' : s.angle + '°';
     },
     led(g, cle) {
-      const v = etat().broches[cle];
-      D().allumerLed && D().allumerLed(g, v === 1 ? 1 : 0);
-      return v === undefined ? '' : v === 1 ? 'allumée' : 'éteinte';
+      // 1 / 0 (tout ou rien) ou « 40 % » (luminosité réglée par MLI, LED Grove)
+      const v = etat().broches[cle], pct = typeof v === 'string' ? parseFloat(v) : NaN;
+      const eclat = v === 1 ? 1 : Number.isFinite(pct) ? pct / 100 : 0;
+      D().allumerLed && D().allumerLed(g, eclat);
+      return v === undefined ? '' : Number.isFinite(pct) ? 'luminosité ' + Math.round(pct) + ' %' : v === 1 ? 'allumée' : 'éteinte';
+    },
+    joystick() {
+      const c = etat().capteurs;
+      return 'X ' + Math.round(c.joy_x || 0) + ' · Y ' + Math.round(c.joy_y || 0);
     },
     relais(g, cle) {
       const v = etat().broches[cle];
@@ -55,6 +63,63 @@
     lumiere() { return 'valeur ' + Math.round(capteur('analogique')) + ' / 4095'; },
     ultrason() { return Math.round(capteur('distance')) + ' cm'; },
     th() { return Math.round(capteur('temperature')) + ' °C · ' + Math.round(capteur('humidite')) + ' %'; },
+    // ---- Grove, lots 2 et 3 : écrans, afficheurs et modules I2C / série (etat().grove, simulateur.js)
+    '4d'(g) {
+      const d = etat().grove && etat().grove.d4;
+      if (D().allumerQuatreDigits && g.querySelector('.mv-seg')) D().allumerQuatreDigits(g, d ? d.codes : [0, 0, 0, 0], !!(d && d.points), d ? 0.4 + 0.6 * d.lum / 7 : 1);
+      return '';
+    },
+    mp3() { return (etat().grove || {}).mp3 || ''; },
+    barre(g) {
+      const b = (etat().grove || {}).barre || [];
+      if (D().allumerBarreLed && g.querySelector('.mv-segment')) D().allumerBarreLed(g, b);
+      return b.length ? 'niveau ' + b.filter(Boolean).length + ' / 10' : '';
+    },
+    lcd(g, cle, nom = 'lcd') {
+      const e = (etat().grove || {})[nom];
+      const lignes = e ? e.lignes : ['', ''], allume = !e || e.allume !== false;
+      if (g.querySelector('.mv-lcd-vitre') && D().allumerLcdRgb) {
+        D().allumerLcdRgb(g, nom === 'lcdrgb' ? (e && e.retro ? e.rgb : null) : [70, 130, 255], lignes, allume);
+        return '';
+      }
+      $$('.mv-lcd', g).forEach(t => { t.textContent = allume ? (lignes[Number(t.dataset.l)] || '') : ''; });
+      return '';
+    },
+    lcdrgb(g, cle) { return window.EB_LECTEURS_MONTAGE.lcd(g, cle, 'lcdrgb'); },
+    oled(g) {
+      const e = (etat().grove || {}).oled, image = g.querySelector('.mv-oled');
+      if (!image) return e ? window.EB_simulateur.resumeGrove('oled', e).replace(/^[^:]*: /, '') : '';
+      const toile = oled.toile || (oled.toile = Object.assign(document.createElement('canvas'), { width: 128, height: 64 }));
+      const c = toile.getContext('2d');
+      c.fillStyle = '#000'; c.fillRect(0, 0, 128, 64);
+      if (e && e.allume !== false) {
+        c.fillStyle = '#9fd8ff'; c.font = '8px monospace'; c.textBaseline = 'top';
+        e.lignes.forEach((l, i) => [...l].forEach((ch, j) => c.fillText(ch, j * 6, i * 8)));
+      }
+      const url = toile.toDataURL();
+      if (image.getAttribute('href') !== url) image.setAttribute('href', url);
+      return '';
+    },
+    servo16(g) {
+      const servos = etat().servos, textes = [];
+      $$('.mv-servo16', g).forEach(sg => {
+        const s = servos['S' + sg.dataset.voie];
+        if (D().allumerServo) D().allumerServo(sg, s ? { angle: s.angle, tourne: s.continu, inverse: s.vitesse < 0 } : { angle: 90, tourne: false });
+        if (s) textes.push('S' + sg.dataset.voie + ' : ' + (s.continu ? s.vitesse + ' %' : s.angle + '°'));
+      });
+      return textes.join(' · ');
+    },
+    pilote() { const m = (etat().grove || {}).moteurs; return m ? window.EB_simulateur.resumeGrove('moteurs', m) : ''; },
+    pression() { return Math.round('pression' in etat().capteurs ? capteur('pression') : 1013) + ' hPa'; },
+    cov() { return Math.round(capteur('cov')) + ' ppb'; },
+    co2() { return Math.round('co2' in etat().capteurs ? capteur('co2') : 420) + ' ppm'; },
+    rtc() { return actif() ? window.EB_simulateur.rtc('texte') : ''; },
+    couleur(g) {
+      const c = '#' + (etat().led || [0, 0, 0]).map(x => x.toString(16).padStart(2, '0')).join('');
+      const cadre = g.querySelector('.mv-couleur'); if (cadre) cadre.setAttribute('stroke', c);
+      return 'voit ' + c.toUpperCase();
+    },
+    gestes(g) { if (D().allumerGestes) D().allumerGestes(g, false); return 'aucun geste'; },
   };
 
   // Appui sur un module du montage : bouton maintenu tant qu'on appuie, détecteur de mouvement qui bascule.

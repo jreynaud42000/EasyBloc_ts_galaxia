@@ -532,11 +532,54 @@ var CORRECTIONS = {
   lists_setIndex: { legende: 'Un appui sur A remplace le prénom n° 2 (Sam) par « Max », puis la liste s\'affiche : [\'Léa\', \'Max\', \'Noé\'].' },
   lists_getSublist: { legende: 'Au démarrage, la carte affiche les éléments n° 2 à n° 4 de la liste [1, 2, 3, 4, 5] : [2, 3, 4].' },
 };
+Object.assign(CORRECTIONS, {
+  grove_potentiometre: { legende: 'L\'angle du potentiomètre branché sur P0 s\'affiche sur l\'écran, puis la mesure recommence.' },
+  grove_joystick_direction: { legende: 'La LED s\'allume en vert quand le joystick (axes sur P0 et P1) est poussé vers le haut.' },
+  grove_joystick_bouton: { legende: 'La LED s\'allume en rose quand on appuie sur le manche du joystick.' },
+  grove_bouton_appuye: { legende: 'La LED s\'allume en rose tant que le bouton poussoir (P0) est enfoncé.' },
+});
+/* Fiches Grove reprises de la micro:bit (lots 2 et 3) : simulateur, ports et DHT de la Galaxia. */
+var SIMU_GROVE = {
+  grove_pir: 'Dans le simulateur, cliquez sur la lentille blanche du détecteur dans le montage, ou sur sa broche dans le panneau « Gestes, radio, broches et modules ».',
+  grove_mp3_piste: 'Dans le simulateur, aucun son n\'est joué : le panneau « Gestes, radio, broches et modules » et l\'étiquette du module dans le montage montrent le dernier ordre reçu (piste, volume, mode…).',
+  grove_joystick_valeur: 'Dans le simulateur, poussez le manche dessiné dans le montage, ou utilisez les curseurs « Joystick X » et « Joystick Y » du panneau « Capteurs simulés ».',
+  grove_lumiere: 'Dans le simulateur, réglez la lumière avec le curseur « Entrée analogique » du panneau « Capteurs simulés ».',
+  grove_potentiometre: 'Dans le simulateur, tournez le bouton dessiné dans le montage, ou le curseur « Entrée analogique » du panneau « Capteurs simulés ».',
+  grove_ultrason_cm: 'Dans le simulateur, réglez la distance avec le curseur « Distance ultrasons (cm) » du panneau « Capteurs simulés ».',
+};
+var SIMU_GROVE_DEFAUT = 'Dans le simulateur, réglez les valeurs avec les curseurs du panneau « Capteurs simulés » (température, humidité, pression, CO₂, COV).';
+var TEXTES_GROVE = [
+  [/Sur la Grove Shield, le port \*\*P0\/P14\*\* correspond à la broche P0, le port \*\*P1\/P15\*\* à P1, le port \*\*P2\/P16\*\* à P2\./g,
+   'Sur la Galaxia, le port **Grove 2** correspond à la broche P7 (et P6), le port **Grove 1** à P19 (et P20) ; P0, P1 et P2 se branchent par pinces crocodile.'],
+  [/\(P0 \/ P14, P1 \/ P15…\)/g, '(Grove 2 : P7 / P6 ; le port Grove 1, P19 / P20, sert au bus I2C)'],
+  [/\(port P0 \/ P14\)/g, '(port Grove 2)'],
+  [/Branchez le module sur un port Grove de la carte \(P0\/P14, P1\/P15 ou P2\/P16\) et choisissez ce port dans le bloc\./g,
+   'Branchez le module sur le port **Grove 2** de la Galaxia (P7 / P6), ou par un cordon à pinces sur deux broches, et choisissez ce port dans le bloc.'],
+  [/Pendant l'envoi d'un ordre \(quelques millisecondes\), la liaison USB est prêtée au module : la console continue de fonctionner, mais le module ne peut pas renvoyer d'information \(piste en cours, volume\)\./g,
+   'Les ordres partent par la liaison série **UART 1** de la Galaxia ; les réponses du module (piste en cours, volume) ne sont pas lues.'],
+  [/Sur la carte \*\*micro:bit V2\*\*, la lecture du DHT est \*\*expérimentale\*\* : le bloc renvoie \*\*-1\*\* quand la mesure échoue, jamais une valeur fausse\. Le capteur de température et d'humidité I2C \(AHT20\/DHT20\) est plus fiable\./g,
+   'Sur la Galaxia, la mesure passe par le module **dht** de MicroPython : le bloc renvoie **-1** quand la mesure échoue (capteur mal branché), jamais une valeur fausse.'],
+];
+function corrigerGrove(f) {
+  ['sert', 'util', 'savoir', 'legende'].forEach(function (k) {
+    if (!f[k]) return;
+    var conv = function (x) {
+      if (/Périphériques/.test(x)) return SIMU_GROVE[f.t] || SIMU_GROVE_DEFAUT;
+      TEXTES_GROVE.forEach(function (r) { x = x.replace(r[0], r[1]); });
+      return x;
+    };
+    f[k] = Array.isArray(f[k]) ? f[k].map(conv) : conv(f[k]);
+  });
+}
+
 window.FICHES.forEach(function (f) {
+  // Fiches Grove reprises de la micro:bit : leur exemple vient de l'aide micro:bit (EXEMPLES_GROVE_MB), converti.
+  if (!f.exemple && !f.exempleDe && typeof EXEMPLES_GROVE_MB !== 'undefined' && EXEMPLES_GROVE_MB[f.t]) f.exemple = convertirMB(EXEMPLES_GROVE_MB[f.t]);
   var c = CORRECTIONS[f.t];
   if (c) Object.assign(f, c);
+  if (/^grove_/.test(f.t)) corrigerGrove(f);
   // Textes repris de la micro:bit : l'écran de la Galaxia écrit, il ne fait pas défiler ; pas de matrice de LED.
-  ['sert', 'util', 'savoir'].forEach(function (k) {
+  ['sert', 'util', 'savoir', 'legende'].forEach(function (k) {
     if (!f[k]) return;
     var conv = function (s) { return s.replace(/fait défiler/g, 'affiche').replace(/faire défiler/g, 'afficher').replace(/défile/g, 's\'affiche')
       .replace(/la matrice de LED/g, 'l\'écran').replace(/micro:bit/g, 'Galaxia'); };

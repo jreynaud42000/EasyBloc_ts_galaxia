@@ -25,7 +25,7 @@
     boutons: { a: false, b: false }, boutonsVus: { a: false, b: false },
     touches: { n: false, s: false, e: false, w: false }, touchesVues: { n: false, s: false, e: false, w: false },
     capteurs: {}, broches: {}, entrees: {}, radio: [], chrono: 0,
-    objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', wifi: false, servos: {},
+    objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', wifi: false, servos: {}, grove: {},
   };
 
   let enCours = false, arretDemande = false, gestionnaires = {}, dernierePause = 0;
@@ -108,7 +108,27 @@
       if (!sortie) bt.onclick = () => { etat.entrees[n] = etat.entrees[n] ? 0 : 1; majBroches(); };
       zone.appendChild(bt);
     }
+    for (const [cle, v] of Object.entries(etat.grove)) {
+      const r = resumeGrove(cle, v); if (!r) continue;
+      const el = document.createElement('span'); el.className = 'sim-broche sim-grove'; el.textContent = r;
+      el.title = 'Module Grove simulé'; zone.appendChild(el);
+    }
   }
+
+  // Texte court de l'état d'un module Grove (panneau du simulateur et étiquette du montage).
+  const NOMS_GROVE = { d4: 'afficheur 4 digits', mp3: 'lecteur MP3', oled: 'écran OLED', lcd: 'écran LCD', lcdrgb: 'écran LCD RGB',
+                       barre: 'barre de LED', moteurs: 'moteurs' };
+  function resumeGrove(cle, v) {
+    const nom = NOMS_GROVE[cle] || cle;
+    if (cle === 'd4') return nom + ' : ' + v.codes.map(c => SEGMENTS_INV[c] ?? (c ? '?' : ' ')).join('').replace(/^(..)/, v.points ? '$1:' : '$1');
+    if (cle === 'mp3') return nom + ' : ' + v;
+    if (cle === 'oled' || cle === 'lcd' || cle === 'lcdrgb') return nom + ' : ' + (v.allume === false ? '(éteint)' : v.lignes.map(l => l.trimEnd()).filter(Boolean).join(' / ') || '(vide)');
+    if (cle === 'barre') return nom + ' : ' + v.filter(Boolean).length + ' / 10';
+    if (cle === 'moteurs') return Object.entries(v).map(([c, m]) => 'moteur ' + c + ' : ' + m).join(' · ');
+    return '';
+  }
+  const SEGMENTS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
+  const SEGMENTS_INV = Object.fromEntries(SEGMENTS.map((c, i) => [c, String(i)]).concat([[0x40, '-'], [0, ' ']]));
 
   function majNeopixels() {
     const zone = $('#sim-neopixels'); if (!zone) return;
@@ -240,6 +260,84 @@
     async wifiConnecter(ssid) { S.afficherInfo(`[Wi-Fi simulé] connexion à « ${ssid} »…`); await S.attendre(500); S.wifiConnecte = true; S.afficherInfo('[Wi-Fi simulé] connecté, adresse 192.168.1.42'); },
     wifiIp() { return S.wifiConnecte ? '192.168.1.42' : '0.0.0.0'; },
     async httpGet(url) { S.afficherInfo(`[Wi-Fi simulé] requête vers ${url} : non envoyée en simulation`); await S.attendre(200); return '(page simulée)'; },
+    // ---- Grove (grove.js) : ruban RGB (P1 et 16 LED par defaut, comme la micro:bit), joystick, buzzer, unites
+    rvbHex(r, g, b) { return '#' + [r, g, b].map(x => Math.round(borne(x, 0, 255)).toString(16).padStart(2, '0')).join(''); },
+    rubanGrove: { broche: 'P1', lum: 100 },
+    rubanDefinir(p, n) { S.rubanGrove.broche = p; S.npDefinir(p, n); },
+    rubanPret() { const r = S.rubanGrove; if (!etat.neopixels[r.broche]) S.npDefinir(r.broche, 16); return r.broche; },
+    attenuer(c) {
+      const f = S.rubanGrove.lum / 100, n = parseInt(c.slice(1), 16);
+      return S.rvbHex(((n >> 16) & 255) * f, ((n >> 8) & 255) * f, (n & 255) * f);
+    },
+    rubanTout(c) { S.npTout(S.rubanPret(), S.attenuer(c)); },
+    rubanLed(i, c) { S.npLed(S.rubanPret(), i, S.attenuer(c)); },
+    rubanLuminosite(v) { S.rubanGrove.lum = borne(v, 0, 100); },
+    joystick(p) { return Math.round(S.capteur(['P14', 'P15', 'P16', 'P6', 'P20'].includes(p) ? 'joy_y' : 'joy_x')); },   // axe Y sur le 2e signal du port
+    joystickVers(d) {
+      const x = S.capteur('joy_x'), y = S.capteur('joy_y');
+      return d === 'gauche' ? x < 350 : d === 'droite' ? x > 700 : d === 'bas' ? y < 350 : d === 'haut' ? y > 700
+        : (x >= 350 && x <= 700 && y >= 350 && y <= 700);
+    },
+    unite(v, u, angleMax) { return u === 'angle' ? Math.round(v * angleMax / 1023) : u === 'pourcent' ? Math.round(v * 100 / 1023) : Math.round(v); },
+    buzzerGrove(p, on) { etat.broches[p] = on ? 'buzzer 2300 Hz' : 0; son(on ? 2300 : 0); majBroches(); },
+    fronts: {},
+    front(p) { const v = S.brocheLire(p) === 1, avant = !!S.fronts[p]; S.fronts[p] = v; return v && !avant; },
+    // ---- Grove, lots 2 et 3 : écrans, afficheurs, modules I2C et série (état dans etat.grove)
+    texte,
+    d4(action, a, b) {
+      const d = etat.grove.d4 = etat.grove.d4 || { codes: [0, 0, 0, 0], points: false, lum: 7 };
+      if (action === 'effacer') d.codes = [0, 0, 0, 0];
+      else if (action === 'points') d.points = !!a;
+      else if (action === 'luminosite') d.lum = borne(Math.round(a), 0, 7);
+      else if (action === 'chiffre') { const v = Math.trunc(Number(a) || 0); d.codes[borne(Math.trunc(b), 0, 3)] = v >= 0 && v <= 9 ? SEGMENTS[v] : 0; }
+      else if (action === 'nombre') {
+        let v = Math.trunc(Number(a) || 0); const neg = v < 0; v = Math.abs(v) % 10000;
+        for (let i = 3; i >= 0; i--) { d.codes[i] = SEGMENTS[v % 10]; v = Math.floor(v / 10); }
+        if (neg) d.codes[0] = 0x40;
+      }
+      majBroches();
+    },
+    mp3(t) { etat.grove.mp3 = t; majBroches(); },
+    ecran(nom, action, a, b, c) {
+      const [col, lig] = nom === 'oled' ? [21, 8] : [16, 2];
+      const e = etat.grove[nom] = etat.grove[nom] || { lignes: new Array(lig).fill(''), allume: true, retro: true, rgb: [255, 255, 255] };
+      if (action === 'effacer') e.lignes = new Array(lig).fill('');
+      else if (action === 'allume') e.allume = !!a;
+      else if (action === 'retro') e.retro = !!a;
+      else if (action === 'fond') e.rgb = [a, b, c].map(x => Math.round(borne(x, 0, 255)));
+      else if (action === 'texte') {
+        const y = Math.trunc(Number(c) || 0), x = Math.max(0, Math.trunc(Number(b) || 0));
+        if (y >= 0 && y < lig) {
+          const l = e.lignes[y].padEnd(col, ' ');
+          e.lignes[y] = (l.slice(0, x) + String(a) + l.slice(x + String(a).length)).slice(0, col);
+        }
+      }
+      majBroches();
+    },
+    barre(action, a, on) {
+      const b = etat.grove.barre = etat.grove.barre || new Array(10).fill(false);
+      if (action === 'niveau') { const n = borne(Math.round(a), 0, 10); for (let i = 0; i < 10; i++) b[i] = i < n; }
+      else { const i = Math.trunc(Number(a) || 0) - 1; if (i >= 0 && i < 10) b[i] = !!on; }
+      majBroches();
+    },
+    capteurGrove(nom, defaut) { return nom in etat.capteurs ? Number(etat.capteurs[nom]) : defaut; },
+    rtcDecalage: 0,
+    rtcRegler(an, mois, jour, h, m, s) { S.rtcDecalage = new Date(an, mois - 1, jour, h, m, s).getTime() - Date.now(); },
+    rtc(champ) {
+      const d = new Date(Date.now() + S.rtcDecalage), z = n => String(n).padStart(2, '0');
+      if (champ === 'texte') return `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+      return { heure: d.getHours(), minute: d.getMinutes(), seconde: d.getSeconds(), jour: d.getDate(), mois: d.getMonth() + 1, annee: d.getFullYear() }[champ];
+    },
+    gesteGrove() { return ''; },
+    couleurGrove(canal) {
+      const [r, g, b] = etat.led;   // capteur posé devant la LED de la carte : il en voit la couleur
+      return Math.round({ rouge: r, vert: g, bleu: b, blanc: (r + g + b) / 3 }[canal] * 257);
+    },
+    moteurGrove(canal, v, action) {
+      const m = etat.grove.moteurs = etat.grove.moteurs || {};
+      m[canal] = action === 'frein' ? 'freiné' : action === 'arret' ? 'arrêté' : action ? (m[canal] || 'arrêté') : 'vitesse ' + Math.round(borne(v, -100, 100)) + ' %';
+      majBroches();
+    },
     sur(evt, f) { (gestionnaires[evt] = gestionnaires[evt] || []).push({ f, actif: false }); },
   };
 
@@ -268,8 +366,8 @@
   function reinitialiser() {
     son(0);
     Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [],
-      objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', servos: {} });
-    S.wifiConnecte = false;
+      objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', servos: {}, grove: {} });
+    S.wifiConnecte = false; S.rubanGrove = { broche: 'P1', lum: 100 }; S.fronts = {}; S.rtcDecalage = 0;
     etat.boutonsVus = { a: false, b: false }; etat.touchesVues = { n: false, s: false, e: false, w: false };
     S.messageRadio = ''; S.canalRadio = 1; volume = 1; etat.chrono = performance.now();
     gestionnaires = {};
@@ -332,5 +430,5 @@
   }
 
   window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours, geste: g => declencher('geste_' + g),
-    etat: () => etat, majBroches: () => majBroches() };
+    etat: () => etat, majBroches: () => majBroches(), resumeGrove, rtc: c => S.rtc(c) };
 })();

@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.7, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.9, 29/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -100,12 +100,41 @@ extérieur (ils étaient traversés par les câbles voisins). Galaxia seule : un
 carte. Vérifié sur Galaxia seule, Grove Shield et BitMaker avec DHT11 (P7), ultrasons (P1), LED (P0), ruban (P2).
 À vérifier : Grove 1 porte-t-il le bus I2C (P19 = SCL, P20 = SDA comme sur la micro:bit) ?
 
+## Catégorie Grove (V0.8 : lot 1 ; V0.9 : lots 2 et 3)
+
+Source : la catégorie Grove d'EasyBloc micro:bit (`Easybloc_ts_microbit/un.js`, commit 5a2868d) ; aucun dossier
+« blockly_ts_grove » n'existe. Lot 1 (24 blocs, `js/grove.js`) : LED, ruban RGB, buzzer, relais, ultrasons, joystick,
+potentiomètre, bouton poussoir (dont « lorsque … est appuyé »), capteur de lumière, détecteur de mouvement.
+Principe : définitions, générateurs et pilotes **repris tels quels** de la micro:bit ; ils écrivent du code micro:bit
+(`pin0.write_digital`, `read_analog` 0–1023, `sleep`, `neopixel`), rendu exécutable par la **couche de compatibilité
+micro:bit** ajoutée au programme (`_BrocheMB` sur machine.Pin/PWM/ADC, `_NeoPixelMB`, `sleep`, `running_time`).
+Adaptations : broches de la Galaxia (valeurs « pin0 »…), ultrasons via machine.Pin, « lorsque le bouton poussoir » sondé
+dans la boucle principale. Simulation (curseurs joystick X/Y ajoutés), montage et 23 fiches (textes et exemples de la
+micro:bit, convertis) en place. La catégorie « Modules » (blocs Galaxia) reste, en attendant de décider des doublons.
+À vérifier sur la carte : couche de compatibilité (ADC 12 bits ramené à 0–1023, MLI à 1 kHz), neopixel, time_pulse_us.
+V0.9, lots 2 et 3 (`js/grove.js` regénéré : 75 blocs, sections Grove d'un.js sauf Kitronik et profil administrateur) :
+afficheur 4 chiffres (TM1637), LCD, LCD RGB, OLED, barre de LED (MY9221), BMP280, SGP30, RTC DS1307, gestes PAJ7620,
+AHT20/DHT20, DHT11/DHT22, couleur VEML6040, SCD30/SCD41, lecteur MP3 (WT2003S), moteurs DRV8830, PCA9685.
+Compatibilité ajoutée : `i2c` au format micro:bit (machine.SoftI2C, SCL = P19, SDA = P20 : port Grove 1) et `uart`
+(machine.UART 1 sur les broches du port choisi ; `uart.init(115200)` sans broches ne fait rien) ; `utime`/`ustruct`
+remplacés par `time`/`struct`. DHT11/DHT22 : l'assembleur ARM de la micro:bit est remplacé par le module `dht` de
+MicroPython (mesure espacée d'1 s / 2 s, -1 si échec). Ports à deux broches : Grove 2 (P7/P6) proposé en premier,
+Grove 1 (P19/P20), paires P0/P1, P1/P2, P13/P14, P15/P16.
+Simulation : état des modules dans `etat.grove` (simulateur.js : `S.d4`, `S.ecran`, `S.barre`, `S.mp3`, `S.moteurGrove`,
+`S.rtc`…), affiché sous les broches et dans le montage (afficheur 4 chiffres, LCD RGB coloré, OLED, barre, servos
+S0–S15) ; curseurs Pression, CO₂ et COV ajoutés ; le capteur de couleur voit la LED de la carte ; aucun geste simulé.
+Montage : bus I2C sur le port Grove 1 en « Galaxia seule » (le câblage automatique n'y met plus d'autre module) ; la
+carte par défaut du montage est « Galaxia seule ». Boîte à outils : sous-menus Grove de la micro:bit (ordre alphabétique).
+Fiches : 75 fiches Grove (textes et exemples de la micro:bit ; simulateur, ports, DHT et UART adaptés à la Galaxia).
+À vérifier sur la carte : SoftI2C sur P19/P20 (le port Grove 1 est-il bien relié au bus ?), UART 1 sur P7/P6, `dht`,
+temps de réponse du TM1637 et du MY9221 par la couche `_BrocheMB`.
+
 ## « Expliquer ce bloc » (fiches d'aide)
 
 Clic droit sur un bloc > « Expliquer ce bloc » : la fiche `aide/<type>.html` s'ouvre dans une fenêtre intégrée
 (js/fiches.js, repris d'un.js micro:bit) : à quoi sert le bloc, ce qu'il renvoie, comment l'utiliser, à savoir, et un
 programme d'exemple dessiné, avec « Remplacer mon programme » / « Ajouter à mon programme ». Un bloc sans fiche montre
-sa bulle d'aide. 118 fiches : tous les blocs de la boîte à outils.
+sa bulle d'aide. 193 fiches : tous les blocs de la boîte à outils.
 Fabrication (outil non livré) : `outils/fiches/` repris de la micro:bit. Modifier `fiches-galaxia.js` (blocs Galaxia,
 blocs standard rédigés ici, corrections) ; `fiches-standard.txt` contient 32 fiches standard reprises telles quelles de
 la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete.js`). Puis :
@@ -113,6 +142,12 @@ la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete
 `outils/fiches/fiches-data.js` et `outils/fiches/generer-fiches.js` dans la page, et lancer `await genererFiches()`.
 
 ## Vérifié (navigateur intégré, sans carte)
+
+- V0.9 : les 76 blocs Grove de la boîte, assemblés en un seul programme, produisent un code Python et un code de
+  simulation sans erreur ; simulation de l'afficheur (1234 et deux points), du LCD RGB, de l'OLED, de la barre, du MP3,
+  d'un moteur et du servo S2 ; montage « Galaxia seule » avec 7 modules I2C (hubs sur Grove 1), barre sur Grove 2 ;
+  conflit barre / MP3 sur Grove 2 réglé par « Câbler automatiquement » (MP3 sur P0/P1). Syntaxe Python non passée
+  par `compile()` (relue) ; aucun essai sur une vraie carte.
 
 - La page se charge sans erreur ; thèmes sombre et clair.
 - Génération Python d'un programme utilisant tous les blocs Galaxia et les principaux blocs standard ;

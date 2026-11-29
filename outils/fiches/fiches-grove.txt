@@ -1,0 +1,1058 @@
+  {
+    t: 'grove_led_etat',
+    titre: '[LED] contrôler la LED à … sur la broche …',
+    sert: 'Allume ou éteint le **module LED Grove** branché sur une broche de la carte.',
+    util: [
+      'Choisissez **HAUT (1)** pour allumer la LED, **BAS (0)** pour l\'éteindre.',
+      'Choisissez la broche où le câble du module est branché (P0, P1, P2…).',
+    ],
+    savoir: [
+      'C\'est **tout ou rien** : pour régler la luminosité, utilisez le bloc « [LED] régler la luminosité à … ».',
+      'Sur la Grove Shield, le port **P0/P14** correspond à la broche P0, le port **P1/P15** à P1, le port **P2/P16** à P2.',
+      'La LED reste dans son état jusqu\'au prochain bloc qui la commande.',
+    ],
+    legende: 'La LED branchée sur P0 s\'allume une seconde, puis s\'éteint une seconde, sans fin.',
+  },
+  {
+    t: 'grove_led_luminosite',
+    titre: '[LED] régler la luminosité à … sur la broche …',
+    sert: 'Règle la **luminosité** du module LED Grove branché sur une broche, de **0** (éteinte) à **1023** (au maximum).',
+    util: [
+      'Écrivez le niveau, ou mettez-y un bloc qui renvoie un nombre (une mesure de potentiomètre, par exemple).',
+      'Choisissez la broche du module.',
+    ],
+    savoir: [
+      'Un niveau plus petit que 0 ou plus grand que 1023 est ramené à 0 ou à 1023.',
+      'La LED clignote en réalité très vite : l\'œil voit une lumière plus ou moins forte.',
+      'Pour seulement allumer ou éteindre, le bloc « [LED] contrôler la LED à … » suffit.',
+    ],
+    legende: 'La LED branchée sur P0 est réglée à la moitié de sa luminosité (512 sur 1023).',
+  },
+  {
+    t: 'grove_ruban_definir',
+    titre: 'définir le ruban RGB sur … avec … LED(s)',
+    sert: 'Indique sur quelle broche le **ruban de LED RGB** Grove est branché, et **combien de LED** il compte.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », avant les autres blocs du ruban.',
+      'Choisissez la broche, puis écrivez le nombre de LED, de **1 à 64**.',
+    ],
+    savoir: [
+      'Sans le bloc « définir le ruban RGB sur … », le ruban est pris sur la broche **P1** avec **16 LED**.',
+      'Indiquez le **vrai nombre** de LED : sinon une partie du ruban reste éteinte, ou un numéro de LED trop grand provoque une erreur.',
+    ],
+    legende: 'Un ruban de 16 LED est défini sur P0, sa luminosité est réglée à 50 %, puis il s\'allume en rouge.',
+  },
+  {
+    t: 'grove_ruban_couleur',
+    titre: 'colorer tout le ruban en …',
+    sert: 'Allume **toutes les LED** du ruban RGB dans la **couleur** choisie.',
+    util: [
+      'Choisissez la couleur dans la liste du bloc.',
+    ],
+    savoir: [
+      'La couleur tient compte de la luminosité réglée avec le bloc « luminosité du ruban à … % ».',
+      'Sans le bloc « définir le ruban RGB sur … », le ruban est pris sur la broche **P1** avec **16 LED**.',
+    ],
+    legende: 'Tout le ruban s\'allume en rouge deux secondes, puis s\'éteint.',
+  },
+  {
+    t: 'grove_ruban_effacer',
+    titre: 'éteindre le ruban',
+    sert: '**Éteint toutes les LED** du ruban RGB.',
+    util: [
+      'Placez-le où le ruban doit s\'éteindre.',
+    ],
+    savoir: [
+      'Pour éteindre une seule LED, utilisez le bloc « éteindre la LED n° … ».',
+    ],
+    legende: 'Tout le ruban s\'allume en rouge deux secondes, puis s\'éteint.',
+  },
+  {
+    t: 'grove_ruban_couleur_index',
+    titre: 'colorer la LED n° … en …',
+    sert: 'Allume **une seule LED** du ruban RGB dans la **couleur** choisie, sans toucher aux autres.',
+    util: [
+      'Écrivez le numéro de la LED, ou mettez-y une variable (pour faire avancer une lumière, par exemple).',
+      'Choisissez la couleur dans la liste du bloc.',
+    ],
+    savoir: [
+      'Les LED sont numérotées **à partir de 0** : avec 16 LED, de 0 à 15. Sur la carte, un numéro trop grand **arrête le programme** avec une erreur ; le simulateur, lui, l\'ignore.',
+    ],
+    legende: 'La LED n° 0 s\'allume en vert et la LED n° 1 en bleu.',
+  },
+  {
+    t: 'grove_ruban_effacer_index',
+    titre: 'éteindre la LED n° …',
+    sert: '**Éteint une seule LED** du ruban RGB, sans toucher aux autres.',
+    util: [
+      'Écrivez le numéro de la LED à éteindre.',
+    ],
+    savoir: [
+      'Les LED sont numérotées **à partir de 0** : avec 16 LED, de 0 à 15. Sur la carte, un numéro trop grand **arrête le programme** avec une erreur ; le simulateur, lui, l\'ignore.',
+    ],
+    legende: 'Tout le ruban s\'allume en rouge, puis la LED n° 0 s\'éteint deux secondes plus tard.',
+  },
+  {
+    t: 'grove_ruban_perso',
+    titre: 'colorer tout le ruban en R … V … B …',
+    sert: 'Allume **toutes les LED** du ruban dans une couleur que vous composez avec du **rouge (R)**, du **vert (V)** et du **bleu (B)**.',
+    util: [
+      'Écrivez la quantité de rouge, de vert et de bleu, chacune de **0 à 255** (0, 0, 0 = éteint ; 255, 255, 255 = blanc).',
+    ],
+    savoir: [
+      'Mélanger les couleurs : rouge + vert = jaune, rouge + bleu = violet, vert + bleu = cyan.',
+      'La couleur tient compte de la luminosité réglée avec le bloc « luminosité du ruban à … % ».',
+    ],
+    legende: 'Rouge 255, vert 128, bleu 0 : le ruban s\'allume en orange.',
+  },
+  {
+    t: 'grove_ruban_perso_index',
+    titre: 'colorer la LED n° … en R … V … B …',
+    sert: 'Allume **une seule LED** du ruban dans une couleur que vous composez avec du **rouge (R)**, du **vert (V)** et du **bleu (B)**.',
+    util: [
+      'Écrivez le numéro de la LED, puis la quantité de rouge, de vert et de bleu, chacune de **0 à 255**.',
+    ],
+    savoir: [
+      'Les LED sont numérotées **à partir de 0** : avec 16 LED, de 0 à 15. Sur la carte, un numéro trop grand **arrête le programme** avec une erreur ; le simulateur, lui, l\'ignore.',
+    ],
+    legende: 'La LED n° 0 prend une couleur violette (rouge 255, vert 0, bleu 128).',
+  },
+  {
+    t: 'grove_ruban_luminosite',
+    titre: 'luminosité du ruban à … %',
+    sert: 'Règle la **luminosité** des couleurs du ruban RGB, de **0 %** (éteint) à **100 %** (au maximum).',
+    util: [
+      'Placez ce bloc **avant** les blocs qui colorent le ruban.',
+    ],
+    savoir: [
+      'La luminosité s\'applique aux couleurs envoyées **ensuite** : les LED déjà allumées ne changent pas tant qu\'on ne les recolore pas.',
+      'Une luminosité réduite fatigue moins les yeux et consomme moins d\'énergie.',
+    ],
+    legende: 'Un ruban de 16 LED est défini sur P0, sa luminosité est réglée à 50 %, puis il s\'allume en rouge.',
+  },
+  {
+    t: 'grove_4d_definir',
+    titre: 'définir l\'afficheur 4 digits : CLK … DIO …',
+    sert: 'Indique sur quelles broches est branché l\'**afficheur à 4 chiffres** Grove : **CLK** (horloge) et **DIO** (données).',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », avant les autres blocs de l\'afficheur.',
+      'Choisissez les deux broches : celles du port Grove où l\'afficheur est branché.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : sans lui, l\'afficheur est pris avec **CLK sur P0** et **DIO sur P1**.',
+    ],
+    legende: 'L\'afficheur est déclaré (CLK sur P0, DIO sur P1), sa luminosité est réglée à 3, puis 1234 s\'affiche.',
+  },
+  {
+    t: 'grove_4d_nombre',
+    titre: 'afficher le nombre …',
+    sert: 'Affiche un **nombre entier** sur l\'afficheur à 4 chiffres.',
+    util: [
+      'Écrivez le nombre, ou mettez-y un bloc qui renvoie un nombre (une mesure, un compteur…).',
+    ],
+    savoir: [
+      'Les **4 chiffres** sont toujours écrits : 42 s\'affiche **0042**.',
+      'Un nombre à virgule perd sa partie décimale (23.7 s\'affiche 0023) ; au-delà de 9999, seuls les 4 derniers chiffres restent.',
+      'Un nombre négatif affiche un signe « - » à la place du premier chiffre.',
+    ],
+    legende: 'Le nombre 1234 s\'affiche sur l\'afficheur à 4 chiffres.',
+  },
+  {
+    t: 'grove_4d_chiffre',
+    titre: 'afficher le chiffre … à la position …',
+    sert: 'Affiche **un seul chiffre** à la position choisie de l\'afficheur à 4 chiffres, sans toucher aux autres.',
+    util: [
+      'Écrivez le chiffre, de **0 à 9**, puis la position, de **0 à 3** (de gauche à droite).',
+    ],
+    savoir: [
+      'Une valeur hors de 0 à 9 **éteint** cette position.',
+      'Une position hors de 0 à 3 est ramenée à 0 ou à 3.',
+    ],
+    legende: 'Le chiffre 7 s\'affiche à la position 2 (les positions vont de 0 à 3).',
+  },
+  {
+    t: 'grove_4d_points',
+    titre: '… les deux points',
+    sert: '**Allume** ou **éteint** les deux points au milieu de l\'afficheur à 4 chiffres, par exemple pour écrire une heure (12:34).',
+    util: [
+      'Choisissez **allumer** ou **éteindre**.',
+    ],
+    savoir: [
+      'Les deux points restent dans leur état quand on affiche un autre nombre.',
+    ],
+    legende: 'Le nombre 1234 s\'affiche avec les deux points allumés : 12:34.',
+  },
+  {
+    t: 'grove_4d_luminosite',
+    titre: 'luminosité de l\'afficheur à …',
+    sert: 'Règle la **luminosité** de l\'afficheur à 4 chiffres, de **0** (la plus faible) à **7** (la plus forte).',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », ou changez la luminosité selon la lumière de la salle.',
+    ],
+    savoir: [
+      'Avec 0, l\'afficheur reste allumé, mais très faiblement : pour l\'éteindre, utilisez le bloc « effacer l\'afficheur ».',
+      'Une valeur hors de 0 à 7 est ramenée à 0 ou à 7.',
+    ],
+    legende: 'L\'afficheur est déclaré (CLK sur P0, DIO sur P1), sa luminosité est réglée à 3, puis 1234 s\'affiche.',
+  },
+  {
+    t: 'grove_4d_effacer',
+    titre: 'effacer l\'afficheur',
+    sert: '**Éteint tous les chiffres** de l\'afficheur à 4 chiffres.',
+    util: [
+      'Placez-le où l\'afficheur doit s\'éteindre.',
+    ],
+    savoir: [
+      'Sans le bloc « définir l\'afficheur 4 digits », l\'afficheur est pris avec **CLK sur P0** et **DIO sur P1**.',
+    ],
+    legende: 'Le nombre 1234 reste affiché deux secondes, puis disparaît.',
+  },
+  {
+    t: 'grove_ultrason_cm',
+    titre: 'distance (cm) sur …',
+    sert: 'Renvoie la **distance** entre le capteur à ultrasons Grove et l\'obstacle le plus proche, en **centimètres**.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la broche du capteur.',
+      'Affichez la valeur, ou comparez-la à un nombre dans un bloc « si » (par exemple pour réagir quand quelque chose s\'approche).',
+    ],
+    savoir: [
+      'Le capteur Grove à ultrasons n\'utilise **qu\'une broche** : celle choisie dans le bloc.',
+      'Il renvoie **0** quand l\'écho ne revient pas à temps (obstacle trop loin, ou surface qui absorbe le son).',
+      'Dans le simulateur, réglez la distance avec le curseur du tableau « Périphériques ».',
+    ],
+    legende: 'La distance mesurée par le capteur branché sur P0 s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_ultrason_pouces',
+    titre: 'distance (pouces) sur …',
+    sert: 'Renvoie la **distance** entre le capteur à ultrasons Grove et l\'obstacle le plus proche, en **pouces** (1 pouce = 2,54 cm).',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la broche du capteur.',
+    ],
+    savoir: [
+      'En France, on mesure plutôt en centimètres : utilisez de préférence le bloc « distance (cm) sur … ».',
+      'Le capteur Grove à ultrasons n\'utilise **qu\'une broche** : celle choisie dans le bloc.',
+      'Il renvoie **0** quand l\'écho ne revient pas à temps.',
+    ],
+    legende: 'La distance mesurée par le capteur branché sur P0 s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_joystick_valeur',
+    titre: 'valeur du joystick sur …',
+    sert: 'Renvoie la **position d\'un axe** du joystick Grove, de **0 à 1023** : environ 512 quand le manche est au repos.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la broche de l\'axe à lire : chaque axe (X ou Y) a sa propre broche.',
+    ],
+    savoir: [
+      'Le joystick se branche sur des entrées analogiques : **P0, P1 ou P2**.',
+      'Un appui sur le manche fait tomber l\'axe X presque à 0.',
+      'Dans le simulateur, poussez le manche dessiné dans le montage, ou utilisez les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'La valeur de l\'axe X (broche P0) s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_joystick_direction',
+    titre: 'joystick X … Y … vers …',
+    sert: 'Renvoie **vrai** quand le joystick est poussé dans la **direction** choisie (haut, bas, gauche, droite), ou quand il est **au centre**.',
+    valeur: 'logique',
+    util: [
+      'Choisissez les broches des axes **X** et **Y**, puis la direction.',
+      'Mettez ce bloc dans un bloc « si », dans le bloc « répéter indéfiniment ».',
+    ],
+    savoir: [
+      'Le joystick compte comme poussé quand l\'axe passe **sous 350** ou **au-dessus de 700** (sur 1023).',
+      'Pour une commande plus fine, lisez la valeur exacte avec le bloc « valeur du joystick sur … ».',
+    ],
+    legende: 'Un visage heureux s\'affiche quand le joystick (axes sur P0 et P1) est poussé vers le haut.',
+  },
+  {
+    t: 'grove_joystick_bouton',
+    titre: 'bouton du joystick sur … pressé',
+    sert: 'Renvoie **vrai** quand on **appuie sur le manche** du joystick Grove, **faux** sinon.',
+    valeur: 'logique',
+    util: [
+      'Choisissez la broche de l\'axe **X** du joystick.',
+      'Mettez ce bloc dans un bloc « si ».',
+    ],
+    savoir: [
+      'L\'appui est reconnu parce qu\'il fait tomber l\'axe X **sous 250** : pousser le manche tout à gauche peut donner le même résultat.',
+    ],
+    legende: 'Un cœur s\'affiche quand on appuie sur le manche du joystick.',
+  },
+  {
+    t: 'grove_potentiometre',
+    titre: 'potentiomètre sur … en …',
+    sert: 'Renvoie la position du bouton du **potentiomètre Grove** (bouton que l\'on tourne).',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la broche du module : **P0, P1 ou P2** (les entrées analogiques).',
+      'Choisissez l\'unité : la **valeur brute** de 0 à 1023, l\'**angle** de 0 à 300° (la course du bouton) ou le **pourcentage** de 0 à 100 %.',
+    ],
+    savoir: [
+      'Seules les broches **P0, P1 et P2** savent lire une valeur entre 0 et 1023.',
+      'Dans le simulateur, tournez le bouton dessiné dans le montage, ou le curseur « Potentiomètre » du tableau « Périphériques ».',
+    ],
+    legende: 'L\'angle du potentiomètre branché sur P0 s\'affiche sur la matrice de LED, puis la mesure recommence.',
+  },
+  {
+    t: 'grove_bouton_appuye',
+    titre: 'bouton poussoir sur … appuyé',
+    sert: 'Renvoie **vrai** tant que le bouton poussoir Grove est enfoncé, **faux** sinon.',
+    valeur: 'logique',
+    util: [
+      'Choisissez la broche du bouton.',
+      'Mettez ce bloc dans un bloc « si », dans le bloc « répéter indéfiniment ».',
+    ],
+    savoir: [
+      'Pour réagir **une fois par appui**, utilisez plutôt le bloc « lorsque le bouton poussoir sur … est appuyé ».',
+      'Dans le simulateur, maintenez le clic sur le bouton dessiné dans le montage.',
+    ],
+    legende: 'Un cœur s\'affiche tant que le bouton poussoir (P0) est enfoncé.',
+  },
+  {
+    t: 'grove_bouton_lorsque',
+    titre: 'lorsque le bouton poussoir sur … est appuyé',
+    sert: 'Exécute les blocs placés à l\'intérieur **à chaque appui** sur le bouton poussoir Grove.',
+    util: [
+      'Choisissez la broche du bouton.',
+      'Posez ce bloc seul dans l\'espace de travail : il ne s\'accroche à aucun autre bloc.',
+    ],
+    savoir: [
+      'Un appui ne déclenche le bloc **qu\'une fois**, même si le bouton reste enfoncé.',
+      'Le bouton est surveillé à chaque tour de la boucle principale du programme.',
+      'Dans le simulateur, cliquez sur le bouton dessiné dans le montage.',
+    ],
+    legende: 'Chaque appui sur le bouton poussoir (P0) ajoute 1 au compteur, qui s\'affiche.',
+  },
+  {
+    t: 'grove_lumiere',
+    titre: 'luminosité sur … en …',
+    sert: 'Renvoie la **lumière** reçue par le capteur de lumière Grove : plus il y a de lumière, plus la valeur est grande.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la broche du capteur : **P0, P1 ou P2** (entrées analogiques).',
+      'Choisissez l\'unité : la **valeur** de 0 à 1023, ou le **pourcentage** de 0 à 100 %.',
+    ],
+    savoir: [
+      'C\'est une mesure **relative** : elle sert à comparer (plus clair, plus sombre), pas à mesurer la lumière en lux.',
+      'Dans le simulateur, réglez la lumière avec le curseur « Lumière » du tableau « Périphériques ».',
+    ],
+    legende: 'La lumière mesurée sur P1, en pourcentage, s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_pir',
+    titre: 'mouvement détecté sur …',
+    sert: 'Renvoie **vrai** quand le **détecteur de mouvement Grove** (capteur PIR) voit bouger une personne ou un animal devant lui, **faux** sinon.',
+    valeur: 'logique',
+    util: [
+      'Choisissez la broche où le détecteur est branché.',
+      'Mettez ce bloc directement dans un bloc « si ».',
+    ],
+    savoir: [
+      'Il sent la **chaleur d\'un corps qui bouge** : un objet froid qui bouge ne le déclenche pas.',
+      'Après un mouvement, il reste à **vrai** quelques secondes.',
+      'Dans le simulateur, cliquez sur la lentille blanche du détecteur dans le montage, ou cochez « mouvement détecté » dans le tableau « Périphériques ».',
+    ],
+    legende: 'Le buzzer branché sur P1 bipe quand le détecteur de mouvement branché sur P0 voit bouger.',
+  },
+  {
+    t: 'grove_buzzer_etat',
+    titre: 'buzzer sur … …',
+    sert: 'Fait **sonner** le buzzer Grove (**marche**) ou le fait **taire** (**arrêt**).',
+    util: [
+      'Choisissez la broche du buzzer, puis **marche** ou **arrêt**.',
+    ],
+    savoir: [
+      'En marche, le buzzer **sonne sans s\'arrêter** jusqu\'au bloc « buzzer sur … arrêt ».',
+      'Le buzzer Grove fait toujours le **même son** : pour jouer des notes, il faut un haut-parleur (blocs de la catégorie « Actionneurs (Audio) »).',
+    ],
+    legende: 'Le buzzer branché sur P0 sonne une seconde, se tait une seconde, et ainsi de suite.',
+  },
+  {
+    t: 'grove_buzzer_bip',
+    titre: 'bip du buzzer sur … pendant … ms',
+    sert: 'Fait **sonner** le buzzer Grove pendant la **durée** choisie, puis l\'arrête.',
+    util: [
+      'Choisissez la broche du buzzer, puis écrivez la durée en **millisecondes** (1000 ms = 1 seconde).',
+    ],
+    savoir: [
+      'Le programme **attend la fin du bip** avant de passer au bloc suivant.',
+    ],
+    legende: 'Le buzzer branché sur P1 bipe quand le détecteur de mouvement branché sur P0 voit bouger.',
+  },
+  {
+    t: 'grove_mp3_ordre',
+    titre: 'lecteur MP3 sur … : Lecture / Pause, Stop, Suivant…',
+    sert: 'Commande le **lecteur MP3 Grove (v3.0)** : mettre en pause ou relancer, arrêter, passer au morceau suivant ou précédent, monter ou baisser le volume.',
+    util: [
+      '« Lecture / Pause » est une **bascule** : le même ordre met en pause si ça joue, et relance si c\'est en pause.',
+      '« Volume + » et « Volume − » changent le volume de 2 crans (sur 31).',
+    ],
+    savoir: [
+      'Avec un bouton, utilisez le bloc « lorsque le bouton … est appuyé » : l\'ordre part une seule fois par appui. Dans « répéter indéfiniment », il partirait plusieurs fois pendant l\'appui.',
+      'Le volume de départ supposé est 20 : réglez-le d\'abord avec le bloc « régler le volume à … » pour que « Volume + » et « Volume − » partent de la bonne valeur.',
+      'Il faut au moins 0,1 seconde entre deux ordres : le bloc attend tout seul si besoin.',
+    ],
+    legende: 'La piste 1 démarre au lancement. Le bouton A met en pause ou relance, le bouton B passe au morceau suivant.',
+    exemple: [START(B('grove_mp3_piste', { PORT: 'pin1, pin15' }, { PISTE: N(1) })),
+              QUAND('lorsque_bouton', { BOUTON: 'a' }, B('grove_mp3_ordre', { PORT: 'pin1, pin15', ORDRE: 'lecture_pause' })),
+              QUAND('lorsque_bouton', { BOUTON: 'b' }, B('grove_mp3_ordre', { PORT: 'pin1, pin15', ORDRE: 'suivant' }))],
+  },
+  {
+    t: 'grove_mp3_piste',
+    titre: 'lecteur MP3 sur … : jouer la piste n° …',
+    sert: 'Fait jouer au **lecteur MP3 Grove (v3.0)** un morceau de sa carte microSD : la piste 1 est le premier fichier MP3 copié sur la carte, la piste 2 le deuxième, etc.',
+    util: [
+      'Copiez les fichiers MP3 **directement à la racine** de la carte microSD (pas dans un dossier), dans l\'ordre voulu. Glissez la carte au dos du module.',
+      'Branchez le module sur un port Grove de la carte (P0/P14, P1/P15 ou P2/P16) et choisissez ce port dans le bloc. Branchez un haut-parleur (prise SPK) ou un casque (prise PHONE).',
+    ],
+    savoir: [
+      'Le numéro suit l\'**ordre de copie** des fichiers sur la carte, pas leur nom : copiez-les un par un, dans l\'ordre.',
+      'La carte doit être formatée en **FAT16 ou FAT32** (32 Go au plus).',
+      'Pendant l\'envoi d\'un ordre (quelques millisecondes), la liaison USB est prêtée au module : la console continue de fonctionner, mais le module ne peut pas renvoyer d\'information (piste en cours, volume).',
+      'Dans le simulateur, les pistes **1 à 6** sont six courtes mélodies libres de droits (Au clair de la lune, Frère Jacques, Ode à la joie…) : on les entend, et le panneau « Périphériques » montre la piste, son titre, l\'état (lecture, pause, arrêt), le volume et le mode.',
+    ],
+    legende: 'Au démarrage, le volume est réglé à 20, puis la piste 1 de la carte microSD est jouée.',
+    exemple: [START(B('grove_mp3_volume', { PORT: 'pin1, pin15' }, { VOLUME: N(20) }),
+                    B('grove_mp3_piste', { PORT: 'pin1, pin15' }, { PISTE: N(1) }))],
+  },
+  {
+    t: 'grove_mp3_volume',
+    titre: 'lecteur MP3 sur … : régler le volume à … (0 à 31)',
+    sert: 'Règle le **volume** du lecteur MP3 Grove (v3.0), de **0** (muet) à **31** (le plus fort).',
+    util: [
+      'Placez-le dans « au démarrage », avant de jouer une piste, pour partir d\'un volume connu.',
+      'Accrochez un nombre, ou une valeur qui change : par exemple un potentiomètre transformé en nombre de 0 à 31.',
+    ],
+    savoir: [
+      'Une valeur plus petite que 0 devient 0, une valeur plus grande que 31 devient 31.',
+    ],
+    legende: 'Le volume est réglé à 10, la piste 2 est jouée, puis le volume monte à 25 au bout de 5 secondes.',
+    exemple: [START(B('grove_mp3_volume', { PORT: 'pin1, pin15' }, { VOLUME: N(10) }),
+                    B('grove_mp3_piste', { PORT: 'pin1, pin15' }, { PISTE: N(2) }), ATT(5),
+                    B('grove_mp3_volume', { PORT: 'pin1, pin15' }, { VOLUME: N(25) }))],
+  },
+  {
+    t: 'grove_mp3_mode',
+    titre: 'lecteur MP3 sur … : mode de lecture …',
+    sert: 'Choisit ce que fait le lecteur MP3 Grove (v3.0) **à la fin d\'une piste** : s\'arrêter (**une fois**), **répéter la piste**, **tout répéter** (toutes les pistes en boucle) ou jouer les pistes au hasard (**aléatoire**).',
+    util: [
+      'Placez-le dans « au démarrage », avant de jouer une piste.',
+    ],
+    savoir: [
+      '« tout répéter » est pratique pour une musique de fond ; « répéter la piste » pour un son d\'alarme qui tourne en boucle.',
+    ],
+    legende: 'Au démarrage, le lecteur passe en « tout répéter », puis joue la piste 1 : toutes les pistes s\'enchaînent sans fin.',
+    exemple: [START(B('grove_mp3_mode', { PORT: 'pin1, pin15', MODE: '2' }),
+                    B('grove_mp3_piste', { PORT: 'pin1, pin15' }, { PISTE: N(1) }))],
+  },
+  {
+    t: 'grove_relais',
+    titre: 'relais sur … …',
+    sert: 'Commande le **relais Grove** : un interrupteur commandé par la carte, qui allume ou éteint un **autre circuit** (lampe, moteur, pompe…).',
+    util: [
+      'Choisissez la broche du relais.',
+      'Choisissez **fermé (marche)** pour faire fonctionner l\'appareil, **ouvert (arrêt)** pour l\'arrêter.',
+    ],
+    savoir: [
+      'Le relais reste dans son état jusqu\'au prochain bloc qui le commande.',
+      'L\'appareil commandé a **sa propre alimentation**, séparée de la carte : le relais ne fait que fermer ou ouvrir son circuit. Ne branchez jamais le secteur sans l\'aide d\'un adulte qualifié.',
+      'Dans le simulateur, le contact dessiné se ferme ou s\'ouvre.',
+    ],
+    legende: 'Le relais branché sur P0 allume la lampe deux secondes, puis l\'éteint deux secondes, sans fin.',
+  },
+  {
+    t: 'grove_oled_init',
+    titre: 'initialiser l\'écran OLED 0,96"',
+    sert: 'Prépare le petit **écran OLED Grove** de 0,96 pouce : 8 lignes de 21 caractères.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », avant les autres blocs de l\'écran.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : L\'écran se branche sur un port **I2C** ; il est préparé tout seul à sa première utilisation.',
+    ],
+    legende: 'L\'écran OLED affiche deux lignes, attend deux secondes, puis s\'efface.',
+  },
+  {
+    t: 'grove_oled_texte',
+    titre: 'OLED : afficher … en colonne … ligne …',
+    sert: 'Écrit un **texte** ou un **nombre** sur l\'écran OLED, à partir de la position choisie.',
+    util: [
+      'Écrivez le texte, ou mettez-y un bloc qui renvoie une valeur.',
+      'Choisissez la **colonne**, de **0 à 20**, et la **ligne**, de **0 à 7** (0 = en haut).',
+    ],
+    savoir: [
+      'Ce qui dépasse la fin de la ligne est **coupé**.',
+      'Les lettres accentuées sont remplacées par la lettre simple (é devient e) ; les autres signes inconnus deviennent « ? ».',
+      'Le nouveau texte s\'écrit par-dessus l\'ancien : effacez d\'abord, ou complétez avec des espaces.',
+    ],
+    legende: 'L\'écran OLED affiche deux lignes, attend deux secondes, puis s\'efface.',
+  },
+  {
+    t: 'grove_oled_effacer',
+    titre: 'OLED : effacer l\'écran',
+    sert: '**Efface tout** l\'écran OLED.',
+    util: [
+      'Placez-le avant d\'écrire un nouveau texte, pour ne pas garder de restes de l\'ancien.',
+    ],
+    savoir: [
+      'L\'effacement prend un court instant : évitez de le répéter à chaque tour d\'une boucle rapide.',
+    ],
+    legende: 'L\'écran OLED affiche deux lignes, attend deux secondes, puis s\'efface.',
+  },
+  {
+    t: 'grove_barre_niveau',
+    titre: 'barre de LED sur … niveau … (0 à 10)',
+    sert: 'Allume les LED de la **barre de LED Grove** de la première jusqu\'au **niveau** choisi, de **0** (toutes éteintes) à **10** (toutes allumées), comme une jauge.',
+    util: [
+      'Choisissez le **port Grove** où la barre est branchée (P0 / P14, P1 / P15…).',
+      'Mettez dans la case un nombre, ou une mesure ramenée entre 0 et 10 (par exemple la lumière divisée par 100).',
+    ],
+    savoir: [
+      'La barre occupe **deux broches** : celles du port choisi.',
+      'Elle compte 10 LED : 8 vertes, 1 orange et 1 rouge.',
+      'Un nombre à virgule est arrondi à l\'entier inférieur ; au-delà de 10, toutes les LED sont allumées.',
+    ],
+    legende: 'La barre de LED (port P0 / P14) montre la lumière mesurée sur P1 : plus il y a de lumière, plus il y a de LED allumées.',
+  },
+  {
+    t: 'grove_barre_led',
+    titre: 'barre de LED sur … LED n° … …',
+    sert: 'Allume ou éteint **une seule LED** de la barre de LED Grove, sans toucher aux autres.',
+    util: [
+      'Choisissez le port de la barre, puis écrivez le numéro de la LED, de **1 à 10**.',
+      'Choisissez **allumée** ou **éteinte**.',
+    ],
+    savoir: [
+      'Un numéro en dehors de 1 à 10 ne fait rien.',
+      'La barre occupe **deux broches** : celles du port choisi.',
+    ],
+    legende: 'Les LED de la barre s\'allument l\'une après l\'autre, comme un chenillard.',
+  },
+  {
+    t: 'grove_bmp280',
+    titre: 'BMP280 : …',
+    sert: 'Renvoie la **pression de l\'air** (en hPa), la **température** (en °C) ou l\'**altitude** estimée (en m) mesurées par le capteur Grove BMP280.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **pression (hPa)**, **température (°C)** ou **altitude (m)**.',
+    ],
+    savoir: [
+      'Au niveau de la mer, la pression de l\'air est d\'environ **1013 hPa** ; elle baisse quand on monte.',
+      'L\'altitude est **calculée** à partir de la pression, en prenant 1013,25 hPa au niveau de la mer : elle varie aussi avec la météo.',
+      'Le capteur se branche sur un port **I2C**. ' + 'Dans le simulateur, réglez les valeurs avec les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'La pression de l\'air mesurée par le BMP280 s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_sgp30',
+    titre: 'qualité de l\'air SGP30 : …',
+    sert: 'Renvoie une mesure de la **qualité de l\'air** faite par le capteur Grove SGP30 : l\'**eCO₂** (en ppm) ou les **COV totaux** (en ppb).',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **eCO₂ (ppm)** ou **COV totaux (ppb)**.',
+    ],
+    savoir: [
+      'Les **COV** sont des composés organiques volatils (solvants, parfums, colles…) ; l\'**eCO₂** est une estimation du CO₂ calculée par le capteur, pas une vraie mesure de CO₂.',
+      'Pendant les **15 premières secondes**, le capteur chauffe : il renvoie 400 ppm et 0 ppb.',
+      'Le capteur se branche sur un port **I2C**. ' + 'Dans le simulateur, réglez les valeurs avec les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'Un visage triste s\'affiche quand les COV dépassent 500 ppb, un visage content sinon.',
+  },
+  {
+    t: 'grove_rtc_regler',
+    titre: 'régler l\'horloge au jour … mois … année … à … h … min … s',
+    sert: 'Met l\'**horloge temps réel** Grove (DS1307 ou DS3231) à la date et à l\'heure indiquées.',
+    util: [
+      'Écrivez la date (jour, mois, année) et l\'heure (heures de 0 à 23, minutes, secondes).',
+      'Placez ce bloc dans le bloc « au démarrage », téléversez le programme **une fois**, puis **retirez le bloc** et téléversez à nouveau.',
+    ],
+    savoir: [
+      'La **pile** du module garde l\'heure, même carte débranchée : si le bloc reste dans le programme, l\'horloge est remise à la même heure à chaque démarrage.',
+      'Le module se branche sur un port **I2C**.',
+      'Dans le simulateur, l\'horloge suit l\'heure de l\'ordinateur, décalée de ce que le programme a réglé.',
+    ],
+    legende: 'L\'horloge est réglée une fois au démarrage, puis l\'heure défile toutes les 5 secondes.',
+  },
+  {
+    t: 'grove_rtc_lire',
+    titre: 'horloge : …',
+    sert: 'Renvoie un élément de la date ou de l\'heure de l\'horloge temps réel : l\'**heure** (0 à 23), la **minute**, la **seconde**, le **jour**, le **mois** ou l\'**année**.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez l\'élément à lire.',
+      'Comparez-le à un nombre dans un bloc « si » pour déclencher une action à une heure précise.',
+    ],
+    savoir: [
+      'Pour réagir à une heure précise (un réveil), testez **l\'heure et la minute** ensemble avec le bloc « et ».',
+      'L\'horloge doit d\'abord avoir été réglée avec le bloc « régler l\'horloge au … ».',
+    ],
+    legende: 'Le buzzer branché sur P0 sonne à 7 h 30.',
+  },
+  {
+    t: 'grove_rtc_texte',
+    titre: 'horloge : heure en texte (hh:mm:ss)',
+    sert: 'Renvoie l\'**heure** de l\'horloge temps réel sous forme de **texte** « hh:mm:ss », par exemple « 08:05:30 ».',
+    valeur: 'texte',
+    util: [
+      'Affichez le texte sur la matrice de LED (bloc « faire défiler ») ou sur un écran (LCD, OLED…).',
+    ],
+    savoir: [
+      'Les nombres plus petits que 10 sont écrits avec un **0 devant** : 8 h 5 devient « 08:05 ».',
+    ],
+    legende: 'L\'horloge est réglée une fois au démarrage, puis l\'heure défile toutes les 5 secondes.',
+  },
+  {
+    t: 'grove_pca_init',
+    titre: 'initialiser le pilote 16 servos à l\'adresse …',
+    sert: 'Prépare le **pilote 16 servos** (PCA9685), qui commande jusqu\'à 16 servomoteurs.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+      'Choisissez l\'adresse : **0x7F** pour le module Grove, **0x40** pour la plupart des autres cartes PCA9685.',
+    ],
+    savoir: [
+      'Avec le module Grove (adresse 0x7F), ce bloc est **facultatif** ; avec l\'adresse 0x40, il est **indispensable**.',
+      'Le pilote 16 servos (PCA9685) se branche sur un port **I2C** ; les servomoteurs se branchent sur ses **voies 0 à 15**.',
+    ],
+    legende: 'Le servomoteur branché sur la voie 0 du pilote 16 servos va de 0 à 180°, puis revient, sans fin.',
+  },
+  {
+    t: 'grove_pca_angle',
+    titre: 'pilote 16 servos : servo n° … à … °',
+    sert: 'Place le **servomoteur** branché sur une voie du pilote 16 servos à l\'angle choisi.',
+    util: [
+      'Écrivez le numéro de la voie, de **0 à 15**, puis l\'angle, de **0 à 180°**.',
+    ],
+    savoir: [
+      'Un numéro de voie ou un angle hors limites est ramené à la limite la plus proche.',
+      'Le programme **n\'attend pas** que le servomoteur soit arrivé : ajoutez un bloc « attendre ».',
+      'Dans le simulateur, le servomoteur apparaît dans le montage sous le nom S0 à S15.',
+    ],
+    legende: 'Le servomoteur branché sur la voie 0 du pilote 16 servos va de 0 à 180°, puis revient, sans fin.',
+  },
+  {
+    t: 'grove_pca_continu',
+    titre: 'pilote 16 servos : servo continu n° … à … %',
+    sert: 'Fait tourner le **servomoteur à rotation continue** branché sur une voie du pilote 16 servos, à la vitesse choisie.',
+    util: [
+      'Écrivez le numéro de la voie, de **0 à 15**, puis la vitesse, de **−100 à 100 %** : un nombre négatif fait tourner dans l\'autre sens, **0** arrête.',
+    ],
+    savoir: [
+      'Si le servomoteur tourne encore doucement à 0 %, c\'est qu\'il a besoin d\'un réglage : essayez une petite valeur (1 ou −1, par exemple).',
+      'Le servomoteur continue de tourner jusqu\'au prochain bloc qui le commande.',
+    ],
+    legende: 'Le servomoteur continu de la voie 1 tourne deux secondes dans un sens, puis deux secondes dans l\'autre.',
+  },
+  {
+    t: 'grove_gestes_init',
+    titre: 'initialiser le capteur de gestes',
+    sert: 'Prépare le **capteur de gestes** Grove (PAJ7620), qui reconnaît les mouvements de la main devant lui.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : le capteur est préparé tout seul à sa première lecture.',
+      'Le capteur de gestes se branche sur un port **I2C**.',
+    ],
+    legende: 'Le capteur de gestes est préparé, puis le dernier geste détecté s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_gestes_lire',
+    titre: 'geste détecté',
+    sert: 'Renvoie le **nom du dernier geste** détecté (« haut », « gauche », « vague »…), ou un texte vide si aucun geste n\'a été fait depuis la lecture précédente.',
+    valeur: 'texte',
+    util: [
+      'Affichez le résultat, ou rangez-le dans une variable pour le comparer ensuite.',
+    ],
+    savoir: [
+      'Chaque lecture **consomme** le geste : il n\'est donné qu\'une fois. Pour tester plusieurs gestes, rangez d\'abord le résultat du bloc « geste détecté » dans une variable.',
+      'Les noms sont écrits sans accents : « arriere ».',
+    ],
+    legende: 'Le capteur de gestes est préparé, puis le dernier geste détecté s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_gestes_est',
+    titre: 'le geste détecté est …',
+    sert: 'Renvoie **vrai** quand le capteur de gestes vient de détecter le **geste choisi** : vers le haut, le bas, la gauche, la droite, l\'avant, l\'arrière, une rotation dans un sens ou dans l\'autre, ou une vague.',
+    valeur: 'logique',
+    util: [
+      'Choisissez le geste, puis mettez ce bloc dans un bloc « si ».',
+    ],
+    savoir: [
+      'Chaque lecture **consomme** le geste : il n\'est donné qu\'une fois. Pour tester plusieurs gestes, rangez d\'abord le résultat du bloc « geste détecté » dans une variable.',
+      'Passez la main à quelques centimètres du capteur, d\'un mouvement franc.',
+      'Dans le simulateur, choisissez le geste en cliquant sur le capteur dessiné dans le montage.',
+    ],
+    legende: 'Un visage heureux s\'affiche quand le capteur détecte un geste vers le haut.',
+  },
+  {
+    t: 'grove_th_init',
+    titre: 'initialiser le capteur température & humidité',
+    sert: 'Prépare le **capteur de température et d\'humidité** Grove I2C (puce AHT20, aussi vendue sous le nom DHT20).',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : le capteur est préparé tout seul à sa première mesure.',
+      'Le capteur se branche sur un port **I2C**.',
+    ],
+    legende: 'Le capteur est préparé, puis l\'humidité (en %) s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_th_mesure',
+    titre: 'capteur T&H : …',
+    sert: 'Renvoie la **température** (en °C ou en °F) ou l\'**humidité** de l\'air (en %) mesurée par le capteur de température et d\'humidité Grove I2C.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **température (°C)**, **température (°F)** ou **humidité (%)**.',
+    ],
+    savoir: [
+      'Le résultat peut être un nombre à virgule.',
+      'Dans le simulateur, réglez les valeurs avec les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'La température mesurée par le capteur s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_lcd_init',
+    titre: 'initialiser l\'écran LCD 16x2',
+    sert: 'Prépare l\'**écran LCD Grove 16x2** : 2 lignes de 16 caractères.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », avant les autres blocs de l\'écran.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : L\'écran se branche sur un port **I2C** ; il est préparé tout seul à sa première utilisation.',
+      'Le rétroéclairage de cet écran est **toujours allumé** ; il ne se commande pas.',
+    ],
+    legende: 'L\'écran LCD est préparé, puis « Bonjour » s\'écrit sur la première ligne et « micro:bit » sur la seconde.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcd_init'),
+      B('grove_lcd_texte', null, { TEXTE: T('Bonjour'), X: N(0), Y: N(0) }),
+      B('grove_lcd_texte', null, { TEXTE: T('Galaxia'), X: N(0), Y: N(1) })) })],
+  },
+  {
+    t: 'grove_lcd_texte',
+    titre: 'LCD : afficher … en x … y …',
+    sert: 'Écrit un **texte** ou un **nombre** sur l\'écran LCD 16x2, à partir de la position choisie.',
+    util: [
+      'Écrivez le texte, ou mettez-y un bloc qui renvoie une valeur.',
+      'Choisissez la position : **x** de **0 à 15** (colonne), **y** **0** (ligne du haut) ou **1** (ligne du bas).',
+    ],
+    savoir: [
+      'Ce qui dépasse la fin de la ligne est **coupé**.',
+      'Le nouveau texte s\'écrit **par-dessus** l\'ancien sans l\'effacer : un texte plus court laisse la fin de l\'ancien. Effacez d\'abord, ou complétez avec des espaces.',
+      'Évitez les **lettres accentuées** : l\'écran ne les connaît pas et affiche un autre signe à la place.',
+    ],
+    legende: '« Bonjour » s\'affiche en haut à gauche pendant deux secondes, puis l\'écran s\'efface.',
+  },
+  {
+    t: 'grove_lcd_effacer',
+    titre: 'LCD : effacer',
+    sert: '**Efface tout le texte** de l\'écran LCD 16x2.',
+    util: [
+      'Placez-le avant d\'écrire un nouveau texte, pour ne pas garder de restes de l\'ancien.',
+    ],
+    savoir: [
+      'Le rétroéclairage reste allumé.',
+    ],
+    legende: '« Bonjour » s\'affiche en haut à gauche pendant deux secondes, puis l\'écran s\'efface.',
+  },
+  {
+    t: 'grove_lcd_alimenter',
+    titre: 'LCD : … l\'affichage',
+    sert: '**Masque** ou **fait réapparaître** les caractères de l\'écran LCD 16x2, sans les effacer.',
+    util: [
+      'Choisissez **éteindre** pour masquer le texte, **allumer** pour le faire réapparaître.',
+    ],
+    savoir: [
+      'Le texte est **gardé** : il revient tel quel avec « allumer ».',
+      'Le rétroéclairage de cet écran reste allumé : il ne se commande pas.',
+    ],
+    legende: '« Bonjour » s\'écrit au démarrage, puis le texte clignote : une seconde visible, une seconde masqué.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcd_texte', null, { TEXTE: T('Bonjour'), X: N(0), Y: N(0) })) }),
+      B('boucle_infinie', null, { DO: S(B('grove_lcd_alimenter', { ETAT: 'eteindre' }), ATT(1),
+        B('grove_lcd_alimenter', { ETAT: 'allumer' }), ATT(1)) })],
+  },
+  {
+    t: 'grove_lcdrgb_init',
+    titre: 'initialiser l\'écran LCD RGB (V4.0)',
+    sert: 'Prépare l\'**écran LCD RGB Grove** (version 4.0) : 2 lignes de 16 caractères, avec un fond lumineux dont on choisit la couleur.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage », avant les autres blocs de l\'écran.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : L\'écran se branche sur un port **I2C** ; il est préparé tout seul à sa première utilisation. Le fond s\'allume alors en **blanc**.',
+      'D\'après la documentation de ce module, il a besoin d\'une alimentation **5 V**.',
+    ],
+    legende: 'L\'écran LCD RGB est préparé, puis « Bonjour » s\'écrit sur la première ligne.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcdrgb_init'),
+      B('grove_lcdrgb_texte', null, { TEXTE: T('Bonjour'), X: N(0), Y: N(0) })) })],
+  },
+  {
+    t: 'grove_lcdrgb_texte',
+    titre: 'LCD RGB : afficher … en x … y …',
+    sert: 'Écrit un **texte** ou un **nombre** sur l\'écran LCD RGB, à partir de la position choisie.',
+    util: [
+      'Écrivez le texte, ou mettez-y un bloc qui renvoie une valeur.',
+      'Choisissez la position : **x** de **0 à 15** (colonne), **y** **0** (ligne du haut) ou **1** (ligne du bas).',
+    ],
+    savoir: [
+      'Ce qui dépasse la fin de la ligne est **coupé**.',
+      'Le nouveau texte s\'écrit **par-dessus** l\'ancien sans l\'effacer : effacez d\'abord, ou complétez avec des espaces.',
+      'Évitez les **lettres accentuées** : l\'écran ne les connaît pas et affiche un autre signe à la place.',
+    ],
+    legende: 'Le fond passe au bleu, « Bonjour » s\'affiche, puis le rétroéclairage s\'éteint deux secondes plus tard.',
+  },
+  {
+    t: 'grove_lcdrgb_effacer',
+    titre: 'LCD RGB : effacer',
+    sert: '**Efface tout le texte** de l\'écran LCD RGB.',
+    util: [
+      'Placez-le avant d\'écrire un nouveau texte, pour ne pas garder de restes de l\'ancien.',
+    ],
+    savoir: [
+      'La couleur du fond ne change pas.',
+    ],
+    legende: '« Bonjour » s\'affiche deux secondes, puis l\'écran s\'efface.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcdrgb_texte', null, { TEXTE: T('Bonjour'), X: N(0), Y: N(0) }), ATT(2),
+      B('grove_lcdrgb_effacer')) })],
+  },
+  {
+    t: 'grove_lcdrgb_alimenter',
+    titre: 'LCD RGB : … l\'affichage',
+    sert: '**Masque** ou **fait réapparaître** les caractères de l\'écran LCD RGB, sans les effacer.',
+    util: [
+      'Choisissez **éteindre** pour masquer le texte, **allumer** pour le faire réapparaître.',
+    ],
+    savoir: [
+      'Le texte est **gardé** : il revient tel quel avec « allumer ».',
+      'Le fond lumineux se commande à part, avec le bloc « LCD RGB : … le rétroéclairage ».',
+    ],
+    legende: '« Bonjour » s\'écrit au démarrage, puis le texte clignote : une seconde visible, une seconde masqué.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcdrgb_texte', null, { TEXTE: T('Bonjour'), X: N(0), Y: N(0) })) }),
+      B('boucle_infinie', null, { DO: S(B('grove_lcdrgb_alimenter', { ETAT: 'eteindre' }), ATT(1),
+        B('grove_lcdrgb_alimenter', { ETAT: 'allumer' }), ATT(1)) })],
+  },
+  {
+    t: 'grove_lcdrgb_fond_couleur',
+    titre: 'LCD RGB : rétroéclairage …',
+    sert: 'Choisit la **couleur du fond** lumineux de l\'écran LCD RGB dans une liste.',
+    util: [
+      'Choisissez la couleur dans la liste du bloc.',
+    ],
+    savoir: [
+      'La couleur **noir** éteint le fond.',
+      'Pour composer votre propre couleur, utilisez le bloc « LCD RGB : rétroéclairage rouge … vert … bleu … ».',
+    ],
+    legende: 'Le fond passe au bleu, « Bonjour » s\'affiche, puis le rétroéclairage s\'éteint deux secondes plus tard.',
+  },
+  {
+    t: 'grove_lcdrgb_fond_rvb',
+    titre: 'LCD RGB : rétroéclairage rouge … vert … bleu …',
+    sert: 'Règle la **couleur du fond** de l\'écran LCD RGB en mélangeant du **rouge**, du **vert** et du **bleu**.',
+    util: [
+      'Écrivez la quantité de chaque couleur, de **0 à 255** (0, 0, 0 = fond éteint ; 255, 255, 255 = blanc).',
+    ],
+    savoir: [
+      'Une valeur hors de 0 à 255 est ramenée à 0 ou à 255.',
+      'Si le rétroéclairage est éteint, la couleur est gardée et apparaît au prochain « allumer le rétroéclairage ».',
+    ],
+    legende: 'Le fond prend une couleur orange (rouge 255, vert 128, bleu 0), puis « Orange » s\'affiche.',
+    exemple: [B('au_demarrage', null, { DO: S(B('grove_lcdrgb_fond_rvb', null, { R: N(255), V: N(128), B: N(0) }),
+      B('grove_lcdrgb_texte', null, { TEXTE: T('Orange'), X: N(0), Y: N(0) })) })],
+  },
+  {
+    t: 'grove_lcdrgb_retro',
+    titre: 'LCD RGB : … le rétroéclairage',
+    sert: '**Éteint** ou **rallume** le fond lumineux de l\'écran LCD RGB.',
+    util: [
+      'Choisissez **éteindre** ou **allumer**.',
+    ],
+    savoir: [
+      '« Allumer » rétablit la **dernière couleur** choisie.',
+      'Le texte reste écrit, mais il est difficile à lire sans fond lumineux.',
+    ],
+    legende: 'Le fond passe au bleu, « Bonjour » s\'affiche, puis le rétroéclairage s\'éteint deux secondes plus tard.',
+  },
+  {
+    t: 'grove_couleur_init',
+    titre: 'initialiser le capteur de couleur',
+    sert: 'Prépare le **capteur de couleur** Grove (VEML6040), qui mesure la quantité de rouge, de vert, de bleu et de lumière blanche.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : le capteur est préparé tout seul à sa première mesure.',
+      'Le capteur se branche sur un port **I2C**.',
+    ],
+    legende: 'Le capteur de couleur est préparé, puis l\'intensité de rouge mesurée s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_couleur_lire',
+    titre: 'capteur de couleur : canal …',
+    sert: 'Renvoie la quantité de **rouge**, de **vert**, de **bleu** ou de lumière **blanche** reçue par le capteur de couleur.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez le canal.',
+      'Pour reconnaître une couleur, comparez les canaux entre eux : par exemple, l\'objet est plutôt rouge si le rouge est plus grand que le vert et le bleu.',
+    ],
+    savoir: [
+      'Ce sont des **valeurs brutes** (de 0 à 65535) : elles dépendent beaucoup de l\'éclairage et de la distance de l\'objet.',
+      'Placez l\'objet tout près du capteur, toujours à la même distance.',
+    ],
+    legende: 'Le capteur de couleur est préparé, puis l\'intensité de rouge mesurée s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_moteur_vitesse',
+    titre: 'moteur canal … vitesse …',
+    sert: 'Fait tourner le moteur branché sur le canal **1** ou **2** du **pilote de moteurs Grove**, à la vitesse choisie.',
+    util: [
+      'Choisissez le canal du moteur.',
+      'Écrivez la vitesse, de **−63 à 63** : un nombre **négatif** fait tourner dans l\'autre sens, **0** arrête.',
+    ],
+    savoir: [
+      'Le pilote de moteurs Grove (DRV8830) se branche sur un port **I2C** et commande **deux moteurs**, sur les canaux 1 et 2.',
+      'Le moteur **continue de tourner** jusqu\'à un autre ordre : pensez au bloc « arrêter le moteur canal … ».',
+      'Une vitesse hors de −63 à 63 est ramenée à la limite la plus proche.',
+    ],
+    legende: 'Le moteur du canal 1 tourne à la vitesse 50 pendant deux secondes, puis s\'arrête.',
+  },
+  {
+    t: 'grove_moteur_action',
+    titre: '… le moteur canal …',
+    sert: '**Arrête** ou **freine** le moteur du canal choisi du pilote de moteurs Grove, ou **efface son défaut** après une surcharge.',
+    util: [
+      'Choisissez l\'action, puis le canal (1 ou 2).',
+    ],
+    savoir: [
+      '**Arrêter** laisse le moteur ralentir tout seul ; **freiner** l\'arrête plus vite.',
+      'Après une surcharge (moteur bloqué, par exemple), le pilote se protège : **effacez le défaut** pour pouvoir redémarrer le moteur. Le bloc « moteur canal … vitesse … » le fait aussi à chaque fois.',
+      'Le pilote de moteurs Grove (DRV8830) se branche sur un port **I2C** et commande **deux moteurs**, sur les canaux 1 et 2.',
+    ],
+    legende: 'Le moteur du canal 1 tourne à la vitesse 50 pendant deux secondes, puis s\'arrête.',
+  },
+  {
+    t: 'grove_moteur_defaut',
+    titre: 'défaut du moteur canal …',
+    sert: 'Renvoie le **code de défaut** du canal choisi du pilote de moteurs Grove : **0** si tout va bien.',
+    valeur: 'nombre',
+    util: [
+      'Comparez le résultat à 0 dans un bloc « si » pour détecter un problème (moteur bloqué, surcharge…).',
+    ],
+    savoir: [
+      'Un autre nombre que 0 signale un défaut : utilisez alors le bloc « effacer le défaut sur le moteur canal … ».',
+      'Le pilote de moteurs Grove (DRV8830) se branche sur un port **I2C** et commande **deux moteurs**, sur les canaux 1 et 2.',
+    ],
+    legende: 'Le code de défaut du canal 1 s\'affiche chaque seconde sur la matrice de LED.',
+  },
+  {
+    t: 'grove_scd30_init',
+    titre: 'initialiser le capteur CO₂ SCD30',
+    sert: 'Prépare le **capteur de CO₂ SCD30**, qui mesure aussi la température et l\'humidité.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : le capteur est préparé tout seul à sa première mesure.',
+      'Le capteur se branche sur un port **I2C**.',
+    ],
+    legende: 'Le capteur est préparé, puis le CO₂ (en ppm) s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_scd30_lire',
+    titre: 'SCD30 : …',
+    sert: 'Renvoie le **CO₂** (en ppm), la **température** (en °C) ou l\'**humidité** (en %) mesurés par le capteur SCD30.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **CO₂ (ppm)**, **température (°C)** ou **humidité (%)**.',
+    ],
+    savoir: [
+      'Le CO₂ se mesure en **ppm** (parties par million) : l\'air extérieur en contient environ 400 ppm ; plus la valeur monte dans une salle, plus il faut aérer.',
+      'Dans le simulateur, réglez les valeurs avec les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'Le CO₂ mesuré par le SCD30 s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_scd41_init',
+    titre: 'initialiser le capteur CO₂ SCD41',
+    sert: 'Prépare le **capteur de CO₂ SCD41**, qui mesure aussi la température et l\'humidité.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : le capteur est préparé tout seul à sa première mesure.',
+      'Le capteur se branche sur un port **I2C**.',
+    ],
+    legende: 'Le capteur est préparé, puis le CO₂ (en ppm) s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_scd41_lire',
+    titre: 'SCD41 : …',
+    sert: 'Renvoie le **CO₂** (en ppm), la **température** (en °C) ou l\'**humidité** (en %) mesurés par le capteur SCD41.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **CO₂ (ppm)**, **température (°C)** ou **humidité (%)**.',
+    ],
+    savoir: [
+      'Le CO₂ se mesure en **ppm** (parties par million) : l\'air extérieur en contient environ 400 ppm ; plus la valeur monte dans une salle, plus il faut aérer.',
+      'Dans le simulateur, réglez les valeurs avec les curseurs du tableau « Périphériques ».',
+    ],
+    legende: 'Le CO₂ mesuré par le SCD41 s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_dht11_definir',
+    titre: 'définir le DHT11 sur …',
+    sert: 'Indique sur quelle broche est branché le capteur de température et d\'humidité **DHT11**.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+      'Choisissez la broche du capteur.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : sans lui, le DHT11 est pris sur la broche **P1**.',
+      'Sur la carte **micro:bit V2**, la lecture du DHT est **expérimentale** : le bloc renvoie **-1** quand la mesure échoue, jamais une valeur fausse. Le capteur de température et d\'humidité I2C (AHT20/DHT20) est plus fiable.',
+    ],
+    legende: 'Le DHT11 est déclaré sur P1, puis la température s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_dht11_mesure',
+    titre: 'DHT11 : …',
+    sert: 'Renvoie la **température** (en °C ou en °F) ou l\'**humidité** (en %) mesurée par le capteur **DHT11**.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **température (°C)**, **température (°F)** ou **humidité (%)**.',
+    ],
+    savoir: [
+      'Le DHT11 donne **une mesure par seconde** au plus : inutile de le lire plus souvent.',
+      'Sur la carte **micro:bit V2**, la lecture du DHT est **expérimentale** : le bloc renvoie **-1** quand la mesure échoue, jamais une valeur fausse. Le capteur de température et d\'humidité I2C (AHT20/DHT20) est plus fiable.',
+    ],
+    legende: 'Le DHT11 est déclaré sur P1, puis la température s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_dht22_definir',
+    titre: 'définir le DHT22 sur …',
+    sert: 'Indique sur quelle broche est branché le capteur de température et d\'humidité **DHT22**.',
+    util: [
+      'Placez ce bloc dans le bloc « au démarrage ».',
+      'Choisissez la broche du capteur.',
+    ],
+    savoir: [
+      'Ce bloc est **facultatif** : sans lui, le DHT22 est pris sur la broche **P1**.',
+      'Sur la carte **micro:bit V2**, la lecture du DHT est **expérimentale** : le bloc renvoie **-1** quand la mesure échoue, jamais une valeur fausse. Le capteur de température et d\'humidité I2C (AHT20/DHT20) est plus fiable.',
+    ],
+    legende: 'Le DHT22 est déclaré sur P1, puis la température s\'affiche chaque seconde.',
+  },
+  {
+    t: 'grove_dht22_mesure',
+    titre: 'DHT22 : …',
+    sert: 'Renvoie la **température** (en °C ou en °F) ou l\'**humidité** (en %) mesurée par le capteur **DHT22**.',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la grandeur : **température (°C)**, **température (°F)** ou **humidité (%)**.',
+    ],
+    savoir: [
+      'Le DHT22 donne **une mesure toutes les 2 secondes** au plus : inutile de le lire plus souvent.',
+      'Sur la carte **micro:bit V2**, la lecture du DHT est **expérimentale** : le bloc renvoie **-1** quand la mesure échoue, jamais une valeur fausse. Le capteur de température et d\'humidité I2C (AHT20/DHT20) est plus fiable.',
+    ],
+    legende: 'Le DHT22 est déclaré sur P1, puis la température s\'affiche chaque seconde.',
+  },

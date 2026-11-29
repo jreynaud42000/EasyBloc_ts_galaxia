@@ -1,4 +1,4 @@
-EasyBloc Galaxia - V0.7
+EasyBloc Galaxia - V0.9
 =======================
 
 Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
@@ -34,6 +34,13 @@ Utiliser
   du montage se passe de carte d'extension (P0, P1, P2 par pinces crocodile).
 - Clic droit sur un bloc > « Expliquer ce bloc » : fiche d'aide avec un
   programme d'exemple à essayer ou à ajouter à son programme.
+- Catégorie Grove (reprise d'EasyBloc micro:bit, 75 blocs) : LED, barre de LED, ruban
+  RGB, afficheur 4 chiffres, écrans LCD, LCD RGB et OLED, buzzer, lecteur MP3, relais,
+  moteurs (DRV8830), 16 servos (PCA9685), ultrasons, joystick, potentiomètre, bouton
+  poussoir, lumière, mouvement, gestes, couleur, horloge RTC, température et humidité
+  (AHT20/DHT20, DHT11, DHT22), pression (BMP280), qualité de l'air (SGP30), CO2 (SCD30,
+  SCD41). Les modules I2C se branchent sur le port Grove 1 (P19/P20, bus partagé) ;
+  le lecteur MP3 et la barre de LED sur le port Grove 2 (P7/P6) ou par pinces.
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
 - Menu Aide : visites guidées (générale, console, transfert sur la carte).

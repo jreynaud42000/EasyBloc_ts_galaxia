@@ -160,7 +160,7 @@
         <button id="tuto-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Visite guidée</button>
         <button id="tuto-console-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Visite guidée Console</button>
         <button id="tuto-transfert-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><rect x="4" y="15" width="16" height="6" rx="1.5"/></svg>Visite guidée Transférer sur la carte</button>
-        <div class="menu-version">Version <span id="copyright-toolbar">Galaxia V0.7</span></div>
+        <div class="menu-version">Version <span id="copyright-toolbar">Galaxia V0.9</span></div>
       </div>
     </div>
     
@@ -445,6 +445,11 @@
           <label>Entrée analogique <input type="range" data-capteur="analogique" min="0" max="4095" value="2048"><output data-sortie="analogique"></output></label>
           <label>Distance ultrasons (cm) <input type="range" data-capteur="distance" min="2" max="400" value="50"><output data-sortie="distance"></output></label>
           <label>Humidité DHT (%) <input type="range" data-capteur="humidite" min="0" max="100" value="45"><output data-sortie="humidite"></output></label>
+          <label>Joystick X <input type="range" data-capteur="joy_x" min="0" max="1023" value="512"><output data-sortie="joy_x"></output></label>
+          <label>Joystick Y <input type="range" data-capteur="joy_y" min="0" max="1023" value="512"><output data-sortie="joy_y"></output></label>
+          <label>Pression (hPa) <input type="range" data-capteur="pression" min="900" max="1100" value="1013"><output data-sortie="pression"></output></label>
+          <label>CO₂ (ppm) <input type="range" data-capteur="co2" min="400" max="5000" value="420"><output data-sortie="co2"></output></label>
+          <label>COV (ppb) <input type="range" data-capteur="cov" min="0" max="1000" value="0"><output data-sortie="cov"></output></label>
         </div>
         <p class="note">Plages indicatives : elles n'ont pas été mesurées sur une vraie carte.</p>
       </details>
@@ -534,6 +539,7 @@
   <script src="lib/blockly/msg/fr.js"></script>
   <script src="js/blocs.js"></script>
   <script src="js/blocs2.js"></script>
+  <script src="js/grove.js"></script>
   <script src="js/boite.js"></script>
   <script src="js/options.js"></script>
   <script src="js/simulateur.js"></script>
