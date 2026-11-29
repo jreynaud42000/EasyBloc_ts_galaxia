@@ -5,7 +5,18 @@ Programmation par blocs de la carte Galaxia (Thingz), en MicroPython.
 
 Démarrer
 --------
-1. Double-cliquer sur lancer_projet.bat (Python 3 doit être installé).
+Version installable (Windows, sans Python) :
+1. Décompresser EasyBlocGalaxia_V0.9.zip (le dossier entier : l'exe ne
+   fonctionne pas sans son sous-dossier _internal).
+2. Double-cliquer sur EasyBlocGalaxia_V0.9.exe : EasyBloc s'ouvre dans une
+   fenêtre Edge (sinon dans le navigateur par défaut, qui doit être Chrome ou
+   Edge pour envoyer le programme sur la carte). Le serveur, invisible,
+   s'arrête tout seul quelques secondes après la fermeture de la fenêtre.
+   L'exe n'est pas signé : à la première ouverture, Windows SmartScreen peut
+   demander « Informations complémentaires » puis « Exécuter quand même ».
+
+Version source (avec Python 3) :
+1. Double-cliquer sur lancer_projet.bat.
 2. Le navigateur s'ouvre sur http://localhost:8031
    Utiliser Chrome ou Edge : le téléversement passe par Web Serial.
 

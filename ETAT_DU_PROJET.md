@@ -150,6 +150,19 @@ copies d'écran recadrées sous le bandeau du site, repères A à E (`aide/tuto-
 Non vérifié faute de carte : la fenêtre d'appairage Web Serial, le déroulement et la fin de la mise à jour (étapes 5 et 6
 décrites d'après les messages de la page). Le paramètre `?micropython=true` ne présélectionne pas MicroPython : non cité.
 
+## Exécutable Windows (V0.9)
+
+`python -m PyInstaller --noconfirm app.spec` produit `dist/EasyBlocGalaxia_V0.9/` (exe + `_internal/`, 22 Mo) ;
+distribuer le dossier entier, zippé (`dist/EasyBlocGalaxia_V0.9.zip`, 8 Mo) : mode dossier et non exe unique, que
+Defender supprimait pour la micro:bit. `dist/` et `build/` ne sont pas suivis par git. `app.py` repris d'EasyBloc
+micro:bit : port 8031 (lié aux programmes gardés par le navigateur), fenêtre Edge en mode application, pas de console,
+arrêt automatique quand la dernière page est fermée (signal `/_vie` toutes les 5 s et `/_ferme`, envoyés par
+`index.html` et `multi.html`), un second double-clic rouvre une fenêtre sur le serveur déjà lancé (`/_app`).
+`EASYBLOC_SANS_FENETRE=1` lance le serveur seul (essais). Propriétés de l'exe : `version_info.txt` ; icône `icone.ico`.
+Vérifié : exe lancé sans fenêtre, fichiers servis avec leurs types, interface complète dans le navigateur (blocs,
+simulation, exercices, fiches), arrêt 3 s après la fermeture simulée de la page. Non vérifié : ouverture par Edge
+(évitée pour ne pas ouvrir de fenêtre pendant l'essai), SmartScreen sur un autre poste, téléversement depuis l'exe.
+
 ## « Expliquer ce bloc » (fiches d'aide)
 
 Clic droit sur un bloc > « Expliquer ce bloc » : la fiche `aide/<type>.html` s'ouvre dans une fenêtre intégrée
@@ -205,7 +218,7 @@ la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete
 ## Pas encore fait (V2)
 
 MQTT (bibliothèque `simple_mqtt` à copier sur la carte), sprites, robots (Maqueen, Codo), Kitronik ; version
-anglaise ; exécutable.
+anglaise.
 Visuel de la carte (maquette A choisie le 28/11/2026) : dessin SVG original dans `index.html`, d'après la disposition de la
 vraie carte (photo de face sur thingz.co) ; aucune photo ni logo du fabricant (droits d'auteur et marque). Écran 4:3
 paysage ; définition réelle de l'écran non vérifiée.

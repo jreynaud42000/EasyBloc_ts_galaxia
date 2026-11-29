@@ -555,5 +555,17 @@
   <script type="module" src="js/montage.js"></script>
   <script type="module" src="js/exercices.js"></script>
   <script src="js/bandeau.js"></script>
+  <!-- Signe de vie envoye au serveur local (app.py) : l'exe, qui n'a pas de fenetre console, s'arrete tout seul
+       quand la derniere page est fermee. Sans effet (simple 404) si l'application est servie autrement. -->
+  <script>
+    (function () {
+      const id = Math.random().toString(36).slice(2);
+      const signe = () => { fetch('/_vie?id=' + id, { cache: 'no-store' }).catch(() => {}); };
+      signe();
+      setInterval(signe, 5000);
+      addEventListener('pageshow', signe);
+      addEventListener('pagehide', () => { try { navigator.sendBeacon('/_ferme?id=' + id); } catch (e) { /* tant pis */ } });
+    })();
+  </script>
 </body>
 </html>
