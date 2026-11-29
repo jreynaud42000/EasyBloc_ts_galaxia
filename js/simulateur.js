@@ -367,7 +367,7 @@
     son(0);
     Object.assign(etat, { led: [0, 0, 0], mode: 'console', lignes: [], points: [], echelle: [0, 100], broches: {}, entrees: {}, radio: [],
       objets: [], neopixels: {}, appuis: { a: 0, b: 0 }, contacts: { n: 0, s: 0, e: 0, w: 0 }, geste: '', servos: {}, grove: {} });
-    S.wifiConnecte = false; S.rubanGrove = { broche: 'P1', lum: 100 }; S.fronts = {}; S.rtcDecalage = 0;
+    S.reseauReinitialiser && S.reseauReinitialiser(); S.wifiConnecte = false; S.rubanGrove = { broche: 'P1', lum: 100 }; S.fronts = {}; S.rtcDecalage = 0;
     etat.boutonsVus = { a: false, b: false }; etat.touchesVues = { n: false, s: false, e: false, w: false };
     S.messageRadio = ''; S.canalRadio = 1; volume = 1; etat.chrono = performance.now();
     gestionnaires = {};
@@ -430,5 +430,5 @@
   }
 
   window.EB_simulateur = { lancer, arreter, initialiser, enCours: () => enCours, geste: g => declencher('geste_' + g),
-    etat: () => etat, majBroches: () => majBroches(), resumeGrove, rtc: c => S.rtc(c) };
+    etat: () => etat, majBroches: () => majBroches(), resumeGrove, rtc: c => S.rtc(c), S };
 })();

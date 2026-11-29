@@ -1,6 +1,6 @@
 {
  "titre": "Exercices pas à pas — EasyBloc Galaxia",
- "aide_enseignant": "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le (python outils/exercices/generer-exercices.py). Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
+ "aide_enseignant": "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le (python outils/exercices/generer-exercices.py). Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
  "niveaux": [
   {
    "id": "n1",
@@ -3626,6 +3626,861 @@
         },
         "x": 360,
         "y": 630
+       }
+      ]
+     },
+     "points": 2
+    }
+   ]
+  },
+  {
+   "id": "n8",
+   "titre": "Niveau 8 — Réseaux",
+   "exercices": [
+    {
+     "id": "8.1",
+     "titre": "Ma carte sur le réseau",
+     "consigne": "Connecte la carte au Wi-Fi « Labo-Techno » et affiche l'adresse IP qu'elle a reçue.",
+     "indices": [
+      "Les blocs du Wi-Fi sont dans la catégorie « Réseau ».",
+      "« se connecter au Wi-Fi … » relie la carte à la box ; « adresse IP de la carte » donne son adresse sur le réseau local.",
+      "Dans « au démarrage » : « se connecter au Wi-Fi \"Labo-Techno\" », puis « afficher adresse IP de la carte ». Lis aussi la console de la simulation."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_wifi_connecter",
+        "dans": [
+         "g_au_demarrage"
+        ]
+       },
+       {
+        "bloc": [
+         "g_afficher",
+         "g_afficher_texte_valeur",
+         "g_ecran_texte_xy"
+        ],
+        "contient": {
+         "bloc": "g_wifi_ip"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_connecter",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Labo-Techno"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "mot de passe"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_afficher",
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "g_wifi_ip"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "8.2",
+     "titre": "Une adresse fixe",
+     "consigne": "Donne à la carte une adresse IP fixe libre du réseau 192.168.1.0 (masque 255.255.255.0, passerelle 192.168.1.1), puis connecte-la.",
+     "indices": [
+      "Sur ce réseau, les adresses vont de 192.168.1.1 à 192.168.1.254 ; la box a déjà la 192.168.1.1.",
+      "Le bloc « fixer l'adresse IP … masque … passerelle … » se place AVANT « se connecter au Wi-Fi ».",
+      "Au démarrage : « fixer l'adresse IP \"192.168.1.20\" masque \"255.255.255.0\" passerelle \"192.168.1.1\" », puis « se connecter au Wi-Fi »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_wifi_ip_fixe",
+        "textes": {
+         "IP": "^192\\.168\\.1\\.([2-9]|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-4])$",
+         "MASQUE": "^255\\.255\\.255\\.0$",
+         "PASSERELLE": "^192\\.168\\.1\\.1$"
+        }
+       },
+       {
+        "bloc": "g_wifi_connecter"
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_ip_fixe",
+           "inputs": {
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.20"
+              }
+             }
+            },
+            "MASQUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "255.255.255.0"
+              }
+             }
+            },
+            "PASSERELLE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.1"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_wifi_connecter",
+             "inputs": {
+              "SSID": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "Labo-Techno"
+                }
+               }
+              },
+              "MDP": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "mot de passe"
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_afficher",
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "g_wifi_ip"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "8.3",
+     "titre": "Message à une autre carte",
+     "consigne": "Quand on appuie sur A, envoie « bonjour » à la carte 192.168.1.20 ; tout message reçu s'affiche avec l'adresse de son expéditeur.",
+     "indices": [
+      "Ouvre le multi-éditeur (menu Fichier) : deux cartes simulées sur le même Wi-Fi. Donne l'adresse 192.168.1.20 à l'une d'elles.",
+      "« envoyer … à l'adresse IP … » part vers une seule carte ; « quand un message réseau est reçu » réagit à l'arrivée.",
+      "« quand le bouton A » → « envoyer \"bonjour\" à l'adresse IP \"192.168.1.20\" ». « quand un message réseau est reçu » → « afficher adresse IP de l'expéditeur, message réseau reçu »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_reseau_envoyer",
+        "ancetre": "g_quand_bouton"
+       },
+       {
+        "bloc": "g_reseau_recu",
+        "contient": {
+         "bloc": [
+          "g_afficher",
+          "g_afficher_texte_valeur",
+          "g_ecran_texte_xy"
+         ],
+         "contient": {
+          "bloc": "g_reseau_message"
+         }
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_connecter",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Labo-Techno"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "mot de passe"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_reseau_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "bonjour"
+              }
+             }
+            },
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.20"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       },
+       {
+        "type": "g_reseau_recu",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher_texte_valeur",
+           "inputs": {
+            "TEXTE": {
+             "block": {
+              "type": "g_reseau_expediteur"
+             }
+            },
+            "VALEUR": {
+             "block": {
+              "type": "g_reseau_message"
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 560
+       }
+      ]
+     },
+     "points": 2
+    },
+    {
+     "id": "8.4",
+     "titre": "Panne de réseau",
+     "consigne": "Ce programme n'arrive à joindre personne. Lance la simulation, lis la console, trouve l'erreur de paramétrage et corrige-la.",
+     "indices": [
+      "La console de la simulation explique pourquoi le message est perdu.",
+      "Compare l'adresse de la carte et sa passerelle avec le réseau de la box : 192.168.1.0, masque 255.255.255.0.",
+      "L'adresse 192.168.2.20 et la passerelle 192.168.2.1 sont dans un autre réseau : remplace-les par 192.168.1.20 et 192.168.1.1."
+     ],
+     "regle": {
+      "bloc": "g_wifi_ip_fixe",
+      "textes": {
+       "IP": "^192\\.168\\.1\\.([2-9]|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-4])$",
+       "MASQUE": "^255\\.255\\.255\\.0$",
+       "PASSERELLE": "^192\\.168\\.1\\.1$"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_ip_fixe",
+           "inputs": {
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.20"
+              }
+             }
+            },
+            "MASQUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "255.255.255.0"
+              }
+             }
+            },
+            "PASSERELLE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.1"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_wifi_connecter",
+             "inputs": {
+              "SSID": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "Labo-Techno"
+                }
+               }
+              },
+              "MDP": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "mot de passe"
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_reseau_envoyer",
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "test"
+                  }
+                 }
+                },
+                "IP": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "192.168.1.30"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     },
+     "depart": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_ip_fixe",
+           "inputs": {
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.2.20"
+              }
+             }
+            },
+            "MASQUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "255.255.255.0"
+              }
+             }
+            },
+            "PASSERELLE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.2.1"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_wifi_connecter",
+             "inputs": {
+              "SSID": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "Labo-Techno"
+                }
+               }
+              },
+              "MDP": {
+               "block": {
+                "type": "text",
+                "fields": {
+                 "TEXT": "mot de passe"
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_reseau_envoyer",
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "test"
+                  }
+                 }
+                },
+                "IP": {
+                 "block": {
+                  "type": "text",
+                  "fields": {
+                   "TEXT": "192.168.1.30"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "8.5",
+     "titre": "Question à Internet",
+     "consigne": "Interroge un serveur sur Internet (par exemple http://example.com) et affiche sa réponse ; observe dans la console le trajet de la requête.",
+     "indices": [
+      "Pour sortir du réseau local, la requête passe par la passerelle : la box, qui joue le rôle de routeur.",
+      "Le bloc « contenu de la page web … » envoie une requête au serveur et renvoie sa réponse.",
+      "Au démarrage : « se connecter au Wi-Fi », puis « afficher contenu de la page web \"http://example.com\" »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_wifi_connecter"
+       },
+       {
+        "bloc": [
+         "g_afficher",
+         "g_afficher_texte_valeur",
+         "g_ecran_texte_xy"
+        ],
+        "contient": {
+         "bloc": "g_http_get"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_connecter",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Labo-Techno"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "mot de passe"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_afficher",
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "g_http_get",
+                "inputs": {
+                 "URL": {
+                  "block": {
+                   "type": "text",
+                   "fields": {
+                    "TEXT": "http://example.com"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "8.6",
+     "titre": "Mon propre réseau",
+     "consigne": "Fais de la carte un point d'accès Wi-Fi (un réseau indépendant de celui de l'établissement), protégé par un mot de passe d'au moins 8 caractères, et affiche son adresse IP.",
+     "indices": [
+      "Une carte peut créer son propre Wi-Fi : les autres cartes s'y connectent comme à une box, mais sans Internet.",
+      "Le bloc « créer le point d'accès Wi-Fi … mot de passe … » est dans « Réseau » ; le mot de passe doit faire 8 caractères au moins.",
+      "Au démarrage : « créer le point d'accès Wi-Fi \"Galaxia-1\" mot de passe \"galaxia123\" », puis « afficher adresse IP de la carte » (192.168.4.1)."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_wifi_point_acces",
+        "textes": {
+         "MDP": "^.{8,}$"
+        }
+       },
+       {
+        "bloc": [
+         "g_afficher",
+         "g_afficher_texte_valeur",
+         "g_ecran_texte_xy"
+        ],
+        "contient": {
+         "bloc": "g_wifi_ip"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_point_acces",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Galaxia-1"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "galaxia123"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_afficher",
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "g_wifi_ip"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "8.7",
+     "titre": "Message secret",
+     "consigne": "Envoie un message chiffré (clé 3) à la carte 192.168.1.20 quand on appuie sur A ; à la réception, déchiffre-le avant de l'afficher.",
+     "indices": [
+      "Chiffrer protège la confidentialité : quelqu'un qui intercepte le message ne peut pas le lire sans la clé.",
+      "Le bloc « chiffrer … avec la clé … » (catégorie « Réseau ») décale chaque lettre ; « déchiffrer » fait le décalage inverse avec la même clé.",
+      "« quand le bouton A » → envoyer « chiffrer \"rendez-vous a midi\" avec la clé 3 ». « quand un message réseau est reçu » → afficher « déchiffrer message réseau reçu avec la clé 3 »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_reseau_envoyer",
+        "contient": {
+         "bloc": "g_chiffrer",
+         "champ": {
+          "MODE": "chiffrer"
+         }
+        }
+       },
+       {
+        "bloc": "g_reseau_recu",
+        "contient": {
+         "bloc": "g_chiffrer",
+         "champ": {
+          "MODE": "dechiffrer"
+         }
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_connecter",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Labo-Techno"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "mot de passe"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_reseau_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_chiffrer",
+              "fields": {
+               "MODE": "chiffrer"
+              },
+              "inputs": {
+               "TEXTE": {
+                "block": {
+                 "type": "text",
+                 "fields": {
+                  "TEXT": "rendez-vous a midi"
+                 }
+                }
+               },
+               "CLE": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              }
+             }
+            },
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.20"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       },
+       {
+        "type": "g_reseau_recu",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_chiffrer",
+              "fields": {
+               "MODE": "dechiffrer"
+              },
+              "inputs": {
+               "TEXTE": {
+                "block": {
+                 "type": "g_reseau_message"
+                }
+               },
+               "CLE": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 3
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 560
        }
       ]
      },

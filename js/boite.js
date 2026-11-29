@@ -115,9 +115,21 @@
         cat('Potentiomètre', C.grove, [b('grove_potentiometre'), b('grove_potentiometre', null, { UNITE: 'angle' })]),
         cat('Ultrason', C.grove, [b('grove_ultrason_cm'), b('grove_ultrason_pouces')]),
       ]),
+      // Réseau (blocs2.js et reseau.js) : programme de technologie cycle 4, circulation de l'information dans un réseau
       cat('Réseau', C.reseau, [
-        b('g_wifi_connecter', { SSID: txt('nom du réseau'), MDP: txt('mot de passe') }), b('g_wifi_connecte'), b('g_wifi_ip'),
+        lbl('Wi-Fi'),
+        b('g_wifi_connecter', { SSID: txt('Labo-Techno'), MDP: txt('mot de passe') }), b('g_wifi_connecte'), b('g_wifi_scanner'),
+        b('g_wifi_point_acces', { SSID: txt('Galaxia-1'), MDP: txt('galaxia123') }),
+        lbl('Adresses'),
+        b('g_wifi_ip'), b('g_wifi_info'),
+        b('g_wifi_ip_fixe', { IP: txt('192.168.1.20'), MASQUE: txt('255.255.255.0'), PASSERELLE: txt('192.168.1.1') }),
+        lbl('Messages entre cartes'),
+        b('g_reseau_envoyer', { VALUE: txt('bonjour'), IP: txt('192.168.1.20') }), b('g_reseau_recu'),
+        b('g_reseau_message'), b('g_reseau_expediteur'),
+        lbl('Internet'),
         b('g_http_get', { URL: txt('http://example.com') }),
+        lbl('Chiffrement'),
+        b('g_chiffrer', { TEXTE: txt('bonjour'), CLE: nb(3) }),
       ]),
       { kind: 'sep' },
       cat('Logique', '#FCC419', [

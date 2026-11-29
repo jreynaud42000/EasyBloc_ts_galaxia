@@ -97,6 +97,14 @@ function correspond(b, s) {
         }
     }
     if (s.texte_sauf != null && !textesDe(b).some(t => t.trim() && t.trim() !== s.texte_sauf)) return false;
+    // Galaxia (réseaux) : texte posé dans une entrée, comparé à un motif, ex. { IP: "^192\\.168\\.1\\.\\d+$" }.
+    if (s.textes) {
+        for (const [nom, motif] of Object.entries(s.textes)) {
+            const cible = b.getInputTargetBlock(nom);
+            const t = cible && cible.type === 'text' ? String(cible.getFieldValue('TEXT') || '').trim() : null;
+            if (t === null || !new RegExp(motif).test(t)) return false;
+        }
+    }
     if (s.contient) {
         const fils = descendants(b);
         for (const sous of [].concat(s.contient)) if (!fils.some(d => correspond(d, sous))) return false;

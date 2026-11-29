@@ -336,6 +336,70 @@ N7 = [
        points=2),
 ]
 
+# Niveau Réseaux : programme de technologie cycle 4 (projet de juin 2025), « La circulation de l'information dans un
+# réseau informatique ». Réseau simulé : box 192.168.1.1, réseau 192.168.1.0, masque 255.255.255.0 (js/reseau.js).
+IP_LIBRE = r'^192\.168\.1\.([2-9]|[1-9]\d|1\d\d|2[0-4]\d|25[0-4])$'   # adresse d'hôte du réseau 192.168.1.0, hors box
+def WIFI(): return B('g_wifi_connecter', None, {'SSID': T('Labo-Techno'), 'MDP': T('mot de passe')})
+def IPFIXE(ip, gw='192.168.1.1'): return B('g_wifi_ip_fixe', None, {'IP': T(ip), 'MASQUE': T('255.255.255.0'), 'PASSERELLE': T(gw)})
+def ENVOI(msg, ip): return B('g_reseau_envoyer', None, {'VALUE': msg, 'IP': T(ip)})
+def CESAR(mode, v, cle=3): return B('g_chiffrer', {'MODE': mode}, {'TEXTE': V(v), 'CLE': N(cle)})
+
+N8 = [
+    ex('8.1', 'Ma carte sur le réseau', "Connecte la carte au Wi-Fi « Labo-Techno » et affiche l'adresse IP qu'elle a reçue.",
+       ['Les blocs du Wi-Fi sont dans la catégorie « Réseau ».',
+        "« se connecter au Wi-Fi … » relie la carte à la box ; « adresse IP de la carte » donne son adresse sur le réseau local.",
+        "Dans « au démarrage » : « se connecter au Wi-Fi \"Labo-Techno\" », puis « afficher adresse IP de la carte ». Lis aussi la console de la simulation."],
+       {'tous': [{'bloc': 'g_wifi_connecter', 'dans': ['g_au_demarrage']}, {'bloc': AFFICHAGES, 'contient': {'bloc': 'g_wifi_ip'}}]},
+       SOL(START(WIFI(), AFF(B('g_wifi_ip'))), LOOP())),
+    ex('8.2', 'Une adresse fixe', "Donne à la carte une adresse IP fixe libre du réseau 192.168.1.0 (masque 255.255.255.0, passerelle 192.168.1.1), puis connecte-la.",
+       ["Sur ce réseau, les adresses vont de 192.168.1.1 à 192.168.1.254 ; la box a déjà la 192.168.1.1.",
+        "Le bloc « fixer l'adresse IP … masque … passerelle … » se place AVANT « se connecter au Wi-Fi ».",
+        "Au démarrage : « fixer l'adresse IP \"192.168.1.20\" masque \"255.255.255.0\" passerelle \"192.168.1.1\" », puis « se connecter au Wi-Fi »."],
+       {'tous': [{'bloc': 'g_wifi_ip_fixe', 'textes': {'IP': IP_LIBRE, 'MASQUE': r'^255\.255\.255\.0$', 'PASSERELLE': r'^192\.168\.1\.1$'}},
+                 {'bloc': 'g_wifi_connecter'}]},
+       SOL(START(IPFIXE('192.168.1.20'), WIFI(), AFF(B('g_wifi_ip'))), LOOP())),
+    ex('8.3', 'Message à une autre carte', "Quand on appuie sur A, envoie « bonjour » à la carte 192.168.1.20 ; tout message reçu s'affiche avec l'adresse de son expéditeur.",
+       ["Ouvre le multi-éditeur (menu Fichier) : deux cartes simulées sur le même Wi-Fi. Donne l'adresse 192.168.1.20 à l'une d'elles.",
+        "« envoyer … à l'adresse IP … » part vers une seule carte ; « quand un message réseau est reçu » réagit à l'arrivée.",
+        "« quand le bouton A » → « envoyer \"bonjour\" à l'adresse IP \"192.168.1.20\" ». « quand un message réseau est reçu » → « afficher adresse IP de l'expéditeur, message réseau reçu »."],
+       {'tous': [{'bloc': 'g_reseau_envoyer', 'ancetre': 'g_quand_bouton'},
+                 {'bloc': 'g_reseau_recu', 'contient': {'bloc': AFFICHAGES, 'contient': {'bloc': 'g_reseau_message'}}}]},
+       SOL(START(WIFI()), LOOP(),
+           QUAND('g_quand_bouton', {'BOUTON': 'a'}, ENVOI(T('bonjour'), '192.168.1.20')),
+           QUAND('g_reseau_recu', None, B('g_afficher_texte_valeur', None, {'TEXTE': V(B('g_reseau_expediteur')), 'VALEUR': V(B('g_reseau_message'))}), y=560)),
+       points=2),
+    ex('8.4', 'Panne de réseau', "Ce programme n'arrive à joindre personne. Lance la simulation, lis la console, trouve l'erreur de paramétrage et corrige-la.",
+       ["La console de la simulation explique pourquoi le message est perdu.",
+        "Compare l'adresse de la carte et sa passerelle avec le réseau de la box : 192.168.1.0, masque 255.255.255.0.",
+        "L'adresse 192.168.2.20 et la passerelle 192.168.2.1 sont dans un autre réseau : remplace-les par 192.168.1.20 et 192.168.1.1."],
+       {'bloc': 'g_wifi_ip_fixe', 'textes': {'IP': IP_LIBRE, 'MASQUE': r'^255\.255\.255\.0$', 'PASSERELLE': r'^192\.168\.1\.1$'}},
+       SOL(START(IPFIXE('192.168.1.20'), WIFI(), ENVOI(T('test'), '192.168.1.30')), LOOP())),
+    ex('8.5', 'Question à Internet', "Interroge un serveur sur Internet (par exemple http://example.com) et affiche sa réponse ; observe dans la console le trajet de la requête.",
+       ["Pour sortir du réseau local, la requête passe par la passerelle : la box, qui joue le rôle de routeur.",
+        "Le bloc « contenu de la page web … » envoie une requête au serveur et renvoie sa réponse.",
+        "Au démarrage : « se connecter au Wi-Fi », puis « afficher contenu de la page web \"http://example.com\" »."],
+       {'tous': [{'bloc': 'g_wifi_connecter'}, {'bloc': AFFICHAGES, 'contient': {'bloc': 'g_http_get'}}]},
+       SOL(START(WIFI(), AFF(B('g_http_get', None, {'URL': T('http://example.com')}))), LOOP())),
+    ex('8.6', 'Mon propre réseau', "Fais de la carte un point d'accès Wi-Fi (un réseau indépendant de celui de l'établissement), protégé par un mot de passe d'au moins 8 caractères, et affiche son adresse IP.",
+       ["Une carte peut créer son propre Wi-Fi : les autres cartes s'y connectent comme à une box, mais sans Internet.",
+        "Le bloc « créer le point d'accès Wi-Fi … mot de passe … » est dans « Réseau » ; le mot de passe doit faire 8 caractères au moins.",
+        "Au démarrage : « créer le point d'accès Wi-Fi \"Galaxia-1\" mot de passe \"galaxia123\" », puis « afficher adresse IP de la carte » (192.168.4.1)."],
+       {'tous': [{'bloc': 'g_wifi_point_acces', 'textes': {'MDP': r'^.{8,}$'}}, {'bloc': AFFICHAGES, 'contient': {'bloc': 'g_wifi_ip'}}]},
+       SOL(START(B('g_wifi_point_acces', None, {'SSID': T('Galaxia-1'), 'MDP': T('galaxia123')}), AFF(B('g_wifi_ip'))), LOOP())),
+    ex('8.7', 'Message secret', "Envoie un message chiffré (clé 3) à la carte 192.168.1.20 quand on appuie sur A ; à la réception, déchiffre-le avant de l'afficher.",
+       ["Chiffrer protège la confidentialité : quelqu'un qui intercepte le message ne peut pas le lire sans la clé.",
+        "Le bloc « chiffrer … avec la clé … » (catégorie « Réseau ») décale chaque lettre ; « déchiffrer » fait le décalage inverse avec la même clé.",
+        "« quand le bouton A » → envoyer « chiffrer \"rendez-vous a midi\" avec la clé 3 ». « quand un message réseau est reçu » → afficher « déchiffrer message réseau reçu avec la clé 3 »."],
+       {'tous': [{'bloc': 'g_reseau_envoyer', 'contient': {'bloc': 'g_chiffrer', 'champ': {'MODE': 'chiffrer'}}},
+                 {'bloc': 'g_reseau_recu', 'contient': {'bloc': 'g_chiffrer', 'champ': {'MODE': 'dechiffrer'}}}]},
+       SOL(START(WIFI()), LOOP(),
+           QUAND('g_quand_bouton', {'BOUTON': 'a'}, ENVOI(V(CESAR('chiffrer', B('text', {'TEXT': 'rendez-vous a midi'}))), '192.168.1.20')),
+           QUAND('g_reseau_recu', None, AFF(CESAR('dechiffrer', B('g_reseau_message'))), y=560)),
+       points=2),
+]
+# 8.4 : le programme de départ contient l'erreur à trouver (autre réseau)
+N8[3]['depart'] = SOL(START(IPFIXE('192.168.2.20', '192.168.2.1'), WIFI(), ENVOI(T('test'), '192.168.1.30')), LOOP())
+
 donnees = {
     'titre': 'Exercices pas à pas — EasyBloc Galaxia',
     'aide_enseignant': "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le "
@@ -343,7 +407,7 @@ donnees = {
         "progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs "
         "au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, "
         "dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), "
-        "min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
+        "min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
     'niveaux': [
         {'id': 'n1', 'titre': 'Niveau 1 — Premiers pas', 'exercices': N1},
         {'id': 'n2', 'titre': 'Niveau 2 — Le temps', 'exercices': N2},
@@ -352,6 +416,7 @@ donnees = {
         {'id': 'n5', 'titre': 'Niveau 5 — Capteurs, graphique et radio', 'exercices': N5},
         {'id': 'n6', 'titre': 'Niveau 6 — Modules Grove', 'exercices': NIV_GROVE},
         {'id': 'n7', 'titre': 'Niveau 7 — Projets', 'exercices': N7},
+        {'id': 'n8', 'titre': 'Niveau 8 — Réseaux', 'exercices': N8},
     ],
 }
 ids = [e['id'] for n in donnees['niveaux'] for e in n['exercices']]

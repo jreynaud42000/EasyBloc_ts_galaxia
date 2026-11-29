@@ -52,9 +52,15 @@ Utiliser
   (AHT20/DHT20, DHT11, DHT22), pression (BMP280), qualité de l'air (SGP30), CO2 (SCD30,
   SCD41). Les modules I2C se branchent sur le port Grove 1 (P19/P20, bus partagé) ;
   le lecteur MP3 et la barre de LED sur le port Grove 2 (P7/P6) ou par pinces.
-- Fichier > Exercices pas à pas : 38 exercices en 7 niveaux (premiers pas, temps,
+- Catégorie Réseau (programme de technologie du cycle 4, circulation de
+  l'information dans un réseau) : Wi-Fi, adresse IP fixe, masque, passerelle,
+  adresse MAC, réseaux visibles, point d'accès, messages entre cartes par adresse
+  IP, page web sur Internet, chiffrement de César. Le simulateur imite une box
+  (192.168.1.1, avec Internet) et explique dans la console les messages perdus
+  (adresse inconnue, hors du réseau, en double). Deux cartes : multi-éditeur.
+- Fichier > Exercices pas à pas : 45 exercices en 8 niveaux (premiers pas, temps,
   boutons et gestes, décisions et variables, capteurs et radio, modules Grove,
-  projets), avec 3 indices, solution, validation automatique, étoiles et
+  projets, réseaux), avec 3 indices, solution, validation automatique, étoiles et
   progression par élève (gardée dans le navigateur, exportable), et un mode
   évaluation (3 essais, chronomètre, note sur 20). Les exercices se modifient
   dans outils/exercices/generer-exercices.py, qui réécrit exercices.json.

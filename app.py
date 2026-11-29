@@ -270,8 +270,8 @@ if __name__ == "__main__":
 
     # La fenetre est ouverte apres que le serveur ecoute, sinon elle arrive
     # parfois trop tot et affiche une page d'erreur.
-    # EASYBLOC_SANS_FENETRE=1 : serveur seul, sans fenetre (essais automatiques de l'exe).
-    if not os.environ.get("EASYBLOC_SANS_FENETRE"):
+    # --sans-navigateur ou EASYBLOC_SANS_FENETRE=1 : serveur seul, sans fenetre (serveur d'apercu, essais de l'exe).
+    if not (os.environ.get("EASYBLOC_SANS_FENETRE") or "--sans-navigateur" in sys.argv):
         threading.Timer(0.5, ouvrir_fenetre, ["http://localhost:%d" % PORT]).start()
 
     print("Application disponible sur http://localhost:%d" % PORT)

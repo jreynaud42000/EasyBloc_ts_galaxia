@@ -129,6 +129,25 @@ Fiches : 75 fiches Grove (textes et exemples de la micro:bit ; simulateur, ports
 À vérifier sur la carte : SoftI2C sur P19/P20 (le port Grove 1 est-il bien relié au bus ?), UART 1 sur P7/P6, `dht`,
 temps de réponse du TM1637 et du MY9221 par la couche `_BrocheMB`.
 
+## Réseaux (programme de technologie cycle 4, projet de juin 2025)
+
+Partie « La circulation de l'information dans un réseau informatique » (5e : composants et topologie d'un réseau local ;
+4e : adresse IP fixe, dépannage, simulation ; 3e : Internet, routeur, serveur, chiffrement). `js/reseau.js` : 9 nouveaux
+blocs (adresse IP fixe / masque / passerelle, masque-passerelle-MAC, réseaux visibles, point d'accès, envoyer à une
+adresse IP, quand un message réseau est reçu, message reçu, adresse de l'expéditeur, chiffrer / déchiffrer César) et
+nouvelle simulation des 4 blocs Wi-Fi d'origine. MicroPython : `network.WLAN` (STA et AP, `ifconfig`, `scan`,
+`config('mac')`), messages en UDP sur le port 5005 (socket non bloquante sondée dans la boucle principale, comme la
+radio), `urequests`. Simulation : box 192.168.1.1 (réseau 192.168.1.0/24, avec Internet) pour tout nom de Wi-Fi, sauf
+les points d'accès des cartes simulées (192.168.4.0, sans Internet) ; adresse DHCP propre à chaque onglet ; cartes
+reliées par BroadcastChannel (onglets, multi-éditeur) ; la console explique chaque échange et chaque panne (adresse
+inconnue, hors réseau local, carte hors du réseau du Wi-Fi, passerelle fausse pour Internet, conflit d'adresses).
+Exercices : niveau 8 « Réseaux » (7 exercices, dont un dépannage avec programme de départ faux) ; règle `textes`
+ajoutée au moteur (motif d'un texte posé dans une entrée). 9 fiches d'aide nouvelles, 2 mises à jour.
+Vérifié (navigateur, deux onglets) : message reçu par la bonne carte avec l'adresse de l'expéditeur ; messages perdus
+expliqués ; requête Internet (trajet carte → box → Internet → serveur, HTTP/HTTPS) ; conflit d'adresses signalé une
+fois de chaque côté ; César ; Python généré relu. **Non vérifié sur carte** : présence de `network`, `socket` et du mode
+point d'accès dans le firmware Thingz MicroPython, UDP entre deux vraies cartes, adresse fixe avant connexion.
+
 ## Exercices pas à pas (V0.9)
 
 Fichier > Exercices pas à pas. Moteur `js/exercices.js` repris tel quel d'EasyBloc micro:bit (panneau « Mission »,
@@ -149,6 +168,16 @@ le 29/11/2026 : projet « Micropython », version v2.0.21, geste bouton maintenu
 copies d'écran recadrées sous le bandeau du site, repères A à E (`aide/tuto-firmware/`), tableau des pannes courantes.
 Non vérifié faute de carte : la fenêtre d'appairage Web Serial, le déroulement et la fin de la mise à jour (étapes 5 et 6
 décrites d'après les messages de la page). Le paramètre `?micropython=true` ne présélectionne pas MicroPython : non cité.
+
+## Pinces crocodile du montage (maquette C, 29/11/2026)
+
+Chaque fil branché sur un trou de la Galaxia (P0, P1, P2, 3V, GND) ou sur une pastille de la Grove Shield se termine
+par une pince crocodile dessinée (`dessinPince`, js/montage.js) : mâchoires dentées sur le trou, manchon de la couleur
+du fil, étiquette de la broche. Les pinces sont dans le calque du dessus (`#montage-svg-haut`) : sous la carte, son
+image les cachait. Vérifié dans le navigateur : Galaxia seule (P1, 3V, GND) et Grove Shield (P8, GND, 3V3).
+Côté module, le câble Grove vers pinces (3 fils pour 4 contacts) a maintenant sa fiche Grove blanche dans la prise,
+et chaque fil rejoint son contact d'après sa couleur (SIG jaune, VCC rouge, GND noir ; NC libre) ; avant, faute
+d'autant de fils que de contacts, les fils arrivaient en vrac, sans fiche, et se croisaient.
 
 ## Exécutable Windows (V0.9)
 

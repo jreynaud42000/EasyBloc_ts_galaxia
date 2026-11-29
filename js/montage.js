@@ -124,7 +124,7 @@ const PORTS_GALAXIA = { 'Grove 1': { x: 664, y: HAUT_CARTE + 210, d: [1, 0] }, '
 const PORT_GALAXIA_DE_BROCHE = { pin19: 'Grove 1', pin20: 'Grove 1', pin7: 'Grove 2', pin6: 'Grove 2' };
 const SECONDAIRES_GALAXIA = ['pin6', 'pin20'];   // 2e signal (fil blanc) ; le 1er (fil jaune) est P7 ou P19
 const TROUS_GALAXIA = { P0: 45, P1: 97, P2: 150, '3V': 203, GND: 255 };   // abscisses sur la carte (repère 300 × 480)
-const trouGalaxia = nom => ({ x: 350 + TROUS_GALAXIA[nom], y: HAUT_CARTE + 438, d: [0, 1], pince: true });
+const trouGalaxia = nom => ({ x: 350 + TROUS_GALAXIA[nom], y: HAUT_CARTE + 438, d: [0, 1], pince: true, nom });
 const PORT_DE_BROCHE = { pin0: 'P0/P14', pin14: 'P0/P14', pin1: 'P1/P15', pin15: 'P1/P15', pin2: 'P2/P16', pin16: 'P2/P16' };
 // Pastilles (pinces crocodile ou fiches banane 4 mm) : GND, P8, P12, P13 a gauche ; 3V3, P0, P1, P2 a droite.
 const PASTILLES_GROVE = {
@@ -565,7 +565,7 @@ function branchementGrove(pins) {
         // Pastilles du bord : un fil a pince crocodile par signal, plus GND (a gauche) et 3V3 (a droite, le fil
         // passe sous la carte pour rejoindre le module, range a gauche avec les pastilles P8, P12 et P13).
         horsGrove = true;
-        const pince = nom => Object.assign({ pince: true }, PASTILLES_GROVE[nom]);
+        const pince = nom => Object.assign({ pince: true, nom }, PASTILLES_GROVE[nom]);
         autres.forEach((p, i) => { if (PASTILLES_GROVE['P' + p.slice(3)]) fils.push(Object.assign(pince('P' + p.slice(3)), { c: i ? F.blanc : F.jaune })); });
         const v = PASTILLES_GROVE['3V3'];
         fils.push(Object.assign(pince('GND'), { c: F.noir }),
@@ -579,7 +579,7 @@ function branchementGrove(pins) {
 /** Carte Kitronik vissee sur la micro:bit, la micro:bit etant dans la Grove Shield : pinces crocodile sur les
     pastilles du bord de la Grove Shield (P0, P1, P2 et 3V3 a droite, GND a gauche ; son fil passe sous la carte). */
 function branchementPincesGrove(pins) {
-    const pince = nom => Object.assign({ pince: true }, PASTILLES_GROVE[nom]);
+    const pince = nom => Object.assign({ pince: true, nom }, PASTILLES_GROVE[nom]);
     const fils = pins.filter(p => PASTILLES_GROVE['P' + p.slice(3)])
         .map((p, i) => Object.assign(pince('P' + p.slice(3)), { c: i ? F.blanc : F.jaune }));
     const gnd = PASTILLES_GROVE.GND;
@@ -1175,11 +1175,30 @@ function dessinFil(f, fin, o) {
     const long = Math.max(30, Math.hypot(e.x - depart.x, e.y - depart.y) * 0.33);
     d += ` C${depart.x + dir[0] * long} ${depart.y + dir[1] * long} ${e.x - fin.d[0] * long} ${e.y - fin.d[1] * long} ${e.x} ${e.y}`;
     let s = `<path d="${d}" class="montage-fil-ombre" stroke-linejoin="round"/><path d="${d}" stroke="${f.c}" class="montage-fil" stroke-linejoin="round"/>`;
-    if (f.pince) {
-        // Pince crocodile serree sur la pastille, dans l'axe du fil.
-        const a = Math.atan2(f.d[1], f.d[0]) * 180 / Math.PI;
-        s += `<g transform="translate(${f.x} ${f.y}) rotate(${a})">` + r(-4, -6, 30, 12, `rx="5" fill="${f.c}" stroke="#555"`) +
-             r(-8, -4, 10, 8, 'rx="2" fill="#c0c4c8" stroke="#6b7075"') + '</g>';
+    if (f.pince) pincesDessus += dessinPince(f);
+    return s;
+}
+
+/** Pince crocodile serree sur un trou ou une pastille (maquette C choisie par l'utilisateur, 29/11/2026) : machoires
+    dentees en metal sur le trou, manchon isolant de la couleur du fil, etiquette de la broche au bout du manchon.
+    Dessinee dans le calque du dessus (svgHaut) : sous la carte, elle etait cachee par son image. */
+let pincesDessus = '';
+function dessinPince(f) {
+    const a = Math.atan2(f.d[1], f.d[0]) * 180 / Math.PI;
+    const sombre = /^#(1|2|3)/.test(f.c) || f.c === F.noir;
+    let s = `<g class="montage-pince" transform="translate(${f.x} ${f.y}) rotate(${a})">` +
+        // machoires : corps metallique, dents sur le bord pince, rivet
+        `<path d="M-6 -8 L12 -7 L12 7 L-6 8 Z" fill="#c9cdd2" stroke="#6b7075" stroke-width="1"/>` +
+        `<path d="M-6 -8 L-9 -5 L-6 -2 L-9 1 L-6 4 L-9 7 L-6 8" fill="none" stroke="#6b7075" stroke-width="1.2" stroke-linejoin="round"/>` +
+        `<path d="M-1 -6 V6 M3 -6 V6" stroke="#8a8f95" stroke-width="0.9"/><circle cx="8" cy="0" r="2" fill="#8a8f95"/>` +
+        // manchon isolant
+        `<path d="M11 -9 L36 -7 Q39 0 36 7 L11 9 Z" fill="${f.c}" stroke="${sombre ? '#555' : 'rgba(0,0,0,0.35)'}" stroke-width="1"/>` +
+        `<path d="M16 -6 V6 M21 -6 V6 M26 -6 V6" stroke="rgba(255,255,255,0.18)" stroke-width="1.4"/></g>`;
+    if (f.nom) {
+        // Etiquette droite (non tournee), au bout du manchon
+        const lx = f.x + f.d[0] * 52, ly = f.y + f.d[1] * 52, l = 10 + f.nom.length * 7.5;
+        s += `<g class="montage-pince-nom">` + r(lx - l / 2, ly - 9, l, 18, 'rx="4" fill="#f1efe8" stroke="#888780" stroke-width="0.8"') +
+             texte(lx, ly + 4.5, echap(f.nom), 'text-anchor="middle" font-size="12" font-weight="700" fill="#2c2c2a"') + '</g>';
     }
     return s;
 }
@@ -1202,6 +1221,7 @@ function dessinFiche(pts, d) {
 }
 
 function dessinerScene(etat) {
+    pincesDessus = '';   // pinces crocodile de cette scene, ajoutees au calque du dessus par redessiner
     if (etat.carte === 'aucune' && etat.vissee) return dessinVissee(etat.vissee);   // carte Kitronik vissee
     if (etat.carte === 'aucune') return { bas: '', hauteur: CARTE.y + CARTE.h + 20 };   // micro:bit seule
     const basCarte = etat.carte === 'dfr' ? DFR_BAS + 18 : etat.carte === 'motorbit' ? MB_BAS : etat.carte === 'bitmaker' ? BM_BAS : etat.carte === 'galaxia' ? CARTE.y + CARTE.h + 40 : GROVE_PCB.y + GROVE_PCB.l;
@@ -1241,7 +1261,10 @@ function dessinerScene(etat) {
         const depuisHub = m.fils.length && m.fils[0].surHub;
         if (depuisHub) for (const f of m.fils) points += pointBroche(f, f.c);
         // Module dessine (modele R4) : chaque fil arrive sur son contact de la prise (SIG, NC, VCC, GND), d'apres la serigraphie.
-        if (contacts && contacts.length === n) {
+        // Cable Grove vers pinces crocodile (3 fils : signal, 3V, GND) : la fiche occupe quand meme les 4 contacts ;
+        // chaque fil rejoint le sien d'apres sa couleur (avant : fils en vrac vers la prise, sans fiche ; nov. 2026).
+        const parCouleur = contacts && contacts.length > n && m.fils.every(f => GROVE.includes(f.c));
+        if (contacts && (contacts.length === n || parCouleur)) {
             const conn = geo.def.connecteur, vertical = conn.sens === 'haut' || conn.sens === 'bas';
             const bordsFiche = [];   // bord de la prise au droit de chaque contact, pour dessiner la fiche
             m.fils.forEach((f, iFil) => {
@@ -1287,7 +1310,7 @@ function dessinerScene(etat) {
                 // Fils ranges pour ne pas se croiser : kd a l'arrivee (ordre des contacts de l'ecran), ks a la sortie
                 // (ordre dans la prise de la carte). Les deux ordres different souvent : l'echange se fait une seule
                 // fois, en biais, au milieu du trajet horizontal, comme un cable legerement vrille (nov. 2026).
-                const kd = parBas ? i : n - 1 - i, v = parBas ? 1 : -1;
+                const kd = parBas ? i : contacts.length - 1 - i, v = parBas ? 1 : -1;
                 const rang = cle => { const tri = m.fils.map((g, j) => j).sort((a, b) => cle(m.fils[b]) - cle(m.fils[a])); return tri.indexOf(iFil); };
                 const xc = xGauche - kd * 7, yArrivee = rangee + v * kd * 6;
                 const passage = [];
@@ -1329,7 +1352,10 @@ function dessinerScene(etat) {
                 const fil = dessinFil(m.fixe ? routeRuban(f, iFil, p, basCarte) : contour || f, { x: bout.x, y: bout.y, d: fin.d }, 0);
                 if (geo.def.filsDessus || depuisHub) filsDessus += fil; else bas += fil;
             });
-            if (bordsFiche.filter(Boolean).length === n) fiches += dessinFiche(bordsFiche, fin.d);
+            if (parCouleur && !m.fixe) {
+                const conn = geo.def.connecteur, vertical = conn.sens === 'haut' || conn.sens === 'bas';
+                fiches += dessinFiche(contacts.map(c => vertical ? geo.point(c, conn.y) : geo.point(conn.x, c)), fin.d);
+            } else if (bordsFiche.filter(Boolean).length === n) fiches += dessinFiche(bordsFiche, fin.d);
             continue;
         }
         // Cartes Kitronik cablees : chaque fil finit sur sa pastille (0, 1, 2, 3V, GND), par-dessus la carte, avec un point.
@@ -1634,6 +1660,8 @@ function dessinerSvg(etat) {
                             (etat.carte === 'dfr' ? '' : Array.from({ length: 40 }, (_, i) =>
                                 r(fente.x + 10 + i * 7.3, fente.y + fente.h - 2, 3, 7, 'fill="#b87333"')).join(''));
     }
+    // Pinces crocodile (dessinPince) : par-dessus la carte, qui cachait celles serrees sur ses trous.
+    svgHaut.insertAdjacentHTML('beforeend', pincesDessus);
 }
 
 // ---------- Carte Kitronik vissee sur la micro:bit (nov. 2026, variante A choisie par l'utilisateur) ----------
