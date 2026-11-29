@@ -41,6 +41,12 @@ Utiliser
   (AHT20/DHT20, DHT11, DHT22), pression (BMP280), qualité de l'air (SGP30), CO2 (SCD30,
   SCD41). Les modules I2C se branchent sur le port Grove 1 (P19/P20, bus partagé) ;
   le lecteur MP3 et la barre de LED sur le port Grove 2 (P7/P6) ou par pinces.
+- Fichier > Exercices pas à pas : 38 exercices en 7 niveaux (premiers pas, temps,
+  boutons et gestes, décisions et variables, capteurs et radio, modules Grove,
+  projets), avec 3 indices, solution, validation automatique, étoiles et
+  progression par élève (gardée dans le navigateur, exportable), et un mode
+  évaluation (3 essais, chronomètre, note sur 20). Les exercices se modifient
+  dans outils/exercices/generer-exercices.py, qui réécrit exercices.json.
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
 - Menu Aide : visites guidées (générale, console, transfert sur la carte).

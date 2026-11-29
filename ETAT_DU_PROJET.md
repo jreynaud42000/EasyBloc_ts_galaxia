@@ -129,6 +129,18 @@ Fiches : 75 fiches Grove (textes et exemples de la micro:bit ; simulateur, ports
 À vérifier sur la carte : SoftI2C sur P19/P20 (le port Grove 1 est-il bien relié au bus ?), UART 1 sur P7/P6, `dht`,
 temps de réponse du TM1637 et du MY9221 par la couche `_BrocheMB`.
 
+## Exercices pas à pas (V0.9)
+
+Fichier > Exercices pas à pas. Moteur `js/exercices.js` repris tel quel d'EasyBloc micro:bit (panneau « Mission »,
+3 indices, solution, validation automatique à chaque modification des blocs, étoiles, exercices déverrouillés dans
+l'ordre, progression par élève dans le navigateur, export / import, mode évaluation noté sur 20) ; seuls les blocs de
+départ changent (`g_au_demarrage` et `g_toujours`). Contenu propre à la Galaxia : `exercices.json`, **fabriqué** par
+`outils/exercices/generer-exercices.py` (modifier le script puis le relancer) : 38 exercices en 7 niveaux (premiers pas,
+temps, boutons / touches / gestes, décider et mémoriser, capteurs / graphique / radio, modules Grove, projets).
+Vérifié : chaque solution se charge sans avertissement, satisfait sa règle et produit du Python et du code de simulation
+sans erreur ; l'espace de départ vide ne satisfait aucune règle ; l'exercice 1.1 est validé (★★★) après la pose du bloc.
+Non essayé : le mode évaluation (moteur identique à celui de la micro:bit).
+
 ## « Expliquer ce bloc » (fiches d'aide)
 
 Clic droit sur un bloc > « Expliquer ce bloc » : la fiche `aide/<type>.html` s'ouvre dans une fenêtre intégrée
@@ -183,8 +195,8 @@ la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete
 
 ## Pas encore fait (V2)
 
-Wi-Fi, HTTP, MQTT (bibliothèques `simple_wifi`/`simple_mqtt` à copier sur la carte), sprites, Neopixel, Grove,
-moteurs, robots (Maqueen, Codo), Kitronik ; pages d'aide par bloc ; version anglaise ; exercices ; exécutable.
+MQTT (bibliothèque `simple_mqtt` à copier sur la carte), sprites, robots (Maqueen, Codo), Kitronik ; version
+anglaise ; exécutable.
 Visuel de la carte (maquette A choisie le 28/11/2026) : dessin SVG original dans `index.html`, d'après la disposition de la
 vraie carte (photo de face sur thingz.co) ; aucune photo ni logo du fabricant (droits d'auteur et marque). Écran 4:3
 paysage ; définition réelle de l'écran non vérifiée.

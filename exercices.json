@@ -1,0 +1,3637 @@
+{
+ "titre": "Exercices pas à pas — EasyBloc Galaxia",
+ "aide_enseignant": "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le (python outils/exercices/generer-exercices.py). Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
+ "niveaux": [
+  {
+   "id": "n1",
+   "titre": "Niveau 1 — Premiers pas",
+   "exercices": [
+    {
+     "id": "1.1",
+     "titre": "Une LED au démarrage",
+     "consigne": "Allume la LED de la carte, dans la couleur de ton choix, dès que le programme démarre.",
+     "indices": [
+      "Les blocs de la LED sont rangés dans la catégorie « Affichage ».",
+      "Il faut le bloc « allumer la LED en … », à glisser dans « au démarrage ».",
+      "Pose « allumer la LED en … » dans « au démarrage », clique sur la pastille pour choisir la couleur. Lance la simulation."
+     ],
+     "regle": {
+      "bloc": "g_led_couleur",
+      "dans": [
+       "g_au_demarrage"
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#00ff00"
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "1.2",
+     "titre": "Bonjour !",
+     "consigne": "Écris « Bonjour » (ou ton prénom) sur l'écran de la carte au démarrage.",
+     "indices": [
+      "Les blocs qui écrivent sur l'écran sont dans « Affichage ».",
+      "Le bloc « afficher … » écrit ce qu'on met dans son trou ; un texte se trouve dans la catégorie « Texte ».",
+      "Dans « au démarrage », pose « afficher … » et mets-y un bloc texte \" \" dans lequel tu tapes Bonjour."
+     ],
+     "regle": {
+      "bloc": "g_afficher",
+      "dans": [
+       "g_au_demarrage"
+      ],
+      "contient": {
+       "bloc": "text"
+      },
+      "texte_sauf": ""
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Bonjour"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "1.3",
+     "titre": "Quelle température ?",
+     "consigne": "Affiche sur l'écran la température mesurée par la carte.",
+     "indices": [
+      "La carte a un capteur de température : cherche dans « Capteurs ».",
+      "Le bloc « température (°C) » est rond : il se met dans le trou d'un bloc « afficher … ».",
+      "Dans « au démarrage », pose « afficher … » et glisse « température (°C) » dans son trou."
+     ],
+     "regle": {
+      "bloc": [
+       "g_afficher",
+       "g_afficher_texte_valeur",
+       "g_ecran_texte_xy"
+      ],
+      "contient": {
+       "bloc": "g_temperature"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_temperature"
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "1.4",
+     "titre": "Ma couleur à moi",
+     "consigne": "Allume la LED avec une couleur que tu composes toi-même : rouge, vert et bleu de 0 à 255.",
+     "indices": [
+      "Dans « Affichage », un bloc règle séparément le rouge, le vert et le bleu de la LED.",
+      "C'est le bloc « allumer la LED rouge … vert … bleu … » : chaque valeur va de 0 (éteint) à 255 (à fond).",
+      "Pose « allumer la LED rouge … vert … bleu … » dans « au démarrage » et essaie par exemple rouge 255, vert 0, bleu 200 (violet)."
+     ],
+     "regle": {
+      "bloc": "g_led_rvb"
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_rvb",
+           "inputs": {
+            "R": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 255
+              }
+             }
+            },
+            "G": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "B": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 200
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "1.5",
+     "titre": "Texte et valeur",
+     "consigne": "Affiche sur une même ligne un texte et la valeur de la lumière, par exemple « lumière : 120 ».",
+     "indices": [
+      "Dans « Affichage », un bloc affiche un texte suivi d'une valeur.",
+      "C'est « afficher … … » : un texte dans le premier trou, une mesure dans le second ; la lumière est dans « Capteurs ».",
+      "Pose « afficher … … », mets-y le texte « lumière : » puis le bloc « niveau de lumière »."
+     ],
+     "regle": {
+      "bloc": "g_afficher_texte_valeur",
+      "contient": {
+       "bloc": "g_lumiere"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher_texte_valeur",
+           "inputs": {
+            "TEXTE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "lumière : "
+              }
+             }
+            },
+            "VALEUR": {
+             "block": {
+              "type": "g_lumiere"
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n2",
+   "titre": "Niveau 2 — Le temps",
+   "exercices": [
+    {
+     "id": "2.1",
+     "titre": "Clignotant",
+     "consigne": "Fais clignoter la LED sans fin : allumée une seconde, éteinte une seconde.",
+     "indices": [
+      "Ce qui doit se répéter sans fin va dans « répéter indéfiniment ».",
+      "Il faut allumer, attendre, éteindre, attendre : le bloc « attendre … » est dans « Temps ».",
+      "Dans « répéter indéfiniment » : « allumer la LED en … », « attendre 1 seconde », « éteindre la LED », « attendre 1 seconde »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_led_couleur",
+        "ancetre": "g_toujours"
+       },
+       {
+        "bloc": "g_led_eteindre",
+        "ancetre": "g_toujours"
+       },
+       {
+        "bloc": "g_attendre",
+        "ancetre": "g_toujours",
+        "min": 2
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#ff0000"
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_led_eteindre",
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "s"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "2.2",
+     "titre": "Feu tricolore",
+     "consigne": "Fais un feu tricolore avec la LED : vert, puis orange, puis rouge, en boucle, avec une attente entre chaque couleur.",
+     "indices": [
+      "Trois couleurs, trois attentes, le tout dans « répéter indéfiniment ».",
+      "Pose trois blocs « allumer la LED en … », chacun suivi d'un « attendre … ».",
+      "Vert puis attendre 3 s, orange puis attendre 1 s, rouge puis attendre 3 s, dans « répéter indéfiniment »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_led_couleur",
+        "ancetre": "g_toujours",
+        "min": 3
+       },
+       {
+        "bloc": "g_attendre",
+        "ancetre": "g_toujours",
+        "min": 3
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#00ff00"
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 3
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_led_couleur",
+               "fields": {
+                "COULEUR": "#ff9900"
+               },
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "s"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "g_led_couleur",
+                   "fields": {
+                    "COULEUR": "#ff0000"
+                   },
+                   "next": {
+                    "block": {
+                     "type": "g_attendre",
+                     "fields": {
+                      "UNITE": "s"
+                     },
+                     "inputs": {
+                      "TEMPS": {
+                       "block": {
+                        "type": "math_number",
+                        "fields": {
+                         "NUM": 3
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "2.3",
+     "titre": "Compter jusqu'à 10",
+     "consigne": "Affiche les nombres de 1 à 10 sur l'écran, un par demi-seconde.",
+     "indices": [
+      "Une boucle qui compte se trouve dans « Boucles ».",
+      "Le bloc « compter avec i de 1 à 10 par 1 » répète son contenu ; la variable i vaut 1, puis 2… (catégorie « Variables »).",
+      "Dans « au démarrage » : « compter avec i de 1 à 10 », et dedans « afficher i » puis « attendre 500 ms »."
+     ],
+     "regle": {
+      "bloc": [
+       "controls_for",
+       "controls_repeat_ext",
+       "controls_whileUntil"
+      ],
+      "contient": {
+       "bloc": [
+        "g_afficher",
+        "g_afficher_texte_valeur",
+        "g_ecran_texte_xy"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_for",
+           "fields": {
+            "VAR": {
+             "name": "i"
+            }
+           },
+           "inputs": {
+            "FROM": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            },
+            "TO": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 10
+              }
+             }
+            },
+            "BY": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            },
+            "DO": {
+             "block": {
+              "type": "g_afficher",
+              "inputs": {
+               "VALUE": {
+                "block": {
+                 "type": "variables_get",
+                 "fields": {
+                  "VAR": {
+                   "name": "i"
+                  }
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "g_attendre",
+                "fields": {
+                 "UNITE": "ms"
+                },
+                "inputs": {
+                 "TEMPS": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 500
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "2.4",
+     "titre": "Chronomètre",
+     "consigne": "Affiche sans arrêt le temps écoulé depuis le début du programme, en secondes.",
+     "indices": [
+      "La carte a un chronomètre : regarde dans « Temps ».",
+      "« temps du chronomètre » donne le temps écoulé ; il faut l'afficher encore et encore.",
+      "Dans « répéter indéfiniment » : « afficher temps du chronomètre en secondes » puis « attendre 1 seconde »."
+     ],
+     "regle": {
+      "bloc": [
+       "g_afficher",
+       "g_afficher_texte_valeur",
+       "g_ecran_texte_xy"
+      ],
+      "ancetre": "g_toujours",
+      "contient": {
+       "bloc": "g_chrono_lire"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_chrono_demarrer"
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_chrono_lire",
+              "fields": {
+               "UNITE": "s"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "2.5",
+     "titre": "Sirène",
+     "consigne": "Fais une sirène : deux sons, un aigu et un grave, joués l'un après l'autre sans fin.",
+     "indices": [
+      "Les sons sont dans la catégorie « Son ».",
+      "Le bloc « jouer … Hz pendant … ms » joue une note : plus le nombre de Hz est grand, plus le son est aigu.",
+      "Dans « répéter indéfiniment » : « jouer 880 Hz pendant 300 ms » puis « jouer 440 Hz pendant 300 ms »."
+     ],
+     "regle": {
+      "bloc": "g_son_duree",
+      "ancetre": "g_toujours",
+      "min": 2
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_son_duree",
+           "inputs": {
+            "FREQ": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 880
+              }
+             }
+            },
+            "DUREE": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 300
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_son_duree",
+             "inputs": {
+              "FREQ": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 440
+                }
+               }
+              },
+              "DUREE": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 300
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n3",
+   "titre": "Niveau 3 — Boutons, touches et gestes",
+   "exercices": [
+    {
+     "id": "3.1",
+     "titre": "Bouton A",
+     "consigne": "Quand on appuie sur le bouton A, la LED s'allume (en bleu, par exemple).",
+     "indices": [
+      "Les boutons sont dans la catégorie « Boutons et touches ».",
+      "Le bloc « quand le bouton A est appuyé » exécute ce qu'il contient à chaque appui.",
+      "Pose « quand le bouton A est appuyé » et mets dedans « allumer la LED en … » (bleu). Dans la simulation, clique sur le bouton A."
+     ],
+     "regle": {
+      "bloc": "g_quand_bouton",
+      "champ": {
+       "BOUTON": "a"
+      },
+      "contient": {
+       "bloc": [
+        "g_led_couleur",
+        "g_led_rvb"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#0000ff"
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    },
+    {
+     "id": "3.2",
+     "titre": "Allumer et éteindre",
+     "consigne": "Le bouton A allume la LED, le bouton B l'éteint.",
+     "indices": [
+      "Il faut deux blocs « quand le bouton … est appuyé » : un pour A, un pour B.",
+      "Dans le deuxième, choisis B dans la liste ; « éteindre la LED » est dans « Affichage ».",
+      "« quand le bouton A » → « allumer la LED en … » ; « quand le bouton B » → « éteindre la LED »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_quand_bouton",
+        "champ": {
+         "BOUTON": "a"
+        },
+        "contient": {
+         "bloc": [
+          "g_led_couleur",
+          "g_led_rvb"
+         ]
+        }
+       },
+       {
+        "bloc": "g_quand_bouton",
+        "champ": {
+         "BOUTON": "b"
+        },
+        "contient": {
+         "bloc": "g_led_eteindre"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#ffffff"
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "b"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_led_eteindre"
+          }
+         }
+        },
+        "x": 360,
+        "y": 560
+       }
+      ]
+     }
+    },
+    {
+     "id": "3.3",
+     "titre": "Secoue-moi !",
+     "consigne": "Quand on secoue la carte, affiche un message de ton choix.",
+     "indices": [
+      "Les gestes de la carte sont dans « Capteurs ».",
+      "« quand la carte est secouée » déclenche ce qu'il contient quand on secoue la carte.",
+      "Pose « quand la carte est secouée » et mets dedans « afficher … » avec un texte. Dans la simulation, utilise le geste « secouer »."
+     ],
+     "regle": {
+      "bloc": "g_quand_geste",
+      "champ": {
+       "GESTE": "shake"
+      },
+      "contient": {
+       "bloc": [
+        "g_afficher",
+        "g_afficher_texte_valeur",
+        "g_ecran_texte_xy"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_geste",
+        "fields": {
+         "GESTE": "shake"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Ouh la la !"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    },
+    {
+     "id": "3.4",
+     "titre": "Touche musicale",
+     "consigne": "Quand on touche la touche haut (N), la carte joue une note.",
+     "indices": [
+      "Les touches tactiles N, S, E, W sont dans « Boutons et touches ».",
+      "« quand la touche haut (N) est touchée » réagit au doigt posé sur la touche N.",
+      "Pose « quand la touche haut (N) est touchée » et mets dedans « jouer 523 Hz pendant 200 ms » (catégorie « Son »)."
+     ],
+     "regle": {
+      "bloc": "g_quand_touche",
+      "champ": {
+       "TOUCHE": "n"
+      },
+      "contient": {
+       "bloc": [
+        "g_son_duree",
+        "g_son"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_touche",
+        "fields": {
+         "TOUCHE": "n"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_son_duree",
+           "inputs": {
+            "FREQ": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 523
+              }
+             }
+            },
+            "DUREE": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 200
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    },
+    {
+     "id": "3.5",
+     "titre": "Compteur d'appuis",
+     "consigne": "Affiche en permanence le nombre d'appuis sur le bouton A.",
+     "indices": [
+      "Dans « Boutons et touches », un bloc rond compte les appuis.",
+      "« nombre d'appuis sur le bouton A » se met dans un bloc « afficher … », à répéter sans fin.",
+      "Dans « répéter indéfiniment » : « afficher nombre d'appuis sur le bouton A » puis « attendre 200 ms »."
+     ],
+     "regle": {
+      "bloc": [
+       "g_afficher",
+       "g_afficher_texte_valeur",
+       "g_ecran_texte_xy"
+      ],
+      "contient": {
+       "bloc": "g_nb_appuis"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_nb_appuis",
+              "fields": {
+               "BOUTON": "a"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "ms"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 200
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "3.6",
+     "titre": "Tant que j'appuie",
+     "consigne": "La LED est verte tant que le bouton B est enfoncé, éteinte sinon.",
+     "indices": [
+      "Il faut tester le bouton sans arrêt : « si … sinon » (catégorie « Logique ») dans « répéter indéfiniment ».",
+      "Le bloc hexagonal « bouton B est appuyé » (« Boutons et touches ») est vrai pendant l'appui.",
+      "Dans « répéter indéfiniment » : « si bouton B est appuyé alors allumer la LED en vert sinon éteindre la LED »."
+     ],
+     "regle": {
+      "bloc": "controls_if",
+      "ancetre": "g_toujours",
+      "contient": [
+       {
+        "bloc": "g_bouton_est"
+       },
+       {
+        "bloc": "g_led_eteindre"
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "g_bouton_est",
+              "fields": {
+               "BOUTON": "b",
+               "ETAT": "is_"
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#00ff00"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "g_led_eteindre"
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "titre": "Niveau 4 — Décider et mémoriser",
+   "exercices": [
+    {
+     "id": "4.1",
+     "titre": "Mon compteur",
+     "consigne": "Avec une variable « score » : le bouton A ajoute 1 au score, puis l'affiche.",
+     "indices": [
+      "Crée une variable « score » dans la catégorie « Variables ».",
+      "« ajouter 1 à score » augmente la variable ; mets ce bloc dans « quand le bouton A est appuyé ».",
+      "« au démarrage » : « mettre score à 0 ». « quand le bouton A » : « ajouter 1 à score » puis « afficher score »."
+     ],
+     "regle": {
+      "bloc": "g_quand_bouton",
+      "contient": [
+       {
+        "bloc": "math_change"
+       },
+       {
+        "bloc": [
+         "g_afficher",
+         "g_afficher_texte_valeur",
+         "g_ecran_texte_xy"
+        ]
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "variables_set",
+           "fields": {
+            "VAR": {
+             "name": "score"
+            }
+           },
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "math_change",
+           "fields": {
+            "VAR": {
+             "name": "score"
+            }
+           },
+           "inputs": {
+            "DELTA": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_afficher",
+             "inputs": {
+              "VALUE": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "score"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.2",
+     "titre": "Thermostat",
+     "consigne": "Si la température dépasse 25 °C, la LED est rouge ; sinon, elle est bleue.",
+     "indices": [
+      "Il faut comparer la température à 25, sans arrêt : « si … sinon » dans « répéter indéfiniment ».",
+      "Le bloc de comparaison « … > … » est dans « Logique » ; la température dans « Capteurs ».",
+      "« si température (°C) > 25 alors LED rouge sinon LED bleue ». Teste en bougeant le curseur Température du simulateur."
+     ],
+     "regle": {
+      "bloc": "controls_if",
+      "contient": [
+       {
+        "bloc": "logic_compare",
+        "contient": {
+         "bloc": "g_temperature"
+        }
+       },
+       {
+        "bloc": [
+         "g_led_couleur",
+         "g_led_rvb"
+        ],
+        "min": 1
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "GT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "g_temperature"
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 25
+                 }
+                }
+               }
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#ff0000"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#0000ff"
+              }
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.3",
+     "titre": "Lancer de dé",
+     "consigne": "Quand on secoue la carte, affiche un nombre au hasard entre 1 et 6.",
+     "indices": [
+      "Le hasard est dans la catégorie « Maths ».",
+      "« entier aléatoire entre 1 et 6 » donne un nombre différent à chaque fois.",
+      "« quand la carte est secouée » → « afficher entier aléatoire entre 1 et 6 »."
+     ],
+     "regle": {
+      "bloc": "g_quand_geste",
+      "contient": {
+       "bloc": [
+        "g_afficher",
+        "g_afficher_texte_valeur",
+        "g_ecran_texte_xy"
+       ],
+       "contient": {
+        "bloc": "math_random_int"
+       }
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_geste",
+        "fields": {
+         "GESTE": "shake"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "math_random_int",
+              "inputs": {
+               "FROM": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 1
+                 }
+                }
+               },
+               "TO": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 6
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.4",
+     "titre": "Veilleuse",
+     "consigne": "Plus il fait sombre, plus la LED brille : convertis la lumière (0 à 255) en luminosité inversée (255 à 0).",
+     "indices": [
+      "La lumière se mesure dans « Capteurs » ; la LED se règle avec « allumer la LED rouge … vert … bleu … ».",
+      "Le bloc « convertir … de … – … vers … – … » (catégorie « Maths ») passe d'une échelle à une autre.",
+      "Dans « répéter indéfiniment » : « mettre l à convertir niveau de lumière de 0 – 255 vers 255 – 0 », puis « allumer la LED rouge l vert l bleu l »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_led_rvb",
+        "ancetre": "g_toujours"
+       },
+       {
+        "bloc": "g_map",
+        "contient": {
+         "bloc": "g_lumiere"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "variables_set",
+           "fields": {
+            "VAR": {
+             "name": "l"
+            }
+           },
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_map",
+              "inputs": {
+               "VALEUR": {
+                "block": {
+                 "type": "g_lumiere"
+                }
+               },
+               "A": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 255
+                 }
+                }
+               },
+               "C": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 255
+                 }
+                }
+               },
+               "D": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_led_rvb",
+             "inputs": {
+              "R": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "l"
+                 }
+                }
+               }
+              },
+              "G": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "l"
+                 }
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "l"
+                 }
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_attendre",
+               "fields": {
+                "UNITE": "ms"
+               },
+               "inputs": {
+                "TEMPS": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 100
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "4.5",
+     "titre": "Ma première fonction",
+     "consigne": "Crée une fonction « alerte » qui fait clignoter la LED en rouge, et appelle-la quand on appuie sur A.",
+     "indices": [
+      "Les fonctions sont dans la catégorie « Fonctions ».",
+      "Le bloc « pour faire quelque chose » se renomme : appelle-le alerte et mets dedans le clignotement.",
+      "Fonction « alerte » : LED rouge, attendre 200 ms, éteindre, attendre 200 ms. Puis « quand le bouton A » → « alerte »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "procedures_defnoreturn",
+        "contient": {
+         "bloc": [
+          "g_led_couleur",
+          "g_led_rvb"
+         ]
+        }
+       },
+       {
+        "bloc": "procedures_callnoreturn",
+        "ancetre": "g_quand_bouton"
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "procedures_defnoreturn",
+        "fields": {
+         "NAME": "alerte"
+        },
+        "inputs": {
+         "STACK": {
+          "block": {
+           "type": "g_led_couleur",
+           "fields": {
+            "COULEUR": "#ff0000"
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "ms"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 200
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "g_led_eteindre",
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "ms"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 200
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 30
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "procedures_callnoreturn",
+           "extraState": {
+            "name": "alerte"
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "titre": "Niveau 5 — Capteurs, graphique et radio",
+   "exercices": [
+    {
+     "id": "5.1",
+     "titre": "Courbe de température",
+     "consigne": "Trace la température sur l'écran en mode graphique, un point par seconde.",
+     "indices": [
+      "L'écran a un mode graphique : « mettre l'écran en mode … » dans « Affichage ».",
+      "Choisis le mode graphique au démarrage, puis ajoute un point à chaque tour de boucle.",
+      "« au démarrage » : mode graphique. « répéter indéfiniment » : « ajouter le point température (°C) au graphique », « attendre 1 seconde »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_mode_ecran",
+        "champ": {
+         "MODE": "plot"
+        }
+       },
+       {
+        "bloc": "g_graph_point",
+        "contient": {
+         "bloc": "g_temperature"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_mode_ecran",
+           "fields": {
+            "MODE": "plot"
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_graph_point",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_temperature"
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.2",
+     "titre": "Boussole",
+     "consigne": "Affiche sans arrêt le cap de la boussole, en degrés.",
+     "indices": [
+      "La boussole est dans « Capteurs ».",
+      "« cap de la boussole (°) » vaut 0 vers le nord, 90 vers l'est…",
+      "Dans « répéter indéfiniment » : « afficher cap de la boussole » puis « attendre 500 ms »."
+     ],
+     "regle": {
+      "bloc": [
+       "g_afficher",
+       "g_afficher_texte_valeur",
+       "g_ecran_texte_xy"
+      ],
+      "contient": {
+       "bloc": "g_cap"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_cap"
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "ms"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 500
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.3",
+     "titre": "Niveau à bulle",
+     "consigne": "Affiche l'inclinaison de la carte ; la LED est verte quand elle est presque à plat (entre -5 et 5°).",
+     "indices": [
+      "L'inclinaison est dans « Capteurs » ; « et » (catégorie « Logique ») combine deux conditions.",
+      "Il faut « si inclinaison > -5 et inclinaison < 5 alors LED verte sinon LED éteinte ».",
+      "Dans « répéter indéfiniment » : afficher l'inclinaison, puis le « si … sinon » avec le bloc « et » et deux comparaisons."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "controls_if",
+        "contient": {
+         "bloc": "g_inclinaison"
+        }
+       },
+       {
+        "bloc": "logic_operation"
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_inclinaison",
+              "fields": {
+               "AXE": "pitch"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "controls_if",
+             "inputs": {
+              "IF0": {
+               "block": {
+                "type": "logic_operation",
+                "fields": {
+                 "OP": "AND"
+                },
+                "inputs": {
+                 "A": {
+                  "block": {
+                   "type": "logic_compare",
+                   "fields": {
+                    "OP": "GT"
+                   },
+                   "inputs": {
+                    "A": {
+                     "block": {
+                      "type": "g_inclinaison",
+                      "fields": {
+                       "AXE": "pitch"
+                      }
+                     }
+                    },
+                    "B": {
+                     "block": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": -5
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "logic_compare",
+                   "fields": {
+                    "OP": "LT"
+                   },
+                   "inputs": {
+                    "A": {
+                     "block": {
+                      "type": "g_inclinaison",
+                      "fields": {
+                       "AXE": "pitch"
+                      }
+                     }
+                    },
+                    "B": {
+                     "block": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 5
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "DO0": {
+               "block": {
+                "type": "g_led_couleur",
+                "fields": {
+                 "COULEUR": "#00ff00"
+                }
+               }
+              },
+              "ELSE": {
+               "block": {
+                "type": "g_led_eteindre"
+               }
+              }
+             },
+             "extraState": {
+              "hasElse": true
+             },
+             "next": {
+              "block": {
+               "type": "g_attendre",
+               "fields": {
+                "UNITE": "ms"
+               },
+               "inputs": {
+                "TEMPS": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 200
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.4",
+     "titre": "Alarme de lumière",
+     "consigne": "Si quelqu'un allume la lumière (niveau supérieur à 150), la carte sonne.",
+     "indices": [
+      "On compare le niveau de lumière à 150, sans arrêt.",
+      "« si niveau de lumière > 150 alors jouer … Hz » ; le son est dans « Son ».",
+      "Dans « répéter indéfiniment » : « si niveau de lumière > 150 alors jouer 1000 Hz pendant 200 ms ». Teste avec le curseur Lumière."
+     ],
+     "regle": {
+      "bloc": "controls_if",
+      "contient": [
+       {
+        "bloc": "g_lumiere"
+       },
+       {
+        "bloc": [
+         "g_son_duree",
+         "g_son"
+        ]
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "GT"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "g_lumiere"
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 150
+                 }
+                }
+               }
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "g_son_duree",
+              "inputs": {
+               "FREQ": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 1000
+                 }
+                }
+               },
+               "DUREE": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 200
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "5.5",
+     "titre": "Messagerie radio",
+     "consigne": "Le bouton A envoie « coucou » par radio ; un message reçu s'affiche sur l'écran.",
+     "indices": [
+      "La radio a sa catégorie « Radio ». Ouvre le multi-éditeur (menu Fichier) pour essayer avec deux cartes.",
+      "« envoyer par radio … » envoie ; « quand un message radio est reçu » réagit, et « message radio reçu » contient le texte.",
+      "« quand le bouton A » → « envoyer par radio \"coucou\" ». « quand un message radio est reçu » → « afficher message radio reçu »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_radio_envoyer",
+        "ancetre": "g_quand_bouton"
+       },
+       {
+        "bloc": "g_radio_recu",
+        "contient": {
+         "bloc": [
+          "g_afficher",
+          "g_afficher_texte_valeur",
+          "g_ecran_texte_xy"
+         ],
+         "contient": {
+          "bloc": "g_radio_message"
+         }
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_radio_canal",
+           "inputs": {
+            "CANAL": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_radio_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "coucou"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       },
+       {
+        "type": "g_radio_recu",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "g_radio_message"
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 560
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n6",
+   "titre": "Niveau 6 — Modules Grove",
+   "exercices": [
+    {
+     "id": "6.1",
+     "titre": "LED Grove",
+     "consigne": "Branche une LED Grove sur le port Grove 2 (P7) et fais-la clignoter.",
+     "indices": [
+      "Les modules Grove sont dans la catégorie « Grove », sous-menu « LED ».",
+      "« allumer la LED sur P… » allume ou éteint ; choisis P7, la broche du port Grove 2.",
+      "Dans « répéter indéfiniment » : LED sur P7 allumée, attendre 1 s, LED sur P7 éteinte, attendre 1 s. Ouvre le montage pour voir le branchement."
+     ],
+     "regle": {
+      "bloc": "grove_led_etat",
+      "ancetre": "g_toujours",
+      "min": 2
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_led_etat",
+           "fields": {
+            "ETAT": "1",
+            "BROCHE": "pin7"
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "grove_led_etat",
+               "fields": {
+                "ETAT": "0",
+                "BROCHE": "pin7"
+               },
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "s"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.2",
+     "titre": "Bouton poussoir",
+     "consigne": "La LED de la carte s'allume en rose tant que le bouton poussoir Grove est enfoncé.",
+     "indices": [
+      "Le bouton poussoir Grove a son sous-menu dans « Grove ».",
+      "« le bouton poussoir sur P… est appuyé » est vrai pendant l'appui : il va dans un « si … sinon ».",
+      "Dans « répéter indéfiniment » : « si le bouton poussoir sur P7 est appuyé alors LED rose sinon éteindre la LED »."
+     ],
+     "regle": {
+      "bloc": "controls_if",
+      "contient": {
+       "bloc": "grove_bouton_appuye"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "grove_bouton_appuye",
+              "fields": {
+               "BROCHE": "pin7"
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#ff0066"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "g_led_eteindre"
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.3",
+     "titre": "Télémètre",
+     "consigne": "Affiche la distance mesurée par le capteur à ultrasons Grove, en centimètres.",
+     "indices": [
+      "Sous-menu « Ultrason » de la catégorie « Grove ».",
+      "« distance (cm) » est un bloc rond : mets-le dans « afficher … ».",
+      "Dans « répéter indéfiniment » : « afficher distance (cm) sur P7 » puis « attendre 500 ms ». Règle la distance avec le curseur du simulateur."
+     ],
+     "regle": {
+      "bloc": [
+       "g_afficher",
+       "g_afficher_texte_valeur",
+       "g_ecran_texte_xy"
+      ],
+      "contient": {
+       "bloc": [
+        "grove_ultrason_cm",
+        "g_ultrason"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_afficher",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "grove_ultrason_cm",
+              "fields": {
+               "BROCHE": "pin7"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "ms"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 500
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.4",
+     "titre": "Ruban arc-en-ciel",
+     "consigne": "Avec un ruban de LED Grove, allume tout le ruban en rouge, puis en vert, puis en bleu, en boucle.",
+     "indices": [
+      "Sous-menu « LED » de « Grove », partie « Ruban RGB ».",
+      "Commence par « définir le ruban … » au démarrage, puis « allumer le ruban en … » dans la boucle.",
+      "« au démarrage » : définir le ruban sur P7. « répéter indéfiniment » : ruban rouge, attendre, ruban vert, attendre, ruban bleu, attendre."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "grove_ruban_definir"
+       },
+       {
+        "bloc": "grove_ruban_couleur",
+        "ancetre": "g_toujours",
+        "min": 3
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_ruban_definir",
+           "fields": {
+            "BROCHE": "pin7",
+            "NB": "30"
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_ruban_couleur",
+           "fields": {
+            "COULEUR": "0xFF0000"
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "grove_ruban_couleur",
+               "fields": {
+                "COULEUR": "0x00FF00"
+               },
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "s"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 1
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "grove_ruban_couleur",
+                   "fields": {
+                    "COULEUR": "0x0000FF"
+                   },
+                   "next": {
+                    "block": {
+                     "type": "g_attendre",
+                     "fields": {
+                      "UNITE": "s"
+                     },
+                     "inputs": {
+                      "TEMPS": {
+                       "block": {
+                        "type": "math_number",
+                        "fields": {
+                         "NUM": 1
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.5",
+     "titre": "Servo piloté",
+     "consigne": "Le potentiomètre Grove commande l'angle d'un servomoteur (0 à 180°).",
+     "indices": [
+      "Le potentiomètre est dans « Grove » ; le servomoteur dans « Modules ».",
+      "Le potentiomètre peut donner un angle : choisis l'unité « angle » ; « convertir » (Maths) ramène 0–300° à 0–180°.",
+      "Dans « répéter indéfiniment » : « servomoteur sur P1 angle convertir (potentiomètre sur P0 en angle) de 0–300 vers 0–180 »."
+     ],
+     "regle": {
+      "bloc": "g_servo",
+      "contient": {
+       "bloc": [
+        "grove_potentiometre",
+        "g_module_analogique"
+       ]
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_servo",
+           "fields": {
+            "BROCHE": "P1"
+           },
+           "inputs": {
+            "ANGLE": {
+             "block": {
+              "type": "g_map",
+              "inputs": {
+               "VALEUR": {
+                "block": {
+                 "type": "grove_potentiometre",
+                 "fields": {
+                  "BROCHE": "pin0",
+                  "UNITE": "angle"
+                 }
+                }
+               },
+               "A": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 300
+                 }
+                }
+               },
+               "C": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 0
+                 }
+                }
+               },
+               "D": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 180
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "ms"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 100
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.6",
+     "titre": "Alarme anti-intrus",
+     "consigne": "Si le détecteur de mouvement Grove voit quelqu'un, le buzzer Grove sonne.",
+     "indices": [
+      "Le détecteur de mouvement et le buzzer ont chacun leur sous-menu dans « Grove ».",
+      "« mouvement détecté sur P… » est vrai quand quelqu'un bouge : mets-le dans un « si ».",
+      "Dans « répéter indéfiniment » : « si mouvement détecté sur P7 alors bip du buzzer sur P0 pendant 500 ms ». Dans le montage, clique sur le détecteur."
+     ],
+     "regle": {
+      "bloc": "controls_if",
+      "contient": [
+       {
+        "bloc": "grove_pir"
+       },
+       {
+        "bloc": [
+         "grove_buzzer_bip",
+         "grove_buzzer_etat"
+        ]
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "grove_pir",
+              "fields": {
+               "BROCHE": "pin7"
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "grove_buzzer_bip",
+              "fields": {
+               "BROCHE": "pin0"
+              },
+              "inputs": {
+               "DUREE": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 500
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.7",
+     "titre": "Écran LCD",
+     "consigne": "Écris la température sur un écran LCD Grove (port Grove 1, I2C).",
+     "indices": [
+      "Sous-menu « Affichage » de « Grove », partie « Écran LCD 16x2 ».",
+      "« écrire … sur le LCD en colonne … ligne … » accepte aussi un nombre : mets-y la température.",
+      "« au démarrage » : initialiser le LCD. « répéter indéfiniment » : écrire « température (°C) » en colonne 0 ligne 0, attendre 1 s."
+     ],
+     "regle": {
+      "bloc": [
+       "grove_lcd_texte",
+       "grove_lcdrgb_texte",
+       "grove_oled_texte"
+      ],
+      "contient": {
+       "bloc": "g_temperature"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_lcd_init"
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_lcd_texte",
+           "inputs": {
+            "TEXTE": {
+             "block": {
+              "type": "g_temperature"
+             }
+            },
+            "X": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "Y": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_attendre",
+             "fields": {
+              "UNITE": "s"
+             },
+             "inputs": {
+              "TEMPS": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     }
+    },
+    {
+     "id": "6.8",
+     "titre": "Afficheur de score",
+     "consigne": "Le bouton A augmente un score affiché sur l'afficheur Grove à 4 chiffres.",
+     "indices": [
+      "Sous-menu « Affichage » de « Grove », partie « Afficheur 4 digits » ; le score est une variable.",
+      "« afficher le nombre … » montre une valeur sur les 4 chiffres ; « ajouter 1 à score » est dans « Variables ».",
+      "« au démarrage » : score à 0, afficher le nombre score. « quand le bouton A » : ajouter 1 à score, afficher le nombre score."
+     ],
+     "regle": {
+      "bloc": "grove_4d_nombre",
+      "ancetre": "g_quand_bouton",
+      "contient": {
+       "bloc": "variables_get"
+      }
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "variables_set",
+           "fields": {
+            "VAR": {
+             "name": "score"
+            }
+           },
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "grove_4d_nombre",
+             "inputs": {
+              "VALEUR": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "score"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "math_change",
+           "fields": {
+            "VAR": {
+             "name": "score"
+            }
+           },
+           "inputs": {
+            "DELTA": {
+             "block": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "grove_4d_nombre",
+             "inputs": {
+              "VALEUR": {
+               "block": {
+                "type": "variables_get",
+                "fields": {
+                 "VAR": {
+                  "name": "score"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "n7",
+   "titre": "Niveau 7 — Projets",
+   "exercices": [
+    {
+     "id": "7.1",
+     "titre": "Station météo",
+     "consigne": "Affiche toutes les deux secondes la température et l'humidité d'un capteur Grove sur un écran LCD.",
+     "indices": [
+      "Capteur de température et d'humidité : sous-menu « Environnement » de « Grove » ; écran LCD : sous-menu « Affichage ».",
+      "Ligne 0 du LCD pour la température, ligne 1 pour l'humidité ; « mesure … » choisit la grandeur.",
+      "Au démarrage : initialiser le capteur et le LCD. En boucle : effacer, écrire la température ligne 0, l'humidité ligne 1, attendre 2 s."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": [
+         "grove_lcd_texte",
+         "grove_lcdrgb_texte",
+         "grove_oled_texte"
+        ],
+        "contient": {
+         "bloc": [
+          "grove_th_mesure",
+          "grove_dht11_mesure",
+          "grove_dht22_mesure",
+          "g_dht"
+         ]
+        },
+        "min": 2
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_th_init",
+           "next": {
+            "block": {
+             "type": "grove_lcd_init"
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "grove_lcd_effacer",
+           "next": {
+            "block": {
+             "type": "grove_lcd_texte",
+             "inputs": {
+              "TEXTE": {
+               "block": {
+                "type": "grove_th_mesure",
+                "fields": {
+                 "GRANDEUR": "c"
+                }
+               }
+              },
+              "X": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              },
+              "Y": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "grove_lcd_texte",
+               "inputs": {
+                "TEXTE": {
+                 "block": {
+                  "type": "grove_th_mesure",
+                  "fields": {
+                   "GRANDEUR": "h"
+                  }
+                 }
+                },
+                "X": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 0
+                  }
+                 }
+                },
+                "Y": {
+                 "block": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 1
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "s"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 2
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     },
+     "points": 2
+    },
+    {
+     "id": "7.2",
+     "titre": "Radar de recul",
+     "consigne": "Plus un obstacle est proche du capteur à ultrasons, plus la LED est rouge ; en dessous de 10 cm, la carte sonne.",
+     "indices": [
+      "Combine le capteur à ultrasons Grove, la LED de la carte et le son.",
+      "« si distance < 10 alors son » ; pour la couleur, « convertir distance de 0–100 vers 255–0 » dans le rouge de la LED.",
+      "Dans la boucle : mettre d dans une variable, LED rouge = convertir d de 0–100 vers 255–0, puis « si d < 10 alors jouer 1000 Hz pendant 100 ms »."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "controls_if",
+        "contient": [
+         {
+          "bloc": "logic_compare"
+         },
+         {
+          "bloc": [
+           "g_son_duree",
+           "g_son",
+           "grove_buzzer_bip",
+           "grove_buzzer_etat"
+          ]
+         }
+        ]
+       },
+       {
+        "bloc": [
+         "grove_ultrason_cm",
+         "g_ultrason"
+        ]
+       },
+       {
+        "bloc": [
+         "g_led_rvb",
+         "g_led_couleur",
+         "g_led_composante"
+        ]
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "variables_set",
+           "fields": {
+            "VAR": {
+             "name": "d"
+            }
+           },
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "grove_ultrason_cm",
+              "fields": {
+               "BROCHE": "pin7"
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_led_rvb",
+             "inputs": {
+              "R": {
+               "block": {
+                "type": "g_map",
+                "inputs": {
+                 "VALEUR": {
+                  "block": {
+                   "type": "variables_get",
+                   "fields": {
+                    "VAR": {
+                     "name": "d"
+                    }
+                   }
+                  }
+                 },
+                 "A": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 0
+                   }
+                  }
+                 },
+                 "B": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 100
+                   }
+                  }
+                 },
+                 "C": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 255
+                   }
+                  }
+                 },
+                 "D": {
+                  "block": {
+                   "type": "math_number",
+                   "fields": {
+                    "NUM": 0
+                   }
+                  }
+                 }
+                }
+               }
+              },
+              "G": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              },
+              "B": {
+               "block": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "controls_if",
+               "inputs": {
+                "IF0": {
+                 "block": {
+                  "type": "logic_compare",
+                  "fields": {
+                   "OP": "LT"
+                  },
+                  "inputs": {
+                   "A": {
+                    "block": {
+                     "type": "variables_get",
+                     "fields": {
+                      "VAR": {
+                       "name": "d"
+                      }
+                     }
+                    }
+                   },
+                   "B": {
+                    "block": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 10
+                     }
+                    }
+                   }
+                  }
+                 }
+                },
+                "DO0": {
+                 "block": {
+                  "type": "g_son_duree",
+                  "inputs": {
+                   "FREQ": {
+                    "block": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 1000
+                     }
+                    }
+                   },
+                   "DUREE": {
+                    "block": {
+                     "type": "math_number",
+                     "fields": {
+                      "NUM": 100
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "g_attendre",
+                 "fields": {
+                  "UNITE": "ms"
+                 },
+                 "inputs": {
+                  "TEMPS": {
+                   "block": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 100
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 230
+       }
+      ]
+     },
+     "points": 2
+    },
+    {
+     "id": "7.3",
+     "titre": "Jeu de réflexes",
+     "consigne": "La LED s'allume après une attente au hasard ; appuie vite sur A : ton temps de réaction s'affiche en millisecondes.",
+     "indices": [
+      "Il faut : une attente au hasard, le chronomètre remis à zéro, puis attendre l'appui sur A.",
+      "« attendre jusqu'à bouton A est appuyé » (« Temps ») bloque le programme jusqu'à l'appui ; ensuite, lis le chronomètre en ms.",
+      "Au démarrage : attendre (entier aléatoire 1000–4000) ms, LED verte, remettre le chronomètre à zéro, attendre jusqu'à bouton A, afficher le temps en ms."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_chrono_demarrer"
+       },
+       {
+        "bloc": "g_attendre_jusqua"
+       },
+       {
+        "bloc": [
+         "g_afficher",
+         "g_afficher_texte_valeur",
+         "g_ecran_texte_xy"
+        ],
+        "contient": {
+         "bloc": "g_chrono_lire"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_attendre",
+           "fields": {
+            "UNITE": "ms"
+           },
+           "inputs": {
+            "TEMPS": {
+             "block": {
+              "type": "math_random_int",
+              "inputs": {
+               "FROM": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 1000
+                 }
+                }
+               },
+               "TO": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 4000
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "g_led_couleur",
+             "fields": {
+              "COULEUR": "#00ff00"
+             },
+             "next": {
+              "block": {
+               "type": "g_chrono_demarrer",
+               "next": {
+                "block": {
+                 "type": "g_attendre_jusqua",
+                 "inputs": {
+                  "COND": {
+                   "block": {
+                    "type": "g_bouton_est",
+                    "fields": {
+                     "BOUTON": "a",
+                     "ETAT": "is_"
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "g_afficher_texte_valeur",
+                   "inputs": {
+                    "TEXTE": {
+                     "block": {
+                      "type": "text",
+                      "fields": {
+                       "TEXT": "réaction (ms) : "
+                      }
+                     }
+                    },
+                    "VALEUR": {
+                     "block": {
+                      "type": "g_chrono_lire",
+                      "fields": {
+                       "UNITE": "ms"
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       }
+      ]
+     },
+     "points": 2
+    },
+    {
+     "id": "7.4",
+     "titre": "Sondage radio",
+     "consigne": "Chaque carte vote : A envoie « oui », B envoie « non » ; à la réception, la LED devient verte pour oui, rouge pour non.",
+     "indices": [
+      "Deux boutons qui envoient, une réception qui décide : catégories « Radio » et « Logique ».",
+      "Dans « quand un message radio est reçu », compare « message radio reçu » au texte \"oui\" avec « = ».",
+      "A → envoyer \"oui\" ; B → envoyer \"non\" ; réception → « si message radio reçu = \"oui\" alors LED verte sinon LED rouge ». Essaie dans le multi-éditeur."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "bloc": "g_radio_envoyer",
+        "ancetre": "g_quand_bouton",
+        "min": 2
+       },
+       {
+        "bloc": "controls_if",
+        "ancetre": "g_radio_recu",
+        "contient": {
+         "bloc": "g_radio_message"
+        }
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_radio_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "oui"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "b"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_radio_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "non"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 530
+       },
+       {
+        "type": "g_radio_recu",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "controls_if",
+           "inputs": {
+            "IF0": {
+             "block": {
+              "type": "logic_compare",
+              "fields": {
+               "OP": "EQ"
+              },
+              "inputs": {
+               "A": {
+                "block": {
+                 "type": "g_radio_message"
+                }
+               },
+               "B": {
+                "block": {
+                 "type": "text",
+                 "fields": {
+                  "TEXT": "oui"
+                 }
+                }
+               }
+              }
+             }
+            },
+            "DO0": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#00ff00"
+              }
+             }
+            },
+            "ELSE": {
+             "block": {
+              "type": "g_led_couleur",
+              "fields": {
+               "COULEUR": "#ff0000"
+              }
+             }
+            }
+           },
+           "extraState": {
+            "hasElse": true
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 630
+       }
+      ]
+     },
+     "points": 2
+    }
+   ]
+  }
+ ]
+}
