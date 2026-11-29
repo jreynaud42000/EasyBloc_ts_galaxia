@@ -148,6 +148,44 @@ expliqués ; requête Internet (trajet carte → box → Internet → serveur, H
 fois de chaque côté ; César ; Python généré relu. **Non vérifié sur carte** : présence de `network`, `socket` et du mode
 point d'accès dans le firmware Thingz MicroPython, UDP entre deux vraies cartes, adresse fixe avant connexion.
 
+## Simulation de réseau type Filius (maquette A, lot 1 sur 3)
+
+`js/reseau-vue.js` et `css/reseau.css` : vue plein écran sous la barre d'outils (bouton « Réseau » de la barre de la
+simulation, Fichier > Simulation de réseau). Mode Conception : palette (Galaxia, ordinateur, commutateur, routeur,
+serveur web), outil « Relier » (Wi-Fi en pointillés pour une Galaxia, câble sinon), déplacement à la souris, réglages de
+l'appareil choisi (nom ; adresse IP, masque, passerelle d'un hôte ; adresse et masque de chaque interface d'un routeur
+et sa table de routage ; page d'un serveur), champ faux encadré de rouge, Suppr pour effacer. Mode Simulation : ping ou
+requête web d'un appareil vers une adresse ; paquet animé (orange à l'aller, vert au retour, rouge où il se perd) ;
+journal des paquets étape par étape. Moteur : domaine de diffusion à travers les commutateurs, envoi direct ou à la
+passerelle, routeurs (réseaux reliés puis table de routage, route la plus précise), 16 routeurs au plus ; pannes nommées
+(pas d'adresse, passerelle hors réseau, adresse absente, pas de route, conflit d'adresses, réponse sans route de retour).
+Réseau d'exemple : réseau local 192.168.1.0/24 (2 Galaxia, PC, switch), routeur, serveur 10.0.0.5. Le plan est enregistré
+avec le programme (clé `reseau` du .json et de la sauvegarde automatique, app.js). Thèmes sombre / clair / contraste
+élevé, `prefers-reduced-motion` respecté, éléments atteignables au clavier.
+Vérifié (navigateur) : acheminement dans l'exemple (6 cas) et à deux routeurs (sans puis avec routes, aller et retour),
+ping animé et journal, requête web, ajout et liaison à la souris, champ invalide signalé, enregistrement après
+rechargement, thème clair.
+Lot 2 (Galaxia reliées aux programmes) : chaque éditeur a une étiquette (« Carte 1 », « Carte 2 » dans le multi-éditeur,
+sinon « Carte principale ») ; une Galaxia du plan s'associe à une étiquette (réglage « Programme exécuté »). Quand le
+programme de cette carte tourne et qu'un plan l'associe, ses blocs passent par le plan (reseau.js) : « se connecter » prend
+l'adresse fixée par le programme, sinon celle du plan ; « envoyer à l'adresse IP » est acheminé par le moteur du plan et
+remis à la carte associée à la Galaxia d'arrivée ; « page web » interroge un serveur du plan (adresse IP ou nom). Le plan
+de l'éditeur qui le détient est publié (canal `galaxia-plan-v1`, le plus récemment modifié fait foi) ; les cartes en
+marche s'annoncent avec leur configuration, qui remplace celle du plan (adresse affichée en direct, « ▶ Carte 2 »).
+Paquets des programmes animés sur le plan de l'éditeur qui le détient. Sans plan associé, le réseau simplifié (box,
+Internet) reste en place. Disposition étroite (≤ 640 px, multi-éditeur). Vérifié dans le multi-éditeur : message carte 1
+→ carte 2, page du serveur par le routeur, adresse absente, message vers un PC (ignoré), adresse fixée par le programme
+de la carte 2 (l'ancienne ne répond plus, la nouvelle reçoit).
+Lot 3 (exercices et aide) : niveau 9 « Simulation de réseau » (6 exercices : premier réseau local, ajouter un objet
+connecté, panne d'adressage, programme dans le réseau, rôle du routeur, serveur web). Moteur d'exercices : règle `reseau`
+(vérifiée par `EB_reseauVue.verifier` : appareils_min, ping, web aller-retour, sans_conflit, carte_associee, page_sauf),
+plans `depart_reseau` / `solution_reseau`, vue ouverte au lancement (`ouvrir_reseau`), vérification relancée à chaque
+modification du plan (événement `eb-reseau-change`). Page d'aide `aide/vue-reseau.html` (2 captures annotées A à F,
+appareils, adresses, pannes, programmes), ouverte par Aide > « Aide : simulation de réseau » et le bouton « Aide » de la
+vue. Correction : le calque des paquets survit au redessin périodique (l'animation disparaissait).
+Vérifié : les 51 exercices (départ refusé, solution acceptée pour les 6 nouveaux) ; parcours réel de 9.3 (vue ouverte sur le
+plan en panne, validation ★★★ après la seconde correction) ; page d'aide ouverte depuis la vue.
+
 ## Exercices pas à pas (V0.9)
 
 Fichier > Exercices pas à pas. Moteur `js/exercices.js` repris tel quel d'EasyBloc micro:bit (panneau « Mission »,

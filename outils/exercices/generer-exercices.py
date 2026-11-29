@@ -400,6 +400,110 @@ N8 = [
 # 8.4 : le programme de départ contient l'erreur à trouver (autre réseau)
 N8[3]['depart'] = SOL(START(IPFIXE('192.168.2.20', '192.168.2.1'), WIFI(), ENVOI(T('test'), '192.168.1.30')), LOOP())
 
+# Niveau 9 : vue Réseau (js/reseau-vue.js), dans l'esprit de Filius. Plans écrits comme le réseau d'exemple de la vue.
+import copy
+def APP(id_, type_, nom, x, y, **plus): return dict(id=id_, type=type_, nom=nom, x=x, y=y, **plus)
+def HOTE(ip, gw, masque='255.255.255.0'): return dict(ip=ip, masque=masque, passerelle=gw)
+def PLAN_EXEMPLE():
+    return {
+        'appareils': [
+            APP('g1', 'galaxia', 'Galaxia 1', 60, 40, **HOTE('192.168.1.10', '192.168.1.1')),
+            APP('g2', 'galaxia', 'Galaxia 2', 60, 160, **HOTE('192.168.1.11', '192.168.1.1')),
+            APP('pc', 'pc', 'PC prof', 60, 280, **HOTE('192.168.1.20', '192.168.1.1')),
+            APP('sw', 'switch', 'Switch', 280, 160),
+            APP('r1', 'routeur', 'Routeur', 480, 160, interfaces={'l4': {'ip': '192.168.1.1', 'masque': '255.255.255.0'},
+                                                                   'l5': {'ip': '10.0.0.1', 'masque': '255.255.255.0'}}, routes=[]),
+            APP('sv', 'serveur', 'Serveur', 700, 160, page='Météo du jour : soleil, 21 °C', **HOTE('10.0.0.5', '10.0.0.1')),
+        ],
+        'liens': [dict(id='l1', a='g1', b='sw'), dict(id='l2', a='g2', b='sw'), dict(id='l3', a='pc', b='sw'),
+                  dict(id='l4', a='sw', b='r1'), dict(id='l5', a='r1', b='sv')],
+    }
+def AVEC(plan, appareils=(), liens=(), routes=None, **modifs):
+    p = copy.deepcopy(plan)
+    p['appareils'] += list(appareils); p['liens'] += list(liens)
+    for nom, champs in modifs.items():
+        a = next(x for x in p['appareils'] if x['id'] == nom)
+        for k, v in champs.items():
+            if k == 'interfaces': a['interfaces'].update(v)
+            else: a[k] = v
+    for rid, rs in (routes or {}).items():
+        next(x for x in p['appareils'] if x['id'] == rid)['routes'] = rs
+    return p
+PLAN_VIDE = {'appareils': [], 'liens': []}
+# Deux réseaux locaux reliés par deux routeurs (3e) : le PC distant est derrière le routeur 2.
+PLAN_DEUX = AVEC(PLAN_EXEMPLE(),
+                 [APP('r2', 'routeur', 'Routeur 2', 480, 320, interfaces={'l6': {'ip': '192.168.9.2', 'masque': '255.255.255.0'},
+                                                                           'l7': {'ip': '172.16.0.1', 'masque': '255.255.255.0'}}, routes=[]),
+                  APP('p2', 'pc', 'PC distant', 700, 320, **HOTE('172.16.0.10', '172.16.0.1'))],
+                 [dict(id='l6', a='r1', b='r2'), dict(id='l7', a='r2', b='p2')],
+                 r1={'interfaces': {'l6': {'ip': '192.168.9.1', 'masque': '255.255.255.0'}}})
+def RV(**regle): return {'reseau': regle}
+
+N9 = [
+    ex('9.1', 'Mon premier réseau local',
+       "Dans la vue Réseau, construis un réseau local : deux Galaxia et un ordinateur reliés à un commutateur. Donne-leur des adresses du réseau 192.168.1.0 (masque 255.255.255.0), puis réussis un ping de l'ordinateur vers une Galaxia.",
+       ["Ouvre la vue Réseau (bouton « Réseau » de la simulation). En mode Conception, la palette ajoute les appareils ; « Relier » trace les liaisons.",
+        "Chaque appareil reçoit une adresse différente : 192.168.1.10, 192.168.1.11, 192.168.1.20… avec le masque 255.255.255.0. Le commutateur n'a pas d'adresse.",
+        "Relie chaque appareil au commutateur, règle les adresses, puis passe en mode Simulation : clique sur l'ordinateur et envoie un ping vers 192.168.1.10."],
+       RV(tous=[{'appareils_min': {'galaxia': 2, 'pc': 1, 'switch': 1}}, {'ping': {'de': 'type:pc', 'vers': 'type:galaxia'}}]),
+       None),
+    ex('9.2', 'Ajouter un objet connecté',
+       "Ajoute au réseau une troisième Galaxia, reliée au commutateur, avec une adresse IP libre : elle doit pouvoir joindre le serveur 10.0.0.5, sans créer de conflit d'adresses.",
+       ["Regarde les adresses déjà prises dans le réseau 192.168.1.0 (Galaxia 1, Galaxia 2, PC prof, routeur).",
+        "La nouvelle Galaxia a besoin d'une adresse libre, du masque 255.255.255.0 et de la passerelle 192.168.1.1 (le routeur) pour sortir du réseau local.",
+        "Ajoute « Galaxia 3 », relie-la au commutateur, donne-lui 192.168.1.12, masque 255.255.255.0, passerelle 192.168.1.1, puis teste un ping vers 10.0.0.5."],
+       RV(tous=[{'ping': {'de': 'Galaxia 3', 'vers': '10.0.0.5'}}, {'sans_conflit': True}]),
+       None),
+    ex('9.3', 'Panne d\'adressage',
+       "La Galaxia 2 et le PC prof n'arrivent plus à joindre le serveur. Teste-les avec un ping, lis le journal des paquets, trouve les deux erreurs de réglage et corrige-les.",
+       ["Le journal des paquets indique à quel endroit et pourquoi le paquet se perd.",
+        "Compare l'adresse et la passerelle de chaque appareil avec celles du réseau 192.168.1.0 et de son routeur (192.168.1.1).",
+        "Galaxia 2 a une adresse d'un autre réseau (192.168.2.11 → 192.168.1.11) ; le PC prof a une mauvaise passerelle (192.168.1.254 → 192.168.1.1)."],
+       RV(tous=[{'ping': {'de': 'Galaxia 2', 'vers': '10.0.0.5'}}, {'ping': {'de': 'PC prof', 'vers': '10.0.0.5'}}]),
+       None, points=2),
+    ex('9.4', 'Le programme dans le réseau',
+       "Associe la Galaxia 1 du plan à cette carte (réglage « Programme exécuté »), puis écris un programme qui se connecte et, quand on appuie sur A, envoie « bonjour » à la Galaxia 2 (192.168.1.11). Lance la simulation et observe le paquet sur le plan.",
+       ["Dans la vue Réseau, mode Conception, clique sur Galaxia 1 : le menu « Programme exécuté » relie cette Galaxia au programme de l'éditeur.",
+        "Le programme utilise « se connecter au Wi-Fi » puis « envoyer … à l'adresse IP … » (catégorie Réseau) ; l'adresse de la carte vient du plan.",
+        "Galaxia 1 → « Carte principale » (ou Carte 1 dans le multi-éditeur). Programme : « au démarrage » se connecter ; « quand le bouton A » envoyer \"bonjour\" à \"192.168.1.11\"."],
+       {'tous': [RV(carte_associee=True), {'bloc': 'g_wifi_connecter'}, {'bloc': 'g_reseau_envoyer', 'ancetre': 'g_quand_bouton'}]},
+       SOL(START(WIFI()), LOOP(), QUAND('g_quand_bouton', {'BOUTON': 'a'}, ENVOI(T('bonjour'), '192.168.1.11')))),
+    ex('9.5', 'Le rôle du routeur',
+       "Le PC distant (172.16.0.10) est dans un autre réseau, derrière le Routeur 2. Complète les tables de routage pour que Galaxia 1 réussisse un ping vers lui (aller ET retour).",
+       ["Un routeur connaît seulement les réseaux qui lui sont directement reliés ; pour les autres, il lui faut une ligne dans sa table de routage.",
+        "Le Routeur doit savoir que 172.16.0.0 se joint par 192.168.9.2 ; le Routeur 2 doit savoir, pour la réponse, que 192.168.1.0 se joint par 192.168.9.1.",
+        "Routeur : ajouter la route 172.16.0.0 / 255.255.255.0 → 192.168.9.2. Routeur 2 : ajouter 192.168.1.0 / 255.255.255.0 → 192.168.9.1. Puis ping de Galaxia 1 vers 172.16.0.10."],
+       RV(ping={'de': 'Galaxia 1', 'vers': '172.16.0.10'}),
+       None, points=2),
+    ex('9.6', 'Un serveur web à moi',
+       "Change le texte de la page du serveur, puis obtiens cette page depuis la Galaxia 2 par une requête web.",
+       ["Le serveur web renvoie sa page à qui la lui demande : c'est le rôle d'un serveur.",
+        "En mode Conception, clique sur le serveur pour modifier « Page web servie ». En mode Simulation, une requête web part d'un appareil vers l'adresse du serveur.",
+        "Écris par exemple « Bienvenue au collège » dans la page du serveur, puis, en mode Simulation, clique sur Galaxia 2 et envoie une requête web vers 10.0.0.5."],
+       RV(tous=[{'page_sauf': 'Météo du jour : soleil, 21 °C'}, {'web': {'de': 'Galaxia 2', 'vers': '10.0.0.5'}}]),
+       None),
+]
+# Plans de départ et solutions (vue Réseau ouverte au lancement de l'exercice)
+GAL3 = APP('g3', 'galaxia', 'Galaxia 3', 60, 400, **HOTE('192.168.1.12', '192.168.1.1'))
+DEPARTS = {
+    '9.1': (PLAN_VIDE, {'appareils': [APP('a', 'galaxia', 'Galaxia 1', 60, 40, **HOTE('192.168.1.10', '')),
+                                      APP('b', 'galaxia', 'Galaxia 2', 60, 160, **HOTE('192.168.1.11', '')),
+                                      APP('c', 'pc', 'PC 1', 60, 280, **HOTE('192.168.1.20', '')), APP('d', 'switch', 'Switch 1', 300, 160)],
+                        'liens': [dict(id='x1', a='a', b='d'), dict(id='x2', a='b', b='d'), dict(id='x3', a='c', b='d')]}),
+    '9.2': (PLAN_EXEMPLE(), AVEC(PLAN_EXEMPLE(), [GAL3], [dict(id='l8', a='g3', b='sw')])),
+    '9.3': (AVEC(PLAN_EXEMPLE(), g2={'ip': '192.168.2.11'}, pc={'passerelle': '192.168.1.254'}), PLAN_EXEMPLE()),
+    '9.4': (PLAN_EXEMPLE(), AVEC(PLAN_EXEMPLE(), g1={'carte': 'Carte principale'})),
+    '9.5': (PLAN_DEUX, AVEC(PLAN_DEUX, routes={'r1': [{'reseau': '172.16.0.0', 'masque': '255.255.255.0', 'via': '192.168.9.2'}],
+                                               'r2': [{'reseau': '192.168.1.0', 'masque': '255.255.255.0', 'via': '192.168.9.1'}]})),
+    '9.6': (PLAN_EXEMPLE(), AVEC(PLAN_EXEMPLE(), sv={'page': 'Bienvenue au collège'})),
+}
+for e in N9:
+    depart, solution = DEPARTS[e['id']]
+    e['depart_reseau'] = depart
+    e['solution_reseau'] = solution
+    e['ouvrir_reseau'] = True
+    if e['solution'] is None: del e['solution']
+
 donnees = {
     'titre': 'Exercices pas à pas — EasyBloc Galaxia',
     'aide_enseignant': "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le "
@@ -407,7 +511,7 @@ donnees = {
         "progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs "
         "au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, "
         "dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), "
-        "min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
+        "min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Vue Réseau : reseau {appareils_min {type: n}, ping {de, vers}, web {de, vers}, sans_conflit, carte_associee, page_sauf}, avec de = nom d'appareil ou « type:galaxia » ; depart_reseau et solution_reseau = plans ; ouvrir_reseau ouvre la vue. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
     'niveaux': [
         {'id': 'n1', 'titre': 'Niveau 1 — Premiers pas', 'exercices': N1},
         {'id': 'n2', 'titre': 'Niveau 2 — Le temps', 'exercices': N2},
@@ -417,6 +521,7 @@ donnees = {
         {'id': 'n6', 'titre': 'Niveau 6 — Modules Grove', 'exercices': NIV_GROVE},
         {'id': 'n7', 'titre': 'Niveau 7 — Projets', 'exercices': N7},
         {'id': 'n8', 'titre': 'Niveau 8 — Réseaux', 'exercices': N8},
+        {'id': 'n9', 'titre': 'Niveau 9 — Simulation de réseau', 'exercices': N9},
     ],
 }
 ids = [e['id'] for n in donnees['niveaux'] for e in n['exercices']]

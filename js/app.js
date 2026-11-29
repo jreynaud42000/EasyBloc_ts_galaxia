@@ -110,6 +110,12 @@
     const ligne = window.montageCommentaire ? window.montageCommentaire() : '';
     try { return ligne ? JSON.parse(ligne.slice(ligne.indexOf('{'))) : null; } catch (e) { return null; }
   }
+  // Vue Réseau (reseau-vue.js, chargé après ce fichier) : plan du réseau enregistré avec le programme.
+  const etatReseau = () => (window.EB_reseauVue ? window.EB_reseauVue.etat() : null);
+  function restaurerReseau(donnees) {
+    const essayer = n => { if (window.EB_reseauVue) window.EB_reseauVue.restaurer(donnees || null); else if (n > 0) setTimeout(() => essayer(n - 1), 100); };
+    essayer(50);
+  }
   function restaurerMontage(donnees) {
     const essayer = n => { if (window.montageRestaurer) window.montageRestaurer(donnees || null); else if (n > 0) setTimeout(() => essayer(n - 1), 100); };
     essayer(50);
@@ -131,10 +137,11 @@
     if (ws.getAllBlocks(false).length > 2 && !confirm('Effacer le programme en cours ?')) return;
     charger(PROGRAMME_DE_DEPART);
     restaurerMontage(null);
+    restaurerReseau(null);
     if (champNom) champNom.value = '';
   };
   $('download-json-btn').onclick = () => telecharger(nomFichier('.json'),
-    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, nom: champNom ? champNom.value : '', montage: etatMontage(), ...Blockly.serialization.workspaces.save(ws) }, null, 1),
+    JSON.stringify({ application: 'EasyBloc Galaxia', version: 1, nom: champNom ? champNom.value : '', montage: etatMontage(), reseau: etatReseau(), ...Blockly.serialization.workspaces.save(ws) }, null, 1),
     'application/json');
   $('download-py-btn').onclick = () => { majCode(); telecharger(nomFichier('.py'), codePython, 'text/x-python'); afficherEtat('Script .py téléchargé.'); };
   $('import-json-btn').onclick = () => $('import-json-input').click();
@@ -144,6 +151,7 @@
       const donnees = JSON.parse(await f.text());
       charger(donnees);
       restaurerMontage(donnees.montage);
+      restaurerReseau(donnees.reseau);
       if (champNom) champNom.value = donnees.nom || f.name.replace(/\.(json|easybloc)$/i, '');
       afficherEtat(`Programme « ${f.name} » ouvert.`);
     } catch (err) { afficherEtat('Fichier illisible : ' + err.message, true); }
@@ -276,6 +284,7 @@
   charger(sauve && sauve.blocks ? sauve : PROGRAMME_DE_DEPART);
   if (champNom && sauve && sauve.nom) champNom.value = sauve.nom;
   if (sauve && sauve.montage) restaurerMontage(sauve.montage);
+  if (sauve && sauve.reseau) restaurerReseau(sauve.reseau);
   window.appliquerThemeBlockly && window.appliquerThemeBlockly();
   let minuterie = null;
   ws.addChangeListener(e => {
@@ -291,8 +300,9 @@
   function sauverTout() {
     const montage = etatMontage();
     montageEnregistre = JSON.stringify(montage);
-    stocker(CLE_PROGRAMME, JSON.stringify({ nom: champNom ? champNom.value : '', montage, ...Blockly.serialization.workspaces.save(ws) }));
+    stocker(CLE_PROGRAMME, JSON.stringify({ nom: champNom ? champNom.value : '', montage, reseau: etatReseau(), ...Blockly.serialization.workspaces.save(ws) }));
   }
+  window.EB_sauverTout = sauverTout;   // vue Réseau (reseau-vue.js) : enregistre le plan modifié
   setInterval(() => { if (window.montageCommentaire && JSON.stringify(etatMontage()) !== montageEnregistre) sauverTout(); }, 1000);
   majCode();
 })();

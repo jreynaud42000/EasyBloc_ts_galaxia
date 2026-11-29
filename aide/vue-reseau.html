@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aide - Simulation de réseau</title>
+<link rel="stylesheet" href="style-aide.css">
+<style>
+  .tuto-capture { display: block; max-width: 100%; height: auto; margin: 8px 0 4px; border: 1px solid #d0d4da; border-radius: 8px; }
+  .tuto-legende { font-size: 13px; color: #555; margin: 0 0 10px; }
+  .tuto-encadre { border-left: 4px solid #6a2c91; background: #f3f0f7; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+  .tuto-encadre p { margin: 4px 0; }
+  table.tuto-pannes { border-collapse: collapse; width: 100%; font-size: 14px; margin: 6px 0 12px; }
+  table.tuto-pannes th, table.tuto-pannes td { border: 1px solid #d0d4da; padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.tuto-pannes th { background: #f3f0f7; }
+  .aide-corps ul { margin: 6px 0 10px; padding-left: 22px; } .aide-corps li { margin: 3px 0; }
+  code { font-family: Consolas, 'Courier New', monospace; font-size: 13px; background: #f3f0f7; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head><body>
+<div class="aide-entete" style="background:#6a2c91">
+<h1>Simulation de réseau</h1><div class="aide-type">Bouton « Réseau » de la simulation · Fichier &gt; Simulation de réseau</div>
+</div>
+<div class="aide-corps">
+
+<h2>À quoi ça sert ?</h2>
+<p>Construire un <b>réseau informatique</b> (Galaxia, ordinateurs, commutateurs, routeurs, serveurs web), régler les
+<b>adresses IP</b>, puis suivre le trajet d'un <b>paquet</b> d'appareil en appareil, comme dans Filius. Les Galaxia du plan
+peuvent exécuter les programmes EasyBloc.</p>
+
+<h2>Construire le réseau (mode Conception)</h2>
+<img class="tuto-capture" src="vue-reseau/1-conception.png" width="1200" height="589"
+     alt="Vue Réseau en mode Conception : boutons Conception et Simulation (A), palette des appareils (B), outil Relier (C), réglages du routeur choisi (D).">
+<p class="tuto-legende">A : modes · B : appareils · C : outil « Relier » · D : réglages de l'appareil choisi (ici, le routeur).</p>
+<ul>
+  <li><b>Ajouter</b> un appareil : cliquez sur son nom dans la palette (B), puis faites-le glisser sur le plan.</li>
+  <li><b>Relier</b> deux appareils : activez « Relier » (C), cliquez sur le premier puis sur le second. Une Galaxia se relie
+  en <b>Wi-Fi</b> (pointillés) : elle n'a pas de prise réseau.</li>
+  <li><b>Régler</b> un appareil : cliquez dessus ; ses réglages s'affichent à droite (D). Un champ mal écrit est encadré de rouge.</li>
+  <li><b>Supprimer</b> : choisissez l'appareil ou la liaison, puis touche Suppr (ou bouton « Supprimer »).</li>
+</ul>
+
+<h2>Les appareils</h2>
+<table class="tuto-pannes">
+  <tr><th>Appareil</th><th>Rôle</th><th>Réglages</th></tr>
+  <tr><td>Galaxia, ordinateur</td><td><b>Terminaux</b> : ils envoient et reçoivent l'information.</td><td>Adresse IP, masque, passerelle. Une Galaxia peut exécuter le programme d'une carte (« Programme exécuté »).</td></tr>
+  <tr><td>Commutateur (switch)</td><td>Relie les appareils d'un <b>même réseau local</b>.</td><td>Aucun : il n'a pas d'adresse IP.</td></tr>
+  <tr><td>Routeur</td><td>Relie <b>plusieurs réseaux</b> et choisit le chemin des paquets.</td><td>Une adresse par liaison (interface) et une <b>table de routage</b> pour les réseaux qui ne lui sont pas reliés directement.</td></tr>
+  <tr><td>Serveur web</td><td>Renvoie une <b>page</b> à qui la lui demande.</td><td>Adresse IP, masque, passerelle et texte de la page.</td></tr>
+</table>
+
+<div class="tuto-encadre">
+<p><b>Adresse, masque, passerelle.</b> Avec le masque 255.255.255.0, les trois premiers nombres de l'adresse désignent le
+<b>réseau</b>, le dernier l'<b>appareil</b> : 192.168.1.10 et 192.168.1.11 sont dans le même réseau (192.168.1.0), 10.0.0.5
+n'y est pas. Pour joindre un autre réseau, un appareil envoie le paquet à sa <b>passerelle</b> : le routeur de son réseau.</p>
+</div>
+
+<h2>Suivre les paquets (mode Simulation)</h2>
+<img class="tuto-capture" src="vue-reseau/2-simulation.png" width="1200" height="589"
+     alt="Vue Réseau en mode Simulation : envoi d'un ping depuis Galaxia 1 (E) et journal des paquets (F) qui décrit l'aller et le retour.">
+<p class="tuto-legende">E : envoi depuis l'appareil choisi · F : journal des paquets.</p>
+<ul>
+  <li>Cliquez sur un appareil, choisissez <b>un ping</b> (question-réponse) ou <b>une requête web</b>, tapez l'adresse IP de
+  destination, puis « Envoyer » (E).</li>
+  <li>Le paquet avance sur le plan : <b>orange</b> à l'aller, <b>vert</b> au retour, <b>rouge</b> là où il se perd.</li>
+  <li>Le <b>journal</b> (F) explique chaque décision : envoi direct ou par la passerelle, ligne de la table de routage
+  utilisée, arrivée… et la raison d'une panne.</li>
+</ul>
+
+<h2>Les pannes les plus courantes</h2>
+<table class="tuto-pannes">
+  <tr><th>Le journal indique</th><th>Cause probable</th></tr>
+  <tr><td>aucun appareil n'a l'adresse … sur le réseau local</td><td>Destination mal tapée, appareil non relié, ou appareil avec une adresse d'un autre réseau.</td></tr>
+  <tr><td>sa passerelle … n'est pas dans son propre réseau</td><td>Passerelle mal réglée : ce doit être l'adresse du routeur sur ce réseau.</td></tr>
+  <tr><td>aucune passerelle n'est réglée</td><td>L'appareil ne peut pas sortir de son réseau local.</td></tr>
+  <tr><td>aucune route vers …</td><td>Il manque une ligne dans la table de routage d'un routeur (à l'aller, ou pour la réponse au retour).</td></tr>
+  <tr><td>conflit d'adresses</td><td>Deux appareils ont la même adresse IP.</td></tr>
+</table>
+
+<h2>Avec les programmes EasyBloc</h2>
+<p>En mode Conception, choisissez pour une Galaxia le <b>programme exécuté</b> : « Carte principale » (cet éditeur), ou
+« Carte 1 », « Carte 2 » du multi-éditeur (menu Fichier). Quand ce programme tourne, ses blocs de la catégorie Réseau
+passent par le plan :</p>
+<ul>
+  <li>« se connecter au Wi-Fi » : la carte prend l'adresse fixée par le programme, sinon celle réglée dans le plan ;</li>
+  <li>« envoyer … à l'adresse IP … » : le message suit le plan et arrive à la carte qui pilote la Galaxia de destination ;</li>
+  <li>« contenu de la page web … » : la requête va au serveur du plan désigné par son adresse IP (par exemple <code>http://10.0.0.5</code>).</li>
+</ul>
+<p>Sur le plan, une Galaxia pilotée affiche « ▶ Carte 1 » en vert et l'adresse réellement utilisée ; ses paquets sont animés.</p>
+
+<h2>Exercices</h2>
+<p>Fichier &gt; Exercices pas à pas, <b>niveau 9 « Simulation de réseau »</b> : premier réseau local, ajout d'un objet
+connecté, panne d'adressage, programme dans le réseau, rôle du routeur, serveur web. Le niveau 8 « Réseaux » travaille les
+mêmes notions avec les blocs.</p>
+
+</div>
+<div class="aide-pied">
+<img class="aide-logo" src="logo-technologie-services.png" alt="Technologie Services">
+<span class="aide-mention">Aide EasyBloc Galaxia - Technologie Services. Modifiable : éditez ce fichier HTML.</span>
+</div>
+</body></html>

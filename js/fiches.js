@@ -142,5 +142,7 @@
   window.ouvrirPageAide = (chemin, titre) => { $('fiche-titre').textContent = titre; afficherPage(chemin, titre, ''); };
   const tutoFirmware = $('tuto-firmware-btn');
   if (tutoFirmware) tutoFirmware.addEventListener('click', () => window.ouvrirPageAide('aide/tuto-firmware.html', 'Tutoriel : flasher MicroPython'));
+  const aideReseau = $('aide-reseau-btn');
+  if (aideReseau) aideReseau.addEventListener('click', () => window.ouvrirPageAide('aide/vue-reseau.html', 'Aide : simulation de réseau'));
   window.ficheTest = { ouvrir, fermer };
 })();

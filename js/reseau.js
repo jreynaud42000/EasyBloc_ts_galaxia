@@ -193,9 +193,29 @@
     function annoncer() {
       if (!bus || !actif()) return;
       const r = S.reseau;
-      if (r.connecte || r.ap) bus.postMessage({ type: 'annonce', id: ID, ip: r.ap && !r.connecte ? AP.ip : r.ip, ssid: r.connecte ? r.ssid : r.ap, ap: r.ap });
+      // Toujours annoncée pendant la simulation (vue Réseau : la carte « en marche », connectée ou non).
+      bus.postMessage({ type: 'annonce', id: ID, etiquette: etiquette(), ip: r.ap && !r.connecte ? AP.ip : r.ip, ssid: r.connecte ? r.ssid : r.ap, ap: r.ap,
+        masque: r.masque, passerelle: r.passerelle, connecte: !!r.connecte });
     }
     setInterval(annoncer, 1500);
+
+    // ---- Vue Réseau (reseau-vue.js, lot 2) : une Galaxia du plan associée à cette carte fait passer ses messages par le plan.
+    const V = () => window.EB_reseauVue;
+    const etiquette = () => (V() ? V().etiquette : 'Carte principale');
+    const maConfig = () => { const r = S.reseau; return { ip: S.wifiIp(), masque: r.connecte ? r.masque : AP.masque, passerelle: r.connecte ? r.passerelle : AP.ip, connecte: !!(r.connecte || r.ap) }; };
+    const planActif = () => !!(V() && V().planPour(etiquette()));
+    const noeudPlan = () => { const p = V() && V().planPour(etiquette()); return p && p.etat.appareils.find(a => a.type === 'galaxia' && a.carte === etiquette()); };
+    // Cartes en marche (annonces reçues depuis moins de 5 s, plus celle-ci) : leur configuration remplace celle du plan.
+    window.EB_reseauCartes = () => {
+      const t = Date.now(), res = {};
+      for (const p of Object.values(pairs)) if (p.etiquette && t - p.vu < 5000) res[p.etiquette] = { ip: p.ip, masque: p.masque, passerelle: p.passerelle, connecte: p.connecte };
+      if (actif()) res[etiquette()] = maConfig();
+      return res;
+    };
+    function journalPlan(res, quoi) {
+      for (const t of res.etapes || []) info('plan · ' + t);
+      V().animerProgramme(res.chemin || [], !!res.ok, res.proprio);
+    }
 
     Object.assign(S, {
       reseauReinitialiser: reinitialiser,
@@ -210,6 +230,16 @@
       },
       async wifiConnecter(ssid) {
         ssid = String(ssid);
+        if (planActif()) {
+          const n = noeudPlan(), r = S.reseau, f = r.fixe;
+          info(`connexion au Wi-Fi « ${ssid} »…`);
+          await S.attendre(300);
+          Object.assign(r, { connecte: true, ssid }, f || { ip: n.ip || '', masque: n.masque || '', passerelle: n.passerelle || '' });
+          info(`plan du réseau : cette carte est « ${n.nom} » ; adresse ${r.ip || '(aucune)'}${f ? ' (fixée par le programme)' : ' (réglée dans le plan)'}, masque ${r.masque || '?'}, passerelle ${r.passerelle || '(aucune)'}`);
+          if (!r.ip) info('attention : aucune adresse IP, ni dans le programme ni dans le plan ; la carte ne pourra échanger avec personne');
+          annoncer();
+          return;
+        }
         info(`connexion au Wi-Fi « ${ssid} »…`);
         await S.attendre(400);
         const net = reseauDe(ssid), r = S.reseau, f = r.fixe;
@@ -241,6 +271,17 @@
       async envoyerReseau(message, ip) {
         const r = S.reseau, moi = S.wifiIp(), ssid = r.connecte ? r.ssid : r.ap;
         message = S.texte(message); ip = String(ip).trim();
+        if (planActif()) {
+          if (!r.connecte) { info('envoi impossible : la carte n\'est pas connectée (bloc « se connecter au Wi-Fi »)'); return; }
+          const res = V().acheminerProgramme(etiquette(), maConfig(), ip);
+          info(`plan · ${res.nomSource} (${moi}) → ${ip} : « ${message} »`);
+          journalPlan(res);
+          if (!res.ok) { info('message perdu : ' + res.panne); await S.attendre(20); return; }
+          if (res.destCarte && bus) { bus.postMessage({ type: 'message', versCarte: res.destCarte, de: moi, message }); info(`message remis à ${res.nomArrivee} (${res.destCarte})`); }
+          else info(`le message arrive à ${res.nomArrivee}, ${res.destCarte === '' ? 'une Galaxia sans programme associé' : 'qui n\'exécute pas de programme EasyBloc'} : il est ignoré`);
+          await S.attendre(20);
+          return;
+        }
         if (!ssid) { info('envoi impossible : la carte n\'est connectée à aucun réseau Wi-Fi'); return; }
         if (versNombre(ip) === null) { info(`envoi impossible : « ${ip} » n'est pas une adresse IP`); return; }
         const net = reseauDe(ssid), masque = r.connecte ? r.masque : AP.masque;
@@ -266,6 +307,16 @@
         const r = S.reseau;
         url = String(url);
         await S.attendre(300);
+        if (planActif()) {
+          if (!r.connecte) { info(`requête vers ${url} impossible : pas de connexion Wi-Fi`); return ''; }
+          const hote = (/^\w+:\/\/([^/:]+)/.exec(url) || [, url])[1];
+          const res = V().requeteWeb(etiquette(), maConfig(), hote);
+          info(`plan · requête web vers ${hote}`);
+          journalPlan(res);
+          if (!res.ok) { info('requête perdue : ' + res.panne); return ''; }
+          info(`réponse du serveur ${res.nomServeur}`);
+          return res.page;
+        }
         if (!r.connecte) { info(`requête vers ${url} impossible : pas de connexion Wi-Fi`); return ''; }
         const net = reseauDe(r.ssid);
         if (!net.internet) { info(`requête vers ${url} impossible : le point d'accès « ${r.ssid} » n'est pas relié à Internet`); return ''; }
@@ -294,15 +345,16 @@
         const avant = pairs[d.id];
         // Changement d'adresse ou de réseau : un nouveau conflit éventuel sera signalé à nouveau.
         const garde = avant && avant.ip === d.ip && avant.ssid === d.ssid ? avant.conflitVu : false;
-        pairs[d.id] = { id: d.id, ip: d.ip, ssid: d.ssid, vu: Date.now(), conflitVu: garde };
+        pairs[d.id] = { id: d.id, ip: d.ip, ssid: d.ssid, vu: Date.now(), conflitVu: garde,
+          etiquette: d.etiquette, masque: d.masque, passerelle: d.passerelle, connecte: d.connecte };
         if (d.ap) pointsAcces[d.ap] = d.id;
         // Annonce d'une autre carte avec mon adresse, sur mon Wi-Fi : conflit (signalé une fois par carte).
         const r = S.reseau;
-        if (actif() && r && d.ip === S.wifiIp() && d.ssid === (r.connecte ? r.ssid : r.ap) && !pairs[d.id].conflitVu) {
+        if (actif() && r && (r.connecte || r.ap) && (d.connecte || d.ap) && d.ip === S.wifiIp() && d.ssid === (r.connecte ? r.ssid : r.ap) && !pairs[d.id].conflitVu) {
           pairs[d.id].conflitVu = true;
           info(`conflit : une autre carte utilise aussi l'adresse ${d.ip} sur ce réseau`);
         }
-      } else if (d.type === 'message' && d.id === ID && actif()) {
+      } else if (d.type === 'message' && actif() && (d.id === ID || (d.versCarte && d.versCarte === etiquette()))) {
         if (attente.length < 50) attente.push(d);
         info(`message reçu de ${d.de} : « ${d.message} »`);
       }

@@ -58,15 +58,25 @@ Utiliser
   IP, page web sur Internet, chiffrement de César. Le simulateur imite une box
   (192.168.1.1, avec Internet) et explique dans la console les messages perdus
   (adresse inconnue, hors du réseau, en double). Deux cartes : multi-éditeur.
-- Fichier > Exercices pas à pas : 45 exercices en 8 niveaux (premiers pas, temps,
+- Simulation de réseau (bouton « Réseau » de la simulation, ou Fichier > Simulation
+  de réseau), dans l'esprit de Filius : placer et relier des Galaxia, ordinateurs,
+  commutateurs, routeurs et serveurs web ; régler adresses IP, masques,
+  passerelles et tables de routage (mode Conception) ; envoyer un ping ou une
+  requête web et suivre le paquet animé, étape par étape dans le journal (mode
+  Simulation). Le réseau est enregistré avec le programme. Une Galaxia du plan
+  peut être associée à une carte (réglage « Programme exécuté » : « Carte 1 »,
+  « Carte 2 » du multi-éditeur) : les blocs Réseau de son programme passent
+  alors par le plan (adresses, routeurs, serveur web).
+- Fichier > Exercices pas à pas : 51 exercices en 9 niveaux (premiers pas, temps,
   boutons et gestes, décisions et variables, capteurs et radio, modules Grove,
-  projets, réseaux), avec 3 indices, solution, validation automatique, étoiles et
+  projets, réseaux, simulation de réseau), avec 3 indices, solution, validation automatique, étoiles et
   progression par élève (gardée dans le navigateur, exportable), et un mode
   évaluation (3 essais, chronomètre, note sur 20). Les exercices se modifient
   dans outils/exercices/generer-exercices.py, qui réécrit exercices.json.
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
-- Menu Aide : visites guidées (générale, console, transfert sur la carte) et
+- Menu Aide : visites guidées (générale, console, transfert sur la carte), aide de
+  la simulation de réseau, et
   tutoriel « Flasher MicroPython dans la carte » (outil en ligne de Thingz,
   play.thingz.co/firmware, Chrome ou Edge ; page aide/tuto-firmware.html).
 - Bouton Radio (ou Fichier > Multi-éditeur radio) : deux éditeurs côte à côte

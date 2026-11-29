@@ -1,6 +1,6 @@
 {
  "titre": "Exercices pas à pas — EasyBloc Galaxia",
- "aide_enseignant": "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le (python outils/exercices/generer-exercices.py). Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
+ "aide_enseignant": "Ce fichier est fabriqué par outils/exercices/generer-exercices.py : modifiez ce script, puis relancez-le (python outils/exercices/generer-exercices.py). Chaque exercice a : id (unique, ne plus le changer une fois utilisé : la progression des élèves s'y rattache), titre, consigne, indices (3, du plus vague au plus précis), regle, solution (blocs au format Blockly) et points (1 par défaut). Règle = un bloc à trouver : bloc (type ou liste de types), champ {NOM: valeur}, dans [types du bloc racine], ancetre (type d'un bloc parent), contient (bloc ou liste de blocs à trouver à l'intérieur), min (nombre minimal, 1 par défaut), entrees {ENTREE: nombre}, texte_sauf, textes {ENTREE: motif (expression régulière) du texte posé dans cette entrée}. Vue Réseau : reseau {appareils_min {type: n}, ping {de, vers}, web {de, vers}, sans_conflit, carte_associee, page_sauf}, avec de = nom d'appareil ou « type:galaxia » ; depart_reseau et solution_reseau = plans ; ouvrir_reseau ouvre la vue. Plusieurs règles se combinent avec tous: [...] ou ou: [...].",
  "niveaux": [
   {
    "id": "n1",
@@ -4485,6 +4485,1387 @@
       ]
      },
      "points": 2
+    }
+   ]
+  },
+  {
+   "id": "n9",
+   "titre": "Niveau 9 — Simulation de réseau",
+   "exercices": [
+    {
+     "id": "9.1",
+     "titre": "Mon premier réseau local",
+     "consigne": "Dans la vue Réseau, construis un réseau local : deux Galaxia et un ordinateur reliés à un commutateur. Donne-leur des adresses du réseau 192.168.1.0 (masque 255.255.255.0), puis réussis un ping de l'ordinateur vers une Galaxia.",
+     "indices": [
+      "Ouvre la vue Réseau (bouton « Réseau » de la simulation). En mode Conception, la palette ajoute les appareils ; « Relier » trace les liaisons.",
+      "Chaque appareil reçoit une adresse différente : 192.168.1.10, 192.168.1.11, 192.168.1.20… avec le masque 255.255.255.0. Le commutateur n'a pas d'adresse.",
+      "Relie chaque appareil au commutateur, règle les adresses, puis passe en mode Simulation : clique sur l'ordinateur et envoie un ping vers 192.168.1.10."
+     ],
+     "regle": {
+      "reseau": {
+       "tous": [
+        {
+         "appareils_min": {
+          "galaxia": 2,
+          "pc": 1,
+          "switch": 1
+         }
+        },
+        {
+         "ping": {
+          "de": "type:pc",
+          "vers": "type:galaxia"
+         }
+        }
+       ]
+      }
+     },
+     "depart_reseau": {
+      "appareils": [],
+      "liens": []
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "a",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": ""
+       },
+       {
+        "id": "b",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": ""
+       },
+       {
+        "id": "c",
+        "type": "pc",
+        "nom": "PC 1",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": ""
+       },
+       {
+        "id": "d",
+        "type": "switch",
+        "nom": "Switch 1",
+        "x": 300,
+        "y": 160
+       }
+      ],
+      "liens": [
+       {
+        "id": "x1",
+        "a": "a",
+        "b": "d"
+       },
+       {
+        "id": "x2",
+        "a": "b",
+        "b": "d"
+       },
+       {
+        "id": "x3",
+        "a": "c",
+        "b": "d"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
+    },
+    {
+     "id": "9.2",
+     "titre": "Ajouter un objet connecté",
+     "consigne": "Ajoute au réseau une troisième Galaxia, reliée au commutateur, avec une adresse IP libre : elle doit pouvoir joindre le serveur 10.0.0.5, sans créer de conflit d'adresses.",
+     "indices": [
+      "Regarde les adresses déjà prises dans le réseau 192.168.1.0 (Galaxia 1, Galaxia 2, PC prof, routeur).",
+      "La nouvelle Galaxia a besoin d'une adresse libre, du masque 255.255.255.0 et de la passerelle 192.168.1.1 (le routeur) pour sortir du réseau local.",
+      "Ajoute « Galaxia 3 », relie-la au commutateur, donne-lui 192.168.1.12, masque 255.255.255.0, passerelle 192.168.1.1, puis teste un ping vers 10.0.0.5."
+     ],
+     "regle": {
+      "reseau": {
+       "tous": [
+        {
+         "ping": {
+          "de": "Galaxia 3",
+          "vers": "10.0.0.5"
+         }
+        },
+        {
+         "sans_conflit": true
+        }
+       ]
+      }
+     },
+     "depart_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       },
+       {
+        "id": "g3",
+        "type": "galaxia",
+        "nom": "Galaxia 3",
+        "x": 60,
+        "y": 400,
+        "ip": "192.168.1.12",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       },
+       {
+        "id": "l8",
+        "a": "g3",
+        "b": "sw"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
+    },
+    {
+     "id": "9.3",
+     "titre": "Panne d'adressage",
+     "consigne": "La Galaxia 2 et le PC prof n'arrivent plus à joindre le serveur. Teste-les avec un ping, lis le journal des paquets, trouve les deux erreurs de réglage et corrige-les.",
+     "indices": [
+      "Le journal des paquets indique à quel endroit et pourquoi le paquet se perd.",
+      "Compare l'adresse et la passerelle de chaque appareil avec celles du réseau 192.168.1.0 et de son routeur (192.168.1.1).",
+      "Galaxia 2 a une adresse d'un autre réseau (192.168.2.11 → 192.168.1.11) ; le PC prof a une mauvaise passerelle (192.168.1.254 → 192.168.1.1)."
+     ],
+     "regle": {
+      "reseau": {
+       "tous": [
+        {
+         "ping": {
+          "de": "Galaxia 2",
+          "vers": "10.0.0.5"
+         }
+        },
+        {
+         "ping": {
+          "de": "PC prof",
+          "vers": "10.0.0.5"
+         }
+        }
+       ]
+      }
+     },
+     "points": 2,
+     "depart_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.2.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.254"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
+    },
+    {
+     "id": "9.4",
+     "titre": "Le programme dans le réseau",
+     "consigne": "Associe la Galaxia 1 du plan à cette carte (réglage « Programme exécuté »), puis écris un programme qui se connecte et, quand on appuie sur A, envoie « bonjour » à la Galaxia 2 (192.168.1.11). Lance la simulation et observe le paquet sur le plan.",
+     "indices": [
+      "Dans la vue Réseau, mode Conception, clique sur Galaxia 1 : le menu « Programme exécuté » relie cette Galaxia au programme de l'éditeur.",
+      "Le programme utilise « se connecter au Wi-Fi » puis « envoyer … à l'adresse IP … » (catégorie Réseau) ; l'adresse de la carte vient du plan.",
+      "Galaxia 1 → « Carte principale » (ou Carte 1 dans le multi-éditeur). Programme : « au démarrage » se connecter ; « quand le bouton A » envoyer \"bonjour\" à \"192.168.1.11\"."
+     ],
+     "regle": {
+      "tous": [
+       {
+        "reseau": {
+         "carte_associee": true
+        }
+       },
+       {
+        "bloc": "g_wifi_connecter"
+       },
+       {
+        "bloc": "g_reseau_envoyer",
+        "ancetre": "g_quand_bouton"
+       }
+      ]
+     },
+     "solution": {
+      "blocks": [
+       {
+        "type": "g_au_demarrage",
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_wifi_connecter",
+           "inputs": {
+            "SSID": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "Labo-Techno"
+              }
+             }
+            },
+            "MDP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "mot de passe"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 30,
+        "y": 30
+       },
+       {
+        "type": "g_toujours",
+        "x": 30,
+        "y": 230
+       },
+       {
+        "type": "g_quand_bouton",
+        "fields": {
+         "BOUTON": "a"
+        },
+        "inputs": {
+         "DO": {
+          "block": {
+           "type": "g_reseau_envoyer",
+           "inputs": {
+            "VALUE": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "bonjour"
+              }
+             }
+            },
+            "IP": {
+             "block": {
+              "type": "text",
+              "fields": {
+               "TEXT": "192.168.1.11"
+              }
+             }
+            }
+           }
+          }
+         }
+        },
+        "x": 360,
+        "y": 430
+       }
+      ]
+     },
+     "depart_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1",
+        "carte": "Carte principale"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
+    },
+    {
+     "id": "9.5",
+     "titre": "Le rôle du routeur",
+     "consigne": "Le PC distant (172.16.0.10) est dans un autre réseau, derrière le Routeur 2. Complète les tables de routage pour que Galaxia 1 réussisse un ping vers lui (aller ET retour).",
+     "indices": [
+      "Un routeur connaît seulement les réseaux qui lui sont directement reliés ; pour les autres, il lui faut une ligne dans sa table de routage.",
+      "Le Routeur doit savoir que 172.16.0.0 se joint par 192.168.9.2 ; le Routeur 2 doit savoir, pour la réponse, que 192.168.1.0 se joint par 192.168.9.1.",
+      "Routeur : ajouter la route 172.16.0.0 / 255.255.255.0 → 192.168.9.2. Routeur 2 : ajouter 192.168.1.0 / 255.255.255.0 → 192.168.9.1. Puis ping de Galaxia 1 vers 172.16.0.10."
+     ],
+     "regle": {
+      "reseau": {
+       "ping": {
+        "de": "Galaxia 1",
+        "vers": "172.16.0.10"
+       }
+      }
+     },
+     "points": 2,
+     "depart_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         },
+         "l6": {
+          "ip": "192.168.9.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       },
+       {
+        "id": "r2",
+        "type": "routeur",
+        "nom": "Routeur 2",
+        "x": 480,
+        "y": 320,
+        "interfaces": {
+         "l6": {
+          "ip": "192.168.9.2",
+          "masque": "255.255.255.0"
+         },
+         "l7": {
+          "ip": "172.16.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "p2",
+        "type": "pc",
+        "nom": "PC distant",
+        "x": 700,
+        "y": 320,
+        "ip": "172.16.0.10",
+        "masque": "255.255.255.0",
+        "passerelle": "172.16.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       },
+       {
+        "id": "l6",
+        "a": "r1",
+        "b": "r2"
+       },
+       {
+        "id": "l7",
+        "a": "r2",
+        "b": "p2"
+       }
+      ]
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         },
+         "l6": {
+          "ip": "192.168.9.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": [
+         {
+          "reseau": "172.16.0.0",
+          "masque": "255.255.255.0",
+          "via": "192.168.9.2"
+         }
+        ]
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       },
+       {
+        "id": "r2",
+        "type": "routeur",
+        "nom": "Routeur 2",
+        "x": 480,
+        "y": 320,
+        "interfaces": {
+         "l6": {
+          "ip": "192.168.9.2",
+          "masque": "255.255.255.0"
+         },
+         "l7": {
+          "ip": "172.16.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": [
+         {
+          "reseau": "192.168.1.0",
+          "masque": "255.255.255.0",
+          "via": "192.168.9.1"
+         }
+        ]
+       },
+       {
+        "id": "p2",
+        "type": "pc",
+        "nom": "PC distant",
+        "x": 700,
+        "y": 320,
+        "ip": "172.16.0.10",
+        "masque": "255.255.255.0",
+        "passerelle": "172.16.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       },
+       {
+        "id": "l6",
+        "a": "r1",
+        "b": "r2"
+       },
+       {
+        "id": "l7",
+        "a": "r2",
+        "b": "p2"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
+    },
+    {
+     "id": "9.6",
+     "titre": "Un serveur web à moi",
+     "consigne": "Change le texte de la page du serveur, puis obtiens cette page depuis la Galaxia 2 par une requête web.",
+     "indices": [
+      "Le serveur web renvoie sa page à qui la lui demande : c'est le rôle d'un serveur.",
+      "En mode Conception, clique sur le serveur pour modifier « Page web servie ». En mode Simulation, une requête web part d'un appareil vers l'adresse du serveur.",
+      "Écris par exemple « Bienvenue au collège » dans la page du serveur, puis, en mode Simulation, clique sur Galaxia 2 et envoie une requête web vers 10.0.0.5."
+     ],
+     "regle": {
+      "reseau": {
+       "tous": [
+        {
+         "page_sauf": "Météo du jour : soleil, 21 °C"
+        },
+        {
+         "web": {
+          "de": "Galaxia 2",
+          "vers": "10.0.0.5"
+         }
+        }
+       ]
+      }
+     },
+     "depart_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Météo du jour : soleil, 21 °C",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "solution_reseau": {
+      "appareils": [
+       {
+        "id": "g1",
+        "type": "galaxia",
+        "nom": "Galaxia 1",
+        "x": 60,
+        "y": 40,
+        "ip": "192.168.1.10",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "g2",
+        "type": "galaxia",
+        "nom": "Galaxia 2",
+        "x": 60,
+        "y": 160,
+        "ip": "192.168.1.11",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "pc",
+        "type": "pc",
+        "nom": "PC prof",
+        "x": 60,
+        "y": 280,
+        "ip": "192.168.1.20",
+        "masque": "255.255.255.0",
+        "passerelle": "192.168.1.1"
+       },
+       {
+        "id": "sw",
+        "type": "switch",
+        "nom": "Switch",
+        "x": 280,
+        "y": 160
+       },
+       {
+        "id": "r1",
+        "type": "routeur",
+        "nom": "Routeur",
+        "x": 480,
+        "y": 160,
+        "interfaces": {
+         "l4": {
+          "ip": "192.168.1.1",
+          "masque": "255.255.255.0"
+         },
+         "l5": {
+          "ip": "10.0.0.1",
+          "masque": "255.255.255.0"
+         }
+        },
+        "routes": []
+       },
+       {
+        "id": "sv",
+        "type": "serveur",
+        "nom": "Serveur",
+        "x": 700,
+        "y": 160,
+        "page": "Bienvenue au collège",
+        "ip": "10.0.0.5",
+        "masque": "255.255.255.0",
+        "passerelle": "10.0.0.1"
+       }
+      ],
+      "liens": [
+       {
+        "id": "l1",
+        "a": "g1",
+        "b": "sw"
+       },
+       {
+        "id": "l2",
+        "a": "g2",
+        "b": "sw"
+       },
+       {
+        "id": "l3",
+        "a": "pc",
+        "b": "sw"
+       },
+       {
+        "id": "l4",
+        "a": "sw",
+        "b": "r1"
+       },
+       {
+        "id": "l5",
+        "a": "r1",
+        "b": "sv"
+       }
+      ]
+     },
+     "ouvrir_reseau": true
     }
    ]
   }

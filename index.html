@@ -40,6 +40,7 @@
   <!-- Feuille de style de l'interface reprise d'EasyBloc micro:bit, puis les ajouts propres à la Galaxia -->
   <link rel="stylesheet" href="css/interface.css">
   <link rel="stylesheet" href="css/galaxia.css">
+  <link rel="stylesheet" href="css/reseau.css">
 </head>
 <body>
   <div id="toolbar">
@@ -87,6 +88,7 @@
         <button id="download-py-btn">Télécharger le code (.py)</button>
         <div class="menu-titre">Apprendre</div>
         <button id="ex-menu-btn" title="Exercices progressifs avec indices, étoiles et progression enregistrée"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v5"/></svg>Exercices pas à pas</button>
+        <button id="reseau-menu-btn" title="Simulation de réseau dans l'esprit de Filius : construire un réseau, régler les adresses, suivre les paquets"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2.5h14V17"/></svg>Simulation de réseau</button>
         <div class="menu-titre">Radio</div>
         <button id="multi-editeur-btn" title="Ouvre deux éditeurs Galaxia côte à côte dans un nouvel onglet : les deux cartes simulées communiquent par radio"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>Multi-éditeur radio (2 cartes)</button>
       </div>
@@ -161,6 +163,7 @@
         <button id="tuto-console-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Visite guidée Console</button>
         <button id="tuto-transfert-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><rect x="4" y="15" width="16" height="6" rx="1.5"/></svg>Visite guidée Transférer sur la carte</button>
         <button id="tuto-firmware-btn" title="Installer le firmware MicroPython dans la Galaxia avec l'outil en ligne de Thingz (à faire une fois)"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 7v6"/><path d="M9.5 10.5L12 13l2.5-2.5"/><path d="M10 17h4"/></svg>Tutoriel : flasher MicroPython dans la carte</button>
+        <button id="aide-reseau-btn" title="Construire un réseau, régler les adresses IP, suivre les paquets, comprendre les pannes"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2.5h14V17"/></svg>Aide : simulation de réseau</button>
         <div class="menu-version">Version <span id="copyright-toolbar">Galaxia V0.9</span></div>
       </div>
     </div>
@@ -232,6 +235,7 @@
             </div>
           </div>
         </div>
+        <button type="button" id="btn-reseau" class="sim-btn" title="Simulation de réseau : appareils, adresses IP, routeurs, ping et requêtes web"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2.5h14V17"/></svg><span class="sim-lib">Réseau</span></button>
         <button type="button" id="sim-reinit" class="sim-btn" title="Réinitialiser : arrêter puis relancer la simulation" aria-label="Réinitialiser la simulation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="sim-lib">Réinitialiser</span></button>
         <button type="button" id="sim-agrandir" class="sim-btn" aria-controls="montage-panneau" title="Agrandir la simulation"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><span class="sim-lib">Agrandir</span></button>
         <span id="sim-etat" class="sim-etat">Simulation arrêtée</span>
@@ -555,6 +559,7 @@
   <script src="js/montage-galaxia.js"></script>
   <script type="module" src="js/montage.js"></script>
   <script type="module" src="js/exercices.js"></script>
+  <script src="js/reseau-vue.js"></script>
   <script src="js/bandeau.js"></script>
   <!-- Signe de vie envoye au serveur local (app.py) : l'exe, qui n'a pas de fenetre console, s'arrete tout seul
        quand la derniere page est fermee. Sans effet (simple 404) si l'application est servie autrement. -->
