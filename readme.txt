@@ -49,7 +49,9 @@ Utiliser
   dans outils/exercices/generer-exercices.py, qui réécrit exercices.json.
 - Console > Graphique : trace en courbes les nombres affichés (un par ligne, ou
   « temp:21 lum:40 » pour plusieurs courbes).
-- Menu Aide : visites guidées (générale, console, transfert sur la carte).
+- Menu Aide : visites guidées (générale, console, transfert sur la carte) et
+  tutoriel « Flasher MicroPython dans la carte » (outil en ligne de Thingz,
+  play.thingz.co/firmware, Chrome ou Edge ; page aide/tuto-firmware.html).
 - Bouton Radio (ou Fichier > Multi-éditeur radio) : deux éditeurs côte à côte
   dont les simulations s'envoient des messages radio sur le même canal.
 - Enseignant : Ctrl+Alt+Maj+A fait apparaître le bouton « Options » (ordre,

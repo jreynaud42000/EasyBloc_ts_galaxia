@@ -141,6 +141,15 @@ Vérifié : chaque solution se charge sans avertissement, satisfait sa règle et
 sans erreur ; l'espace de départ vide ne satisfait aucune règle ; l'exercice 1.1 est validé (★★★) après la pose du bloc.
 Non essayé : le mode évaluation (moteur identique à celui de la micro:bit).
 
+## Tutoriel « Flasher MicroPython » (V0.9)
+
+Aide > « Tutoriel : flasher MicroPython dans la carte » ouvre `aide/tuto-firmware.html` dans la fenêtre des fiches
+(`window.ouvrirPageAide`, js/fiches.js). Sept étapes d'après l'outil en ligne de Thingz (play.thingz.co/firmware, relevé
+le 29/11/2026 : projet « Micropython », version v2.0.21, geste bouton maintenu + branchement, Appairer, Mise à jour), trois
+copies d'écran recadrées sous le bandeau du site, repères A à E (`aide/tuto-firmware/`), tableau des pannes courantes.
+Non vérifié faute de carte : la fenêtre d'appairage Web Serial, le déroulement et la fin de la mise à jour (étapes 5 et 6
+décrites d'après les messages de la page). Le paramètre `?micropython=true` ne présélectionne pas MicroPython : non cité.
+
 ## « Expliquer ce bloc » (fiches d'aide)
 
 Clic droit sur un bloc > « Expliquer ce bloc » : la fiche `aide/<type>.html` s'ouvre dans une fenêtre intégrée

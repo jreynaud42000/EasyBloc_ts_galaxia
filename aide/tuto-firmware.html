@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutoriel - Flasher MicroPython dans la Galaxia</title>
+<link rel="stylesheet" href="style-aide.css">
+<style>
+  .tuto-etapes { counter-reset: etape; list-style: none; padding: 0; margin: 0; }
+  .tuto-etapes > li { counter-increment: etape; position: relative; padding: 0 0 18px 44px; }
+  .tuto-etapes > li::before { content: counter(etape); position: absolute; left: 0; top: 0; width: 30px; height: 30px;
+    border-radius: 50%; background: #ff5501; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .tuto-etapes h3 { margin: 4px 0 6px; font-size: 16px; }
+  .tuto-capture { display: block; max-width: 100%; height: auto; margin: 8px 0 4px; border: 1px solid #d0d4da; border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .tuto-legende { font-size: 13px; color: #555; margin: 0 0 6px; }
+  .tuto-encadre { border-left: 4px solid #ff5501; background: #fff4ec; padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+  .tuto-encadre.info { border-color: #1098ad; background: #eaf7f9; }
+  .tuto-encadre p { margin: 4px 0; }
+  .tuto-lien { font-weight: 700; color: #6a2c91; word-break: break-all; }
+  kbd { font-family: inherit; font-size: 13px; padding: 1px 6px; border: 1px solid #c9ccd1; border-bottom-width: 2px; border-radius: 4px; background: #f6f7f9; }
+  table.tuto-pannes { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.tuto-pannes th, table.tuto-pannes td { border: 1px solid #d0d4da; padding: 6px 10px; text-align: left; vertical-align: top; }
+  table.tuto-pannes th { background: #f3f0f7; }
+</style>
+</head><body>
+<div class="aide-entete" style="background:#6a2c91">
+<h1>Flasher le firmware MicroPython dans la carte Galaxia</h1><div class="aide-type">Tutoriel · 10 minutes environ</div>
+</div>
+<div class="aide-corps">
+
+<h2>Pourquoi ?</h2>
+<p>EasyBloc Galaxia produit du <b>MicroPython</b>. Une Galaxia livrée avec le firmware <b>CircuitPython</b> (ou une
+ancienne version) ne peut pas exécuter ces programmes : il faut d'abord installer le firmware MicroPython, une seule fois,
+avec l'outil en ligne de Thingz.</p>
+
+<div class="tuto-encadre info">
+<p><b>Il vous faut :</b> la carte Galaxia, son câble USB (un câble qui transporte les données, pas seulement la charge),
+un ordinateur avec <b>Google Chrome</b> ou <b>Microsoft Edge</b> (l'outil utilise Web Serial, absent de Firefox et de Safari)
+et une connexion à Internet.</p>
+</div>
+
+<h2>Étapes</h2>
+<ol class="tuto-etapes">
+  <li>
+    <h3>Ouvrir l'outil de mise à jour</h3>
+    <p>Dans Chrome ou Edge, ouvrez <a class="tuto-lien" href="https://play.thingz.co/firmware" target="_blank" rel="noopener">play.thingz.co/firmware</a>.
+    La page « Mise à jour Galaxia » s'affiche. Si le navigateur n'est pas compatible, le site affiche
+    « Navigateur incompatible ».</p>
+  </li>
+  <li>
+    <h3>Choisir le projet « Micropython »</h3>
+    <p>Dans la liste <b>Projet</b>, choisissez <b>Micropython</b> (repère A) : la page propose <b>Circuitpython</b> par défaut.</p>
+    <img class="tuto-capture" src="tuto-firmware/1-projet-micropython.png" width="740" height="220"
+         alt="Liste Projet ouverte : Micropython et Circuitpython ; Micropython est entouré (repère A).">
+    <p class="tuto-legende">Liste « Projet » ouverte : choisir Micropython.</p>
+  </li>
+  <li>
+    <h3>Garder la version la plus récente</h3>
+    <p>La liste <b>Version</b> se remplit avec les firmwares MicroPython ; le plus récent est en tête et déjà choisi
+    (repère B ; au 29/11/2026 : <b>v2.0.21 du 11/09/2026</b>). Ne changez la version que si votre enseignant vous le demande.
+    Le bouton « Importer un firmware » sert seulement à installer un fichier fourni à part : inutile ici.</p>
+    <img class="tuto-capture" src="tuto-firmware/2-version.png" width="740" height="380"
+         alt="Liste Version ouverte : v2.0.21 du 11/09/2026 en tête (repère B), puis v2.0.20, v2.0.19, v2.0.18.">
+    <p class="tuto-legende">Liste « Version » : la version la plus récente est en tête.</p>
+  </li>
+  <li>
+    <h3>Brancher la carte en mode mise à jour</h3>
+    <p>Suivez le dessin de la page (repère C) : <b>maintenez appuyé</b> le petit bouton indiqué sur le dessin (en haut de la carte),
+    <b>puis branchez le câble USB</b> sans relâcher le bouton. Relâchez ensuite : la carte attend son nouveau firmware.
+    Branchez <b>une seule carte</b> à la fois.</p>
+    <img class="tuto-capture" src="tuto-firmware/3-appairer-mise-a-jour.png" width="740" height="618"
+         alt="Page prête : dessin « 1. Maintenir appuyé, 2. Brancher le câble » (repère C), bouton Appairer (repère D), bouton Mise à jour (repère E).">
+    <p class="tuto-legende">Le dessin du geste (C), le bouton « Appairer » (D) et le bouton « Mise à jour » (E).</p>
+  </li>
+  <li>
+    <h3>Appairer la carte</h3>
+    <p>Cliquez sur <b>Appairer</b> (repère D). Le navigateur ouvre sa propre fenêtre « … souhaite se connecter à un port
+    série » : sélectionnez la carte dans la liste, puis cliquez sur <b>Connexion</b>. Sous le dessin, « Aucune carte »
+    est alors remplacé par la carte trouvée.</p>
+    <div class="tuto-encadre"><p>La liste est vide ? Débranchez la carte et recommencez l'étape 4 en gardant bien le
+    bouton enfoncé pendant le branchement ; essayez un autre câble ou un autre port USB.</p></div>
+  </li>
+  <li>
+    <h3>Lancer la mise à jour</h3>
+    <p>Cliquez sur <b>Mise à jour</b> (repère E) et attendez la fin, sans débrancher la carte ni fermer l'onglet.
+    À la fin, débranchez puis rebranchez la carte (sans appuyer sur le bouton) : elle redémarre avec MicroPython.</p>
+  </li>
+  <li>
+    <h3>Vérifier dans EasyBloc Galaxia</h3>
+    <p>Fermez l'onglet de Thingz (un seul logiciel peut utiliser le port série à la fois), revenez dans EasyBloc et
+    cliquez sur <b>Téléverser</b> : choisissez la carte, puis le programme est envoyé et démarre. Le menu
+    <b>Aide &gt; Visite guidée Transférer sur la carte</b> détaille cette étape.</p>
+  </li>
+</ol>
+
+<h2>En cas de problème</h2>
+<table class="tuto-pannes">
+  <tr><th>Ce qui se passe</th><th>Que faire</th></tr>
+  <tr><td>« Navigateur incompatible »</td><td>Ouvrir la page dans Google Chrome ou Microsoft Edge (ordinateur, pas tablette ni téléphone).</td></tr>
+  <tr><td>Aucune carte dans la fenêtre d'appairage</td><td>Refaire l'étape 4 (bouton maintenu pendant le branchement) ; changer de câble USB ; fermer EasyBloc et tout autre logiciel qui utilise la carte.</td></tr>
+  <tr><td>« Il semble que tu aies plusieurs cartes branchées »</td><td>Ne garder qu'une seule carte branchée jusqu'à la fin.</td></tr>
+  <tr><td>La mise à jour s'arrête en cours</td><td>Débrancher, refaire les étapes 4 à 6. La carte ne craint rien : elle reste en mode mise à jour tant que le firmware n'est pas complet.</td></tr>
+  <tr><td>EasyBloc ne trouve pas la carte ensuite</td><td>Fermer l'onglet de Thingz, débrancher et rebrancher la carte sans appuyer sur le bouton, puis recommencer « Téléverser ».</td></tr>
+</table>
+
+</div>
+<div class="aide-pied"><img class="aide-logo" src="logo-technologie-services.png" alt="Technologie Services"><span class="aide-mention">Tutoriel EasyBloc Galaxia - Technologie Services. Copies d'écran de l'outil en ligne de Thingz (play.thingz.co/firmware), relevées le 29/11/2026 : l'outil peut évoluer.</span></div>
+</body></html>

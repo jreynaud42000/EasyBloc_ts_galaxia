@@ -102,10 +102,15 @@
     try { const r = await fetch(chemin, { cache: 'no-store' }); existe = r.ok && (r.headers.get('content-type') || '').includes('html'); }
     catch (e) { existe = false; }
     if (!existe) { aideSimple(bloc); voile.classList.add('ouvert'); $('fiche-fermer').focus(); return; }
+    afficherPage(chemin, 'Fiche d\'aide du bloc', 'Expliquer ce bloc : ');
+  }
+
+  // Page d'aide dans la fenêtre des fiches (fiche d'un bloc, ou tutoriel du menu Aide : préfixe du titre au choix).
+  function afficherPage(chemin, titreCadre, prefixe) {
     const cadre = document.createElement('iframe');
-    cadre.title = 'Fiche d\'aide du bloc';
+    cadre.title = titreCadre;
     cadre.addEventListener('load', () => {
-      try { const h1 = cadre.contentDocument.querySelector('h1'); if (h1) $('fiche-titre').textContent = 'Expliquer ce bloc : ' + h1.textContent.trim(); } catch (e) { /* titre laissé */ }
+      try { const h1 = cadre.contentDocument.querySelector('h1'); if (h1) $('fiche-titre').textContent = prefixe + h1.textContent.trim(); } catch (e) { /* titre laissé */ }
       try { adapterBoutons(cadre.contentDocument); } catch (e) { /* boutons laissés */ }
       try {
         ajuster(cadre);
@@ -134,5 +139,8 @@
     callback: scope => ouvrir(scope.block),
     weight: 1,
   });
+  window.ouvrirPageAide = (chemin, titre) => { $('fiche-titre').textContent = titre; afficherPage(chemin, titre, ''); };
+  const tutoFirmware = $('tuto-firmware-btn');
+  if (tutoFirmware) tutoFirmware.addEventListener('click', () => window.ouvrirPageAide('aide/tuto-firmware.html', 'Tutoriel : flasher MicroPython'));
   window.ficheTest = { ouvrir, fermer };
 })();
