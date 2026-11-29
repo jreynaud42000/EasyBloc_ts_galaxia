@@ -1,4 +1,4 @@
-# État du projet : EasyBloc Galaxia (V0.6, 28/11/2026)
+# État du projet : EasyBloc Galaxia (V0.7, 28/11/2026)
 
 Éditeur par blocs pour la carte programmable **Galaxia** de Thingz, sur le modèle d'EasyBloc micro:bit
 (`../Easybloc_ts_microbit`). Il génère du **MicroPython** qui utilise l'API `thingz` de la carte.
@@ -99,6 +99,18 @@ commencent à hauteur de la Galaxia (module d'un port Grove intégré à côté 
 extérieur (ils étaient traversés par les câbles voisins). Galaxia seule : un ruban relié par pinces se range sous la
 carte. Vérifié sur Galaxia seule, Grove Shield et BitMaker avec DHT11 (P7), ultrasons (P1), LED (P0), ruban (P2).
 À vérifier : Grove 1 porte-t-il le bus I2C (P19 = SCL, P20 = SDA comme sur la micro:bit) ?
+
+## « Expliquer ce bloc » (fiches d'aide)
+
+Clic droit sur un bloc > « Expliquer ce bloc » : la fiche `aide/<type>.html` s'ouvre dans une fenêtre intégrée
+(js/fiches.js, repris d'un.js micro:bit) : à quoi sert le bloc, ce qu'il renvoie, comment l'utiliser, à savoir, et un
+programme d'exemple dessiné, avec « Remplacer mon programme » / « Ajouter à mon programme ». Un bloc sans fiche montre
+sa bulle d'aide. 118 fiches : tous les blocs de la boîte à outils.
+Fabrication (outil non livré) : `outils/fiches/` repris de la micro:bit. Modifier `fiches-galaxia.js` (blocs Galaxia,
+blocs standard rédigés ici, corrections) ; `fiches-standard.txt` contient 32 fiches standard reprises telles quelles de
+la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete.js`). Puis :
+`python outils/fiches/assembler.py`, `python outils/fiches/serveur-fiches.py 8042`, ouvrir http://localhost:8042, charger
+`outils/fiches/fiches-data.js` et `outils/fiches/generer-fiches.js` dans la page, et lancer `await genererFiches()`.
 
 ## Vérifié (navigateur intégré, sans carte)
 

@@ -1,0 +1,511 @@
+  {
+    t: 'controls_repeat_ext',
+    titre: 'répéter … fois',
+    sert: 'Répète les blocs placés dans « faire » le **nombre de fois** choisi, puis passe à la suite du programme.',
+    util: [
+      'Écrivez le nombre de tours dans la case, ou mettez-y un bloc qui renvoie un nombre (une variable, par exemple).',
+      'Placez dans « faire » les blocs à répéter.',
+    ],
+    savoir: [
+      'Avec **0** dans la case, les blocs de « faire » ne s\'exécutent pas.',
+      'Pour connaître le numéro du tour en cours, utilisez plutôt le bloc « compter avec … de … à … par … ».',
+    ],
+    legende: 'Au démarrage, le cœur clignote 3 fois, puis un visage heureux reste affiché.',
+    exemple: [B('au_demarrage', null, { DO: S(
+      B('controls_repeat_ext', null, { TIMES: N(3), DO: S(ICONE('HEART'), ATT(0.5), B('effacer_ecran'), ATT(0.5)) }),
+      ICONE('HAPPY')) })],
+  },
+  {
+    t: 'controls_whileUntil',
+    titre: 'répéter tant que … / répéter jusqu\'à ce que …',
+    sert: 'Répète les blocs placés dans « faire » **tant qu\'une condition est vraie** (« tant que »), ou **jusqu\'à ce qu\'elle devienne vraie** (« jusqu\'à ce que »).',
+    util: [
+      'Choisissez « tant que » ou « jusqu\'à ce que » dans la liste du bloc.',
+      'Accrochez dans la case une condition : un bloc qui renvoie vrai ou faux (bouton appuyé, comparaison…).',
+      'Placez dans « faire » les blocs à répéter.',
+    ],
+    savoir: [
+      'La condition est testée **au début de chaque tour** : si elle est déjà fausse (« tant que ») ou déjà vraie (« jusqu\'à ce que ») au départ, les blocs de « faire » ne s\'exécutent pas.',
+      'Si la condition ne change jamais, la boucle ne s\'arrête jamais et la suite du programme ne s\'exécute pas.',
+      'Dans le simulateur, une condition qui dépend d\'un bouton ou d\'un capteur ne peut pas changer pendant que la boucle tourne : une telle boucle ne fonctionne que sur la vraie carte. Dans le simulateur, testez plutôt le bouton avec un bloc « si » placé dans le bloc « répéter indéfiniment ».',
+    ],
+    legende: 'Au démarrage, la carte tire un nombre au hasard entre 1 et 6 et l\'affiche, jusqu\'à obtenir un 6 ; ensuite un visage heureux reste affiché.',
+    exemple: [B('au_demarrage', null, { DO: S(
+      B('variables_set', { VAR: { name: 'dé' } }, { VALUE: N(0) }),
+      B('controls_whileUntil', { MODE: 'UNTIL' }, {
+        BOOL: V(B('logic_compare', { OP: 'EQ' }, { A: V(B('variables_get', { VAR: { name: 'dé' } })), B: N(6) })),
+        DO: S(B('variables_set', { VAR: { name: 'dé' } }, { VALUE: V(B('math_random_int', null, { FROM: N(1), TO: N(6) })) }),
+              B('afficher_valeur', null, { VALEUR: V(B('variables_get', { VAR: { name: 'dé' } })) }), ATT(1)) }),
+      ICONE('HAPPY')) })],
+  },
+  {
+    t: 'controls_for',
+    titre: 'compter avec … de … à … par …',
+    sert: 'Répète les blocs placés dans « faire » en faisant **compter une variable** : elle prend la valeur de départ, puis augmente du pas choisi à chaque tour, jusqu\'à la valeur d\'arrivée.',
+    util: [
+      'Choisissez la variable dans la liste du bloc (**i** au départ).',
+      'Écrivez la valeur de départ, la valeur d\'arrivée et le pas (de combien la variable change à chaque tour).',
+      'Dans « faire », utilisez le bloc de la variable (catégorie « Variables ») pour connaître le numéro du tour.',
+    ],
+    savoir: [
+      'La valeur d\'arrivée **est comprise** : « de 1 à 5 par 1 » fait 5 tours (1, 2, 3, 4, 5).',
+      'Si la valeur de départ est plus grande que la valeur d\'arrivée, la variable diminue : « de 5 à 1 par 1 » compte 5, 4, 3, 2, 1.',
+    ],
+    legende: 'Au démarrage, les nombres 1, 2, 3, 4 et 5 s\'affichent l\'un après l\'autre, puis un visage heureux reste affiché.',
+    exemple: [B('au_demarrage', null, { DO: S(
+      B('controls_for', { VAR: { name: 'i' } }, { FROM: N(1), TO: N(5), BY: N(1),
+        DO: S(B('afficher_valeur', null, { VALEUR: V(B('variables_get', { VAR: { name: 'i' } })) }), ATT(1)) }),
+      ICONE('HAPPY')) })],
+  },
+  {
+    t: 'controls_if',
+    titre: 'si … faire … sinon …',
+    sert: 'Exécute les blocs de « faire » **seulement si** une condition est vraie ; sinon, il peut exécuter d\'autres blocs (« sinon »).',
+    util: [
+      'Accrochez une condition dans la case « si » : un bloc qui renvoie vrai ou faux (bouton appuyé, comparaison…).',
+      'Placez dans « faire » les blocs à exécuter quand la condition est vraie.',
+      'Pour ajouter « sinon » ou « sinon si », cliquez sur la **roue dentée** du bloc et faites glisser les éléments voulus.',
+    ],
+    savoir: [
+      'La condition est testée **une seule fois**, au passage du programme : placez le bloc dans le bloc « répéter indéfiniment » pour la surveiller sans arrêt.',
+      'Avec plusieurs « sinon si », seule la **première** condition vraie est exécutée.',
+    ],
+    legende: 'Un visage heureux s\'affiche tant que le bouton A est appuyé, un visage triste sinon.',
+    exemple: [LOOP(SI(BOUTON('a'), S(ICONE('HAPPY')), S(ICONE('SAD'))))],
+  },
+  {
+    t: 'logic_ternary',
+    titre: 'test … si vrai … si faux …',
+    sert: 'Renvoie **une valeur ou une autre** selon une condition : la valeur « si vrai » quand la condition est vraie, la valeur « si faux » sinon.',
+    valeur: 'texte',
+    util: [
+      'Accrochez la condition dans « test », puis une valeur dans « si vrai » et une autre dans « si faux ».',
+      'Placez ce bloc là où une valeur est attendue : afficher, ranger dans une variable…',
+    ],
+    savoir: [
+      'Le résultat a le type des valeurs choisies : un nombre, un texte… (ici, un texte).',
+      'C\'est une forme courte du bloc « si … sinon », quand il s\'agit seulement de choisir une valeur.',
+    ],
+    legende: 'Au démarrage, la carte fait défiler « Chaud » si la température dépasse 25 °C, « Frais » sinon.',
+    exemple: [START(DEFILE(B('logic_ternary', null, { IF: V(B('logic_compare', { OP: 'GT' }, { A: V(B('capteur_temperature')), B: N(25) })), THEN: T('Chaud'), ELSE: T('Frais') })))],
+  },
+  {
+    t: 'logic_compare',
+    titre: '… = …',
+    sert: 'Compare deux valeurs et renvoie **vrai** ou **faux** : égal (=), différent (≠), plus petit (<), plus petit ou égal (≤), plus grand (>), plus grand ou égal (≥).',
+    valeur: 'logique',
+    util: [
+      'Accrochez une valeur de chaque côté, puis choisissez la comparaison dans la liste du bloc.',
+      'Mettez ce bloc dans un bloc « si » ou « répéter tant que ».',
+    ],
+    savoir: [
+      'Avec une mesure qui change un peu tout le temps (température, lumière), préférez < ou > à = : la valeur exacte peut ne jamais être atteinte.',
+      'On peut aussi comparer deux textes : « = » vérifie qu\'ils sont identiques.',
+    ],
+    legende: 'Un visage triste s\'affiche quand la température de la carte dépasse 25 °C, un visage heureux sinon.',
+    exemple: [LOOP(SI(B('logic_compare', { OP: 'GT' }, { A: V(B('capteur_temperature')), B: N(25) }), S(ICONE('SAD')), S(ICONE('HAPPY'))), ATT(1))],
+  },
+  {
+    t: 'logic_operation',
+    titre: '… et …',
+    sert: 'Combine deux conditions : « **et** » renvoie vrai si les **deux** sont vraies ; « **ou** » renvoie vrai si **au moins une** est vraie.',
+    valeur: 'logique',
+    util: [
+      'Accrochez une condition de chaque côté, puis choisissez **et** ou **ou** dans la liste du bloc.',
+    ],
+    savoir: [
+      'Pour combiner plus de deux conditions, mettez un bloc « et » (ou « ou ») dans un autre.',
+    ],
+    legende: 'Un cœur s\'affiche seulement quand les boutons A et B sont appuyés ensemble.',
+    exemple: [LOOP(SI(B('logic_operation', { OP: 'AND' }, { A: V(BOUTON('a')), B: V(BOUTON('b')) }), S(ICONE('HEART')), S(B('effacer_ecran'))))],
+  },
+  {
+    t: 'logic_negate',
+    titre: 'non …',
+    sert: '**Inverse** une condition : renvoie vrai quand la condition est fausse, et faux quand elle est vraie.',
+    valeur: 'logique',
+    util: [
+      'Accrochez la condition à inverser.',
+    ],
+    savoir: [
+      '« non bouton A appuyé » est vrai tant qu\'on **n\'appuie pas** sur A.',
+    ],
+    legende: 'Un visage triste s\'affiche tant que le bouton A n\'est pas appuyé, un visage heureux sinon.',
+    exemple: [LOOP(SI(B('logic_negate', null, { BOOL: V(BOUTON('a')) }), S(ICONE('SAD')), S(ICONE('HAPPY'))))],
+  },
+  {
+    t: 'logic_boolean',
+    titre: 'vrai / faux',
+    sert: 'Renvoie la valeur **vrai** ou la valeur **faux**, choisie dans la liste du bloc.',
+    valeur: 'logique',
+    util: [
+      'Rangez-le dans une variable pour retenir un état : allumé ou éteint, partie en cours ou terminée…',
+    ],
+    savoir: [
+      'Avec le bloc « non », on passe facilement d\'un état à l\'autre : « définir allume à non allume ».',
+    ],
+    legende: 'Le bouton A allume ou éteint le cœur : la variable « allume » passe de vrai à faux, et inversement.',
+    exemple: [START(DEF('allume', V(B('logic_boolean', { BOOL: 'TRUE' })))),
+      QUAND('lorsque_bouton', { BOUTON: 'a' }, DEF('allume', V(B('logic_negate', null, { BOOL: V(VAR('allume')) })))),
+      LOOP(SI(VAR('allume'), S(ICONE('HEART')), S(B('effacer_ecran'))))],
+  },
+  {
+    t: 'math_number',
+    titre: '123 (nombre)',
+    sert: 'Renvoie le **nombre** écrit dans le bloc.',
+    valeur: 'nombre',
+    util: [
+      'Cliquez dans le bloc pour écrire le nombre.',
+    ],
+    savoir: [
+      'Un nombre à virgule s\'écrit avec un **point** : 2.5.',
+      'Un nombre négatif s\'écrit avec le signe moins : -3.',
+    ],
+    legende: 'Le nombre 42 défile au démarrage.',
+    exemple: [START(DEFILE(B('math_number', { NUM: 42 })))],
+  },
+  {
+    t: 'math_constant',
+    titre: 'π',
+    sert: 'Renvoie une **constante mathématique** : π (pi), e, φ (nombre d\'or), √2, √½ ou ∞ (l\'infini).',
+    valeur: 'nombre',
+    util: [
+      'Choisissez la constante dans la liste du bloc.',
+    ],
+    savoir: [
+      'π vaut environ 3,14 : il sert à calculer le périmètre ou l\'aire d\'un cercle (périmètre = 2 × π × rayon).',
+    ],
+    legende: 'Au démarrage, la valeur de π défile sur la matrice de LED.',
+    exemple: [START(DEFILE(B('math_constant', { CONSTANT: 'PI' })))],
+  },
+  {
+    t: 'math_arithmetic',
+    titre: '… + …',
+    sert: 'Renvoie le résultat d\'un **calcul** entre deux nombres : addition (+), soustraction (−), multiplication (×), division (÷) ou puissance (^).',
+    valeur: 'nombre',
+    util: [
+      'Accrochez un nombre de chaque côté, puis choisissez l\'opération dans la liste du bloc.',
+      'Pour un calcul plus long, mettez un bloc de calcul dans un autre.',
+    ],
+    savoir: [
+      'La division donne un nombre à **virgule** : 7 ÷ 2 = 3.5.',
+      'Une division **par 0** arrête le programme avec une erreur.',
+      '« ^ » est la puissance : 2 ^ 3 = 2 × 2 × 2 = 8.',
+    ],
+    legende: 'Au démarrage, le résultat de 3 + 4 (soit 7) défile.',
+    exemple: [START(DEFILE(B('math_arithmetic', { OP: 'ADD' }, { A: N(3), B: N(4) })))],
+  },
+  {
+    t: 'math_modulo',
+    titre: 'reste de … ÷ …',
+    sert: 'Renvoie le **reste** de la division entière d\'un nombre par un autre : le reste de 17 ÷ 5 est 2 (17 = 3 × 5 + 2).',
+    valeur: 'nombre',
+    util: [
+      'Accrochez le nombre à diviser, puis le diviseur.',
+    ],
+    savoir: [
+      'Un nombre est **pair** quand le reste de sa division par 2 vaut **0**.',
+      'Le reste revient régulièrement à 0 : pratique pour faire une action tous les 5 tours, par exemple.',
+    ],
+    legende: 'Au démarrage, le reste de 17 ÷ 5 (soit 2) défile.',
+    exemple: [START(DEFILE(B('math_modulo', null, { DIVIDEND: N(17), DIVISOR: N(5) })))],
+  },
+  {
+    t: 'math_constrain',
+    titre: 'contraindre … entre … et …',
+    sert: 'Renvoie un nombre **ramené entre deux limites** : s\'il est trop petit, il devient la limite basse ; trop grand, la limite haute.',
+    valeur: 'nombre',
+    util: [
+      'Accrochez le nombre, puis la limite basse et la limite haute.',
+    ],
+    savoir: [
+      'Pratique pour éviter qu\'une valeur sorte de ce qu\'un module accepte, par exemple un angle de servomoteur entre 0 et 180.',
+    ],
+    legende: 'Au démarrage, 150 contraint entre 0 et 100 donne 100, qui s\'affiche.',
+    exemple: [START(DEFILE(B('math_constrain', null, { VALUE: N(150), LOW: N(0), HIGH: N(100) })))],
+  },
+  {
+    t: 'math_random_int',
+    titre: 'entier aléatoire entre … et …',
+    sert: 'Renvoie un **nombre entier au hasard** entre les deux limites choisies.',
+    valeur: 'nombre',
+    util: [
+      'Écrivez la plus petite et la plus grande valeur possibles.',
+    ],
+    savoir: [
+      'Les deux limites **peuvent sortir** : entre 1 et 6, le résultat peut être 1, 2, 3, 4, 5 ou 6, comme un dé.',
+      'Un nouveau nombre est tiré à **chaque** passage du programme sur ce bloc.',
+    ],
+    legende: 'Un nombre au hasard entre 1 et 6 s\'affiche, puis un autre 2 secondes plus tard, sans fin.',
+    exempleDe: 'afficher_valeur',
+  },
+  {
+    t: 'text',
+    titre: '« … »',
+    sert: 'Renvoie le **texte** écrit dans le bloc.',
+    valeur: 'texte',
+    util: [
+      'Cliquez dans le bloc pour écrire le texte.',
+    ],
+    savoir: [
+      'Un texte qui contient des chiffres reste un texte : « 12 » ne se calcule pas comme le nombre 12.',
+      'La matrice de LED n\'affiche pas les lettres accentuées.',
+    ],
+    legende: 'Le texte « Bonjour ! » défile une fois au démarrage.',
+    exempleDe: 'faire_defiler',
+  },
+  {
+    t: 'text_join',
+    titre: 'créer un texte avec …',
+    sert: 'Renvoie un **texte** fait de plusieurs morceaux mis bout à bout : du texte, des nombres, des mesures…',
+    valeur: 'texte',
+    util: [
+      'Accrochez les morceaux dans les cases, dans l\'ordre.',
+      'Pour ajouter des cases, cliquez sur la **roue dentée** du bloc.',
+    ],
+    savoir: [
+      'Les morceaux sont collés **sans espace** : ajoutez les espaces dans vos textes (« Temp : » avec un espace à la fin).',
+    ],
+    legende: 'Au démarrage, la carte fait défiler « Temp : » suivi de la température.',
+    exemple: [START(DEFILE(Object.assign(B('text_join', null, { ADD0: T('Temp : '), ADD1: V(B('capteur_temperature')) }), { extraState: { itemCount: 2 } })))],
+  },
+  {
+    t: 'variables_set',
+    titre: 'définir … à …',
+    sert: '**Range une valeur** dans une variable : un nombre, un texte, une mesure… La variable garde cette valeur jusqu\'au prochain changement.',
+    util: [
+      'Créez d\'abord la variable avec le bouton « Créer une variable… » de la catégorie « Variables ».',
+      'Choisissez la variable dans la liste du bloc, puis accrochez la valeur.',
+    ],
+    savoir: [
+      'Donnez des **noms clairs** à vos variables : « score », « vitesse »… plutôt que « a » ou « b ».',
+      'Placez la valeur de départ dans le bloc « au démarrage ».',
+    ],
+    legende: 'Le compteur part de 0 ; chaque appui sur A lui ajoute 1, et sa valeur s\'affiche.',
+    exemple: [START(DEF('compteur', N(0)), AFF(VAR('compteur'))),
+      QUAND('lorsque_bouton', { BOUTON: 'a' }, B('math_change', { VAR: { name: 'compteur' } }, { DELTA: N(1) }), AFF(VAR('compteur')))],
+  },
+  {
+    t: 'variables_get',
+    titre: '… (variable)',
+    sert: 'Renvoie la **valeur rangée** dans la variable.',
+    valeur: 'nombre',
+    util: [
+      'Prenez le bloc de la variable dans la catégorie « Variables », puis placez-le là où la valeur est attendue.',
+    ],
+    savoir: [
+      'Une variable peut contenir un nombre, un texte ou vrai/faux : son type est celui de la dernière valeur rangée.',
+      'Une variable lue avant d\'avoir reçu une valeur vaut **nul** (None).',
+    ],
+    legende: 'Le compteur part de 0 ; chaque appui sur A lui ajoute 1, et sa valeur s\'affiche.',
+    exempleDe: 'variables_set',
+  },
+  {
+    t: 'math_change',
+    titre: 'incrémenter … de …',
+    sert: '**Ajoute** un nombre à la valeur d\'une variable : « incrémenter score de 1 » fait passer score de 4 à 5.',
+    util: [
+      'Choisissez la variable, puis écrivez le nombre à ajouter.',
+    ],
+    savoir: [
+      'Avec un nombre **négatif**, la variable diminue : « incrémenter vies de -1 ».',
+      'La variable doit déjà contenir un nombre : donnez-lui une valeur de départ dans le bloc « au démarrage ».',
+    ],
+    legende: 'Le compteur part de 0 ; chaque appui sur A lui ajoute 1, et sa valeur s\'affiche.',
+    exempleDe: 'variables_set',
+  },
+  {
+    t: 'procedures_defnoreturn',
+    titre: 'pour faire quelque chose',
+    sert: '**Crée une fonction** : une suite de blocs à laquelle on donne un nom, et que l\'on peut ensuite exécuter d\'un seul bloc, autant de fois que l\'on veut.',
+    util: [
+      'Cliquez sur « faire quelque chose » pour donner un nom clair à la fonction (« clignoter », « avancer »…).',
+      'Placez dans le bloc les blocs que la fonction doit exécuter.',
+      'Le bloc qui lance la fonction apparaît alors dans la catégorie « Fonctions ».',
+    ],
+    savoir: [
+      'Le bloc de la fonction se pose **seul** dans l\'espace de travail.',
+      'Pour donner des **paramètres** à la fonction, cliquez sur sa roue dentée.',
+      'Une fonction évite de recopier plusieurs fois les mêmes blocs : on la corrige à un seul endroit.',
+    ],
+    legende: 'La fonction « clignoter » fait clignoter le cœur une fois ; elle est lancée trois fois au démarrage.',
+    exemple: [B('procedures_defnoreturn', { NAME: 'clignoter' }, { STACK: S(ICONE('HEART'), ATT(0.5), B('effacer_ecran'), ATT(0.5)) }),
+      START(APPEL('clignoter'), APPEL('clignoter'), APPEL('clignoter'))],
+  },
+  {
+    t: 'procedures_defreturn',
+    titre: 'pour faire quelque chose … retourner …',
+    sert: '**Crée une fonction qui renvoie une valeur** : elle fait un calcul et donne le résultat au bloc qui l\'a lancée.',
+    util: [
+      'Donnez un nom clair à la fonction, puis placez dans le bloc les blocs du calcul.',
+      'Accrochez dans « retourner » la valeur à renvoyer.',
+      'Pour donner des **paramètres** à la fonction (les valeurs qu\'elle reçoit), cliquez sur sa roue dentée.',
+    ],
+    savoir: [
+      'Le bloc qui lance la fonction est un bloc **rond** : il se place là où une valeur est attendue.',
+      'Le bloc « si … retourner » permet de renvoyer une valeur plus tôt.',
+    ],
+    legende: 'La fonction « limiter » renvoie le nombre reçu, mais jamais plus de 9 : 25 donne 9, qui s\'affiche.',
+    exemple: [Object.assign(B('procedures_defreturn', { NAME: 'limiter' }, {
+        STACK: { block: Object.assign(B('procedures_ifreturn', null, { CONDITION: V(B('logic_compare', { OP: 'GT' }, { A: V(VAR('x')), B: N(9) })), VALUE: N(9) }), { extraState: '<mutation value="1"></mutation>' }) },
+        RETURN: V(VAR('x')) }), { extraState: { params: [{ name: 'x' }] } }),
+      START(AFF(Object.assign(B('procedures_callreturn', null, { ARG0: N(25) }), { extraState: { name: 'limiter', params: ['x'] } })))],
+  },
+  {
+    t: 'procedures_callnoreturn',
+    titre: 'faire quelque chose',
+    sert: '**Lance une fonction** : exécute tous les blocs de la fonction qui porte ce nom.',
+    util: [
+      'Prenez ce bloc dans la catégorie « Fonctions » : il y apparaît dès qu\'une fonction est créée.',
+      'Placez-le à l\'endroit où la fonction doit s\'exécuter.',
+    ],
+    savoir: [
+      'Après la fonction, le programme continue avec le bloc suivant.',
+      'Si la fonction a des paramètres, accrochez une valeur dans chaque case du bloc.',
+    ],
+    legende: 'La fonction « clignoter » fait clignoter le cœur une fois ; elle est lancée trois fois au démarrage.',
+    exempleDe: 'procedures_defnoreturn',
+  },
+  {
+    t: 'procedures_callreturn',
+    titre: 'faire quelque chose (avec résultat)',
+    sert: '**Lance une fonction qui renvoie une valeur**, et renvoie ce résultat.',
+    valeur: 'nombre',
+    util: [
+      'Prenez ce bloc dans la catégorie « Fonctions », puis placez-le là où une valeur est attendue.',
+      'Si la fonction a des paramètres, accrochez une valeur dans chaque case du bloc.',
+    ],
+    savoir: [
+      'Le type du résultat dépend de ce que la fonction renvoie : un nombre, un texte…',
+    ],
+    legende: 'La fonction « limiter » renvoie le nombre reçu, mais jamais plus de 9 : 25 donne 9, qui s\'affiche.',
+    exempleDe: 'procedures_defreturn',
+  },
+  {
+    t: 'lists_create_with',
+    titre: 'créer une liste avec …',
+    sert: 'Renvoie une **liste** : plusieurs valeurs (textes, nombres…) rangées dans l\'ordre, sous un seul nom de variable.',
+    valeur: 'liste',
+    util: [
+      'Accrochez une valeur dans chaque case, puis rangez la liste dans une variable avec le bloc « définir … à ».',
+      'Pour ajouter ou retirer des cases, cliquez sur la **roue dentée** du bloc. Sans aucune case, le bloc crée une **liste vide**.',
+    ],
+    savoir: [
+      'Les éléments sont numérotés à partir de **1** : le premier élément porte le n° 1.',
+      'Une liste peut mélanger textes et nombres, mais il est plus clair de n\'y ranger qu\'une sorte de valeur.',
+    ],
+    legende: 'Au démarrage, trois prénoms sont rangés dans la liste « prenoms » ; à chaque secousse, un prénom tiré au hasard défile.',
+    exemple: [START(DEF('prenoms', LISTE(T('Léa'), T('Sam'), T('Noé')))),
+      QUAND('lorsque_geste', { GESTE: 'shake' }, DEFILE(OBTENIR(VAR('prenoms'), 'RANDOM')))],
+  },
+  {
+    t: 'lists_repeat',
+    titre: 'créer une liste avec l\'élément … répété … fois',
+    sert: 'Renvoie une **liste** qui contient plusieurs fois la même valeur : par exemple 5 scores qui valent tous 0.',
+    valeur: 'liste',
+    util: [
+      'Accrochez la valeur dans la première case et le nombre d\'éléments dans la seconde.',
+      'Rangez la liste dans une variable avec le bloc « définir … à ».',
+    ],
+    savoir: [
+      'Pratique pour **préparer** une liste de départ, que l\'on modifie ensuite avec le bloc « dans la liste … mettre n° … comme … ».',
+    ],
+    legende: 'Au démarrage, la liste « scores » reçoit cinq fois le nombre 0, puis elle défile : [0, 0, 0, 0, 0].',
+    exemple: [START(DEF('scores', V(B('lists_repeat', null, { ITEM: N(0), NUM: N(5) }))), DEFILE(VAR('scores')))],
+  },
+  {
+    t: 'lists_length',
+    titre: 'longueur de …',
+    sert: 'Renvoie le **nombre d\'éléments** de la liste (ou le nombre de caractères d\'un texte).',
+    valeur: 'nombre',
+    util: [
+      'Accrochez la variable de la liste dans la case du bloc.',
+    ],
+    savoir: [
+      'Une liste vide a une longueur de **0**.',
+      'Le dernier élément porte le numéro égal à la longueur de la liste.',
+    ],
+    legende: 'Au démarrage, la liste « prenoms » reçoit trois prénoms, puis la carte affiche sa longueur : 3.',
+    exemple: [START(DEF('prenoms', LISTE(T('Léa'), T('Sam'), T('Noé'))), AFF(B('lists_length', null, { VALUE: V(VAR('prenoms')) })))],
+  },
+  {
+    t: 'lists_isEmpty',
+    titre: '… est vide',
+    sert: 'Renvoie **vrai** si la liste ne contient aucun élément, **faux** sinon.',
+    valeur: 'logique',
+    util: [
+      'Accrochez la variable de la liste dans la case, puis placez le bloc dans un bloc « si ».',
+    ],
+    savoir: [
+      'Utile avant de prendre un élément : demander un élément à une liste vide **arrête le programme** avec une erreur.',
+    ],
+    legende: 'Au démarrage, la liste « courses » est vide : la carte affiche le visage triste.',
+    exemple: [START(DEF('courses', V(Object.assign(B('lists_create_with'), { extraState: { itemCount: 0 } }))),
+      SI(B('lists_isEmpty', null, { VALUE: V(VAR('courses')) }), S(ICONE('SAD')), S(ICONE('HAPPY'))))],
+  },
+  {
+    t: 'lists_indexOf',
+    titre: 'dans la liste … trouver la première occurrence de l\'élément …',
+    sert: 'Renvoie le **numéro** (la position) d\'un élément dans la liste.',
+    valeur: 'nombre',
+    util: [
+      'Accrochez la liste dans la première case et l\'élément cherché dans la seconde.',
+      'Choisissez **première** ou **dernière** occurrence quand l\'élément peut être présent plusieurs fois.',
+    ],
+    savoir: [
+      'Si l\'élément n\'est pas dans la liste, le bloc renvoie **0**.',
+      'Les textes doivent être identiques, majuscules et accents compris : « sam » n\'est pas « Sam ».',
+    ],
+    legende: 'Au démarrage, la carte cherche « Sam » dans la liste « prenoms » et affiche sa position : 2.',
+    exemple: [START(DEF('prenoms', LISTE(T('Léa'), T('Sam'), T('Noé'))),
+      AFF(B('lists_indexOf', { END: 'FIRST' }, { VALUE: V(VAR('prenoms')), FIND: T('Sam') })))],
+  },
+  {
+    t: 'lists_getIndex',
+    titre: 'dans la liste … obtenir n° …',
+    sert: 'Renvoie **un élément** de la liste : le n° choisi, le premier, le dernier ou un élément **au hasard**.',
+    util: [
+      'Accrochez la liste dans la première case, puis choisissez dans le menu quel élément prendre.',
+      'Avec « n° », écrivez le numéro de l\'élément (1 pour le premier).',
+      'Le menu « obtenir » propose aussi « obtenir et supprimer » et « supprimer » : l\'élément est alors retiré de la liste.',
+    ],
+    savoir: [
+      'Un numéro plus grand que la longueur de la liste **arrête le programme** avec une erreur : vérifiez avec le bloc « longueur de … ».',
+    ],
+    legende: 'Le bouton A fait défiler le premier prénom de la liste (Léa), le bouton B le dernier (Noé).',
+    exemple: [START(DEF('prenoms', LISTE(T('Léa'), T('Sam'), T('Noé')))),
+      QUAND('lorsque_bouton', { BOUTON: 'a' }, DEFILE(OBTENIR(VAR('prenoms'), 'FROM_START', 1))),
+      QUAND('lorsque_bouton', { BOUTON: 'b' }, DEFILE(OBTENIR(VAR('prenoms'), 'LAST')))],
+  },
+  {
+    t: 'lists_setIndex',
+    titre: 'dans la liste … mettre n° … comme …',
+    sert: '**Remplace** un élément de la liste par une nouvelle valeur (ou l\'**insère** à cette place).',
+    util: [
+      'Accrochez la liste, choisissez quel élément changer (n°, premier, dernier, au hasard), puis accrochez la nouvelle valeur.',
+      'Avec « insérer en », l\'élément s\'ajoute à cette place et la liste s\'allonge d\'un élément.',
+    ],
+    savoir: [
+      'Avec « mettre », la longueur de la liste **ne change pas** : l\'ancien élément est perdu.',
+    ],
+    legende: 'Un appui sur A remplace le prénom n° 2 (Sam) par « Max », puis la liste défile : [\'Léa\', \'Max\', \'Noé\'].',
+    exemple: [START(DEF('prenoms', LISTE(T('Léa'), T('Sam'), T('Noé')))),
+      QUAND('lorsque_bouton', { BOUTON: 'a' },
+        B('lists_setIndex', { MODE: 'SET', WHERE: 'FROM_START' }, { LIST: V(VAR('prenoms')), AT: N(2), TO: T('Max') }),
+        DEFILE(VAR('prenoms')))],
+  },
+  {
+    t: 'lists_getSublist',
+    titre: 'dans la liste … obtenir la sous-liste depuis le n° … jusqu\'au n° …',
+    sert: 'Renvoie une **nouvelle liste** faite d\'un morceau de la liste : les éléments entre deux numéros, ces deux numéros compris.',
+    valeur: 'liste',
+    util: [
+      'Accrochez la liste, puis choisissez le début et la fin du morceau (n°, depuis la fin, premier, dernier).',
+    ],
+    savoir: [
+      'La liste de départ **ne change pas** : le morceau est une copie.',
+    ],
+    legende: 'Au démarrage, la carte fait défiler les éléments n° 2 à n° 4 de la liste [1, 2, 3, 4, 5] : [2, 3, 4].',
+    exemple: [START(DEF('nombres', LISTE(N(1), N(2), N(3), N(4), N(5))),
+      DEFILE(B('lists_getSublist', { WHERE1: 'FROM_START', WHERE2: 'FROM_START' }, { LIST: V(VAR('nombres')), AT1: N(2), AT2: N(4) })))],
+  },

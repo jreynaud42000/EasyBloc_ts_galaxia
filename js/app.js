@@ -40,6 +40,8 @@
     minuterieEtat = setTimeout(() => { el.textContent = ''; }, erreur ? 6000 : 3000);
   }
 
+  window.EB_etat = afficherEtat;
+
   // ------------------------------------------------------------------ console
   const sortie = $('console-sortie');
   // Une ligne = un élément .console-ligne horodaté (data-t) avec sa source (data-src : carte, sim ou info), comme la

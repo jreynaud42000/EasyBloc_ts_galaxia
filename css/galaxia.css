@@ -92,3 +92,7 @@ details button { cursor: pointer; }
 /* Ports Grove intégrés (dessinés sous le circuit : ils dépassent des bords) */
 .port-grove rect { fill: #f3f1ea; stroke: #b9b4a6; stroke-width: 1; }
 .port-grove .fente { fill: #d8d3c4; stroke: none; }
+
+/* Bloc sans fiche : sa bulle d'aide dans la fenêtre « Expliquer ce bloc » */
+.fiche-simple { padding: 18px 20px; font-size: 15px; line-height: 1.6; }
+.fiche-simple-note { font-size: 13px; color: var(--texte-doux); }

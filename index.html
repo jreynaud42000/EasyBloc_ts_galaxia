@@ -160,7 +160,7 @@
         <button id="tuto-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Visite guidée</button>
         <button id="tuto-console-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Visite guidée Console</button>
         <button id="tuto-transfert-menu-btn"><svg class="ic-menu" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><rect x="4" y="15" width="16" height="6" rx="1.5"/></svg>Visite guidée Transférer sur la carte</button>
-        <div class="menu-version">Version <span id="copyright-toolbar">Galaxia V0.6</span></div>
+        <div class="menu-version">Version <span id="copyright-toolbar">Galaxia V0.7</span></div>
       </div>
     </div>
     
@@ -519,6 +519,14 @@
     </form>
   </section>
 
+  <div id="voile-fiche" role="dialog" aria-modal="true" aria-labelledby="fiche-titre">
+    <div id="fiche-boite">
+      <div id="fiche-entete"><span id="fiche-titre">Expliquer ce bloc</span>
+        <button id="fiche-fermer" type="button" title="Fermer (Échap)">✕ Fermer</button></div>
+      <div id="fiche-corps"></div>
+    </div>
+  </div>
+
   <script src="lib/blockly/blockly_compressed.js"></script>
   <script src="lib/blockly/blocks_compressed.js"></script>
   <script src="lib/blockly/python_compressed.js"></script>
@@ -535,6 +543,7 @@
   <script src="js/app.js"></script>
   <script src="js/graphique.js"></script>
   <script src="js/tuto.js"></script>
+  <script src="js/fiches.js"></script>
   <script src="js/montage-galaxia.js"></script>
   <script type="module" src="js/montage.js"></script>
   <script src="js/bandeau.js"></script>
