@@ -1,5 +1,5 @@
 // blocs2.js : blocs complémentaires (V0.2), sur le modèle de la boîte à outils Galaxia
-// de Vittascience (relevée le 28/11/2026). Les générateurs sont écrits pour EasyBloc :
+// de l'éditeur blocs (relevée le 28/11/2026). Les générateurs sont écrits pour EasyBloc :
 // API de la carte (`thingz`) pour l'écran, les boutons et les capteurs ; modules
 // MicroPython standard (machine, neopixel, dht, network, urequests) pour le reste.
 'use strict';

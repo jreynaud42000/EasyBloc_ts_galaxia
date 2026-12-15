@@ -91,7 +91,7 @@ Limites connues
 - Testé sans carte : voir ETAT_DU_PROJET.md, partie « À vérifier ».
 - Carte avec le micrologiciel MicroPython de Thingz uniquement (si la carte
   demande une mise à jour, la faire depuis play.thingz.co).
-- Blocs V0.2 inspirés de la boîte à outils Galaxia de Vittascience : dessin à
+- Blocs V0.2 inspirés de la boîte à outils Galaxia de l'éditeur blocs : dessin à
   l'écran, servomoteurs, buzzer, ruban Neopixel, ultrasons, DHT11/22, modules
   simples (bouton, PIR, potentiomètre, relais...), Wi-Fi et page web.
 - Non pris en charge : modules qui demandent un pilote à copier sur la carte

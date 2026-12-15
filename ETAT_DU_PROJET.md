@@ -20,7 +20,7 @@
 | `js/montage-galaxia.js` | État des modules du montage lu dans le simulateur Galaxia (servomoteurs, LED, relais, buzzer, ruban, capteurs) |
 | `js/themes.js` | Thèmes Blockly repris de un.js micro:bit (clair, sombre, contraste élevé, saisons) |
 | `js/blocs.js` | Blocs Galaxia, générateur MicroPython (`genererPython`), générateur du simulateur (`genererSimulation`) |
-| `js/blocs2.js` | Blocs V0.2 (modèle : boîte à outils Galaxia de Vittascience) : dessin à l'écran, compteurs d'appuis, gestes, inclinaison, servomoteurs, buzzer, Neopixel, ultrasons, DHT, modules Grove simples, Wi-Fi, HTTP, conversion d'échelle |
+| `js/blocs2.js` | Blocs V0.2 (modèle : boîte à outils Galaxia de l'éditeur blocs) : dessin à l'écran, compteurs d'appuis, gestes, inclinaison, servomoteurs, buzzer, Neopixel, ultrasons, DHT, modules Grove simples, Wi-Fi, HTTP, conversion d'échelle |
 | `js/boite.js` | Boîte à outils (catégories) |
 | `js/simulateur.js` | Simulation : écran 160 × 128 dessiné au double (console, graphique ou dessin), LED, boutons A/B, touches N/S/E/O, capteurs, son, radio, broches |
 | `js/serie.js` | Web Serial : connexion, console, téléversement dans `code.py` par REPL brut |
@@ -38,12 +38,12 @@ accelerometer, compass, sound, radio, temperature, display`. Exemples : `led.set
 `radio.receive()`, `display.plot.add_point(v)`. Les broches passent par `machine` (`machine.Pin.P0`, etc.).
 L'éditeur officiel écrit le programme dans **code.py** par Web Serial : c'est aussi ce que fait EasyBloc.
 
-## Blocs V0.2 (d'après Vittascience, 28/11/2026)
+## Blocs V0.2 (d'après l'éditeur blocs, 28/11/2026)
 
-Repris de la boîte à outils Galaxia de fr.vittascience.com (blocs relevés, générateurs réécrits pour EasyBloc) :
+Repris de la boîte à outils Galaxia de l'éditeur blocs (blocs relevés, générateurs réécrits pour EasyBloc) :
 `display.raw.Text(x, y, texte, 0xRRGGBB).show(True)`, `display.raw.Rect(...)`, `led.set_red(v)`, `button_a.get_presses()`,
 `touch_n.get_touches()`, `accelerometer.current_gesture()`, `compass.calibrate()`. Écran : 160 × 128 pixels (valeur
-utilisée par le simulateur de Vittascience). Les modules externes utilisent les modules MicroPython standard
+utilisée par le simulateur de l'éditeur blocs). Les modules externes utilisent les modules MicroPython standard
 (`machine`, `neopixel`, `dht`, `network`, `urequests`).
 
 Non repris, car il faut copier des pilotes sur la carte : écrans LCD/OLED Grove, LED chaînables, afficheur 4 chiffres,

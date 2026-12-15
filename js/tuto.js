@@ -213,7 +213,7 @@ const ETAPES_TRANSFERT = [
     {
         titre: '1. Brancher la carte',
         texte: 'Reliez la Galaxia à l\'ordinateur avec son câble USB. Fermez les autres logiciels qui pourraient utiliser ' +
-            'la carte (play.thingz.co, Vittascience…) : un seul logiciel à la fois peut lui parler.',
+            'la carte (play.thingz.co, éditeur blocs…) : un seul logiciel à la fois peut lui parler.',
     },
     {
         titre: '2. Connecter',
