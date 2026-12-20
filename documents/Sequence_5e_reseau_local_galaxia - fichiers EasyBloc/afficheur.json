@@ -1,0 +1,74 @@
+{
+ "application": "EasyBloc Galaxia",
+ "version": 1,
+ "nom": "afficheur",
+ "montage": null,
+ "reseau": null,
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "g_au_demarrage",
+    "x": 30,
+    "y": 30,
+    "inputs": {
+     "DO": {
+      "block": {
+       "type": "g_wifi_connecter",
+       "inputs": {
+        "SSID": {
+         "block": {
+          "type": "text",
+          "fields": {
+           "TEXT": "Labo-Techno"
+          }
+         }
+        },
+        "MDP": {
+         "block": {
+          "type": "text",
+          "fields": {
+           "TEXT": "mot de passe"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   {
+    "type": "g_toujours",
+    "x": 30,
+    "y": 170
+   },
+   {
+    "type": "g_reseau_recu",
+    "x": 30,
+    "y": 290,
+    "inputs": {
+     "DO": {
+      "block": {
+       "type": "g_afficher_texte_valeur",
+       "inputs": {
+        "TEXTE": {
+         "block": {
+          "type": "text",
+          "fields": {
+           "TEXT": "Température :"
+          }
+         }
+        },
+        "VALEUR": {
+         "block": {
+          "type": "g_reseau_message"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

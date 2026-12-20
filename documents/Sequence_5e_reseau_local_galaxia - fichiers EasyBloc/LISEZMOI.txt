@@ -1,0 +1,28 @@
+Séquence 5e « Composants et topologie d'un réseau local » - fichiers EasyBloc Galaxia
+==================================================================================
+
+Ouvrir un fichier .json : EasyBloc Galaxia, menu Fichier > Ouvrir un programme (.json).
+
+reseau-salle.json  (séances 3 et 4)
+  Plan de la vue Réseau (bouton « Réseau ») : PC professeur 192.168.1.20, PC élève 192.168.1.21,
+  Imprimante 192.168.1.30, Galaxia salle A 192.168.1.10, Galaxia salle B 192.168.1.11, Commutateur.
+  Programme vide : la séance se fait en mode Simulation de la vue Réseau.
+
+station.json  (séance 5, Carte 1 du multi-éditeur)
+  Envoie la température à 192.168.1.11 toutes les 5 secondes. Contient le plan, où Galaxia salle A est
+  associée à « Carte 1 » et Galaxia salle B à « Carte 2 ».
+
+afficheur.json  (séance 5, Carte 2 du multi-éditeur)
+  Affiche « Température : » suivi du message reçu.
+
+Séance 5 : menu Fichier > Multi-éditeur radio ; ouvrir station.json dans la Carte 1 et afficheur.json
+dans la Carte 2 ; lancer les deux simulations ; ouvrir la vue Réseau de la Carte 1 pour voir le paquet.
+Panne : arrêter les deux simulations ; dans la vue Réseau de la Carte 1 (mode Conception), donner à
+Galaxia salle B l'identifiant 192.168.1.12 ; relancer la Carte 2 puis la Carte 1. Le journal de la Carte 1
+indique alors que le message est perdu. (Modifié pendant que les cartes tournent, l'identifiant ne change
+pas : comme un vrai appareil, la carte garde l'adresse reçue à sa connexion.)
+
+station.py, afficheur.py
+  Code MicroPython produit par EasyBloc, pour essayer sur deux vraies cartes Galaxia (firmware
+  MicroPython, même réseau Wi-Fi). Adapter le nom et le mot de passe du Wi-Fi, et l'adresse IP de
+  l'afficheur (celle que lui donne la box : bloc « adresse IP de la carte »). Non essayé sur des cartes.

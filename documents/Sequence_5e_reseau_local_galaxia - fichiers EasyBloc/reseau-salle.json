@@ -1,0 +1,111 @@
+{
+ "application": "EasyBloc Galaxia",
+ "version": 1,
+ "nom": "reseau-salle",
+ "montage": null,
+ "reseau": {
+  "appareils": [
+   {
+    "id": "pcp",
+    "type": "pc",
+    "nom": "PC professeur",
+    "x": 60,
+    "y": 40,
+    "ip": "192.168.1.20",
+    "masque": "255.255.255.0",
+    "passerelle": ""
+   },
+   {
+    "id": "pce",
+    "type": "pc",
+    "nom": "PC élève",
+    "x": 60,
+    "y": 160,
+    "ip": "192.168.1.21",
+    "masque": "255.255.255.0",
+    "passerelle": ""
+   },
+   {
+    "id": "imp",
+    "type": "pc",
+    "nom": "Imprimante",
+    "x": 60,
+    "y": 280,
+    "ip": "192.168.1.30",
+    "masque": "255.255.255.0",
+    "passerelle": ""
+   },
+   {
+    "id": "sw",
+    "type": "switch",
+    "nom": "Commutateur",
+    "x": 300,
+    "y": 160
+   },
+   {
+    "id": "ga",
+    "type": "galaxia",
+    "nom": "Galaxia salle A",
+    "x": 540,
+    "y": 60,
+    "carte": "",
+    "ip": "192.168.1.10",
+    "masque": "255.255.255.0",
+    "passerelle": ""
+   },
+   {
+    "id": "gb",
+    "type": "galaxia",
+    "nom": "Galaxia salle B",
+    "x": 540,
+    "y": 260,
+    "carte": "",
+    "ip": "192.168.1.11",
+    "masque": "255.255.255.0",
+    "passerelle": ""
+   }
+  ],
+  "liens": [
+   {
+    "id": "l1",
+    "a": "pcp",
+    "b": "sw"
+   },
+   {
+    "id": "l2",
+    "a": "pce",
+    "b": "sw"
+   },
+   {
+    "id": "l3",
+    "a": "imp",
+    "b": "sw"
+   },
+   {
+    "id": "l4",
+    "a": "ga",
+    "b": "sw"
+   },
+   {
+    "id": "l5",
+    "a": "gb",
+    "b": "sw"
+   }
+  ]
+ },
+ "blocks": {
+  "languageVersion": 0,
+  "blocks": [
+   {
+    "type": "g_au_demarrage",
+    "x": 30,
+    "y": 30
+   },
+   {
+    "type": "g_toujours",
+    "x": 30,
+    "y": 150
+   }
+  ]
+ }
+}
