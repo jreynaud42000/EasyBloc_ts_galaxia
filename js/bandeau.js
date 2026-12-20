@@ -9,6 +9,30 @@
 const $ = id => document.getElementById(id);
 const racine = document.documentElement;
 
+const affichageBlockly = $('blockly-version');
+if (affichageBlockly && window.Blockly && Blockly.VERSION) {
+    const version = Blockly.VERSION;
+    affichageBlockly.textContent = ' · Blockly ' + version;
+    affichageBlockly.hidden = false;
+    affichageBlockly.title = 'Version de Blockly chargée : ' + version;
+    fetch('https://registry.npmjs.org/blockly/latest', { cache: 'no-store' })
+        .then(reponse => {
+            if (!reponse.ok) throw new Error('HTTP ' + reponse.status);
+            return reponse.json();
+        })
+        .then(donnees => {
+            if (typeof donnees.version !== 'string') return;
+            const aJour = donnees.version === version;
+            affichageBlockly.classList.toggle('blockly-version-obsolete', !aJour);
+            affichageBlockly.title = aJour
+                ? 'Blockly ' + version + ' est à jour'
+                : 'Mise à jour disponible : Blockly ' + donnees.version + ' (version chargée : ' + version + ')';
+        })
+        .catch(() => {
+            affichageBlockly.title = 'Version de Blockly chargée : ' + version + ' ; dernière version indisponible';
+        });
+}
+
 // ---------- Affichage : theme et contraste ----------
 // #btn-theme et #btn-contraste (caches) basculent ; on ne les clique que si l'etat voulu differe.
 const themeClair = () => racine.dataset.theme === 'light';
