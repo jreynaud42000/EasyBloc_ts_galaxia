@@ -52,7 +52,7 @@ chargés par `<script>` dans un ordre précis (les modules ES sont signalés).
 | `js/reseau-vue.js` | Vue Réseau plein écran type Filius (§13) |
 | `aide/` | Une fiche HTML par bloc (`aide/<type>.html`), `style-aide.css`, pages `tuto-firmware.html`, `vue-reseau.html` et leurs images |
 | `outils/fiches/`, `outils/exercices/` | Fabrication des fiches et de `exercices.json` — **non livrés** aux utilisateurs |
-| `lib/` | Blockly 10.4.3 en **copie locale** (`blockly_compressed.js`, `blocks_compressed.js`, `python_compressed.js`, `javascript_compressed.js`, `msg/fr.js`, `media/`), police Inter (`lib/polices`) |
+| `lib/` | Blockly 13.5.1 en **copie locale** (+ `field_colour.js`, champ couleur séparé depuis la v11) (`blockly_compressed.js`, `blocks_compressed.js`, `python_compressed.js`, `javascript_compressed.js`, `msg/fr.js`, `media/`), police Inter (`lib/polices`) |
 | `app.py` + `profil_app.py` | Serveur local (§2) |
 | `app.spec`, `version_info.txt`, `icone.ico` | Exécutable Windows (§16) |
 | `lancer_projet.bat` | `python app.py` avec une fenêtre console |
@@ -123,7 +123,7 @@ display.plot.add_point(v); display.raw.Text(x, y, texte, 0xRRGGBB).show(True); d
 
 ## 4. Blockly : blocs, couleurs, boîte à outils
 
-- Blockly 10.4.3 local, rendu `thrasos`, police Inter, grille 20 avec aimantation, zoom molette, corbeille.
+- Blockly 13.5.1 local (champ couleur : `@blockly/field-colour`, à enregistrer par `registerFieldColour()` ; variables par `ws.getVariableMap()` ; classes CSS de la boîte à outils `blocklyToolbox…`), rendu `thrasos`, police Inter, grille 20 avec aimantation, zoom molette, corbeille.
 - Couleurs (`window.EB_COULEURS`) : programme `#E8590C`, affichage `#E03131`, boutons et touches `#495057`, capteurs
   `#9C8F1E`, son `#622D86`, radio `#1864AB`, temps `#1098AD`, broches `#5C6770`, plus modules, Grove `#2B8A3E`, réseau.
 - Catégories (`js/boite.js`, objet `{kind:'categoryToolbox', contents:[...]}`, sous-catégories et étiquettes

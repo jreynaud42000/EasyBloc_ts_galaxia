@@ -9,10 +9,49 @@
 'use strict';
 
 (function () {
+  // Champ couleur (field_colour) : retiré du cœur de Blockly en v11, fourni par lib/blockly/field_colour.js
+  // (@blockly/field-colour). Enregistré ici, avant toute définition de bloc qui l'utilise.
+  if (typeof window.registerFieldColour === 'function' && !Blockly.registry.hasItem(Blockly.registry.Type.FIELD, 'field_colour')) {
+    window.registerFieldColour();
+    // Palette d'origine (70 couleurs, 7 colonnes), noms en français : infobulles et lecteurs d'écran.
+    const PALETTE = {
+      '#ffffff': 'Blanc', '#cccccc': 'Gris clair', '#c0c0c0': 'Argent', '#999999': 'Gris', '#666666': 'Gris foncé',
+      '#333333': 'Anthracite', '#000000': 'Noir',
+      '#ffcccc': 'Rouge pâle', '#ff6666': 'Rouge clair', '#ff0000': 'Rouge', '#cc0000': 'Rouge foncé',
+      '#990000': 'Rouge très foncé', '#660000': 'Bordeaux', '#330000': 'Rouge presque noir',
+      '#ffcc99': 'Pêche', '#ff9966': 'Orange clair', '#ff9900': 'Orange', '#ff6600': 'Orange vif',
+      '#cc6600': 'Orange foncé', '#993300': 'Rouille', '#663300': 'Brun',
+      '#ffff99': 'Jaune clair', '#ffff66': 'Jaune pâle', '#ffcc66': 'Or clair', '#ffcc33': 'Or',
+      '#cc9933': 'Ocre', '#996633': 'Brun clair', '#663333': 'Brun foncé',
+      '#ffffcc': 'Crème', '#ffff33': 'Jaune vif', '#ffff00': 'Jaune', '#ffcc00': 'Ambre',
+      '#999900': 'Olive', '#666600': 'Olive foncé', '#333300': 'Olive presque noir',
+      '#99ff99': 'Vert clair', '#66ff99': 'Menthe', '#33ff33': 'Vert vif', '#33cc00': 'Vert',
+      '#009900': 'Vert foncé', '#006600': 'Vert très foncé', '#003300': 'Vert presque noir',
+      '#99ffff': 'Cyan pâle', '#33ffff': 'Cyan vif', '#66cccc': 'Sarcelle clair', '#00cccc': 'Turquoise',
+      '#339999': 'Sarcelle', '#336666': 'Sarcelle foncé', '#003333': 'Sarcelle presque noir',
+      '#ccffff': 'Bleu d\'eau pâle', '#66ffff': 'Cyan clair', '#33ccff': 'Bleu ciel', '#3366ff': 'Bleu',
+      '#3333ff': 'Bleu vif', '#000099': 'Bleu foncé', '#000066': 'Bleu marine',
+      '#ccccff': 'Pervenche pâle', '#9999ff': 'Pervenche', '#6666cc': 'Bleu ardoise', '#6633ff': 'Violet',
+      '#6600cc': 'Pourpre', '#333399': 'Indigo', '#330099': 'Indigo foncé',
+      '#ffccff': 'Magenta pâle', '#ff99ff': 'Magenta clair', '#cc66cc': 'Orchidée', '#cc33cc': 'Magenta',
+      '#993399': 'Magenta foncé', '#663366': 'Prune', '#330033': 'Violet presque noir'
+    };
+    const FC = window.FieldColour;
+    if (FC && Blockly.fieldRegistry) {
+      class FieldCouleurFr extends FC {
+        static fromJson(o) {
+          return new FieldCouleurFr(o.colour, undefined,
+            Object.assign({ colourOptions: Object.keys(PALETTE), colourTitles: Object.values(PALETTE) }, o));
+        }
+      }
+      Blockly.fieldRegistry.unregister('field_colour');
+      Blockly.fieldRegistry.register('field_colour', FieldCouleurFr);
+    }
+  }
   const P = Blockly.Python;
   const J = Blockly.JavaScript;
 
-  // Priorités d'opérateurs (valeurs de Blockly 10 ; recopiées pour ne pas dépendre
+  // Priorités d'opérateurs (valeurs identiques en Blockly 10 et 13 ; recopiées pour ne pas dépendre
   // des propriétés ORDER_* dépréciées).
   const PO = { ATOMIC: 0, CALL: 2.2, MULT: 5, ADD: 6, REL: 11, AND: 13, NONE: 99 };
   const JO = { ATOMIC: 0, CALL: 2, AWAIT: 4.8, MULT: 5.1, ADD: 6.2, AND: 13, NONE: 99 };
@@ -266,7 +305,9 @@
     return gen.statementToCode(bloc, 'DO') || gen.INDENT + (gen === P ? 'pass' : '') + '\n';
   }
   function globalesPython(ws) {
-    const noms = ws.getAllVariables().map(v => P.nameDB_.getName(v.getId(), Blockly.Names.NameType.VARIABLE));
+    // Blockly 13 : les variables passent par la carte des variables (ws.getAllVariables a disparu).
+    const vars = ws.getVariableMap ? ws.getVariableMap().getAllVariables() : ws.getAllVariables();
+    const noms = vars.map(v => P.nameDB_.getName(v.getId(), Blockly.Names.NameType.VARIABLE));
     return noms.length ? P.INDENT + 'global ' + noms.join(', ') + '\n' : '';
   }
   const desindenter = (code, indent) => code.split('\n').map(l => l.startsWith(indent) ? l.slice(indent.length) : l).join('\n');

@@ -1,0 +1,2 @@
+Blockly 13.5.1 (npm blockly@13.5.1)
+Champ couleur : @blockly/field-colour 13.5.1 (field_colour.js, dist/index.js du paquet)

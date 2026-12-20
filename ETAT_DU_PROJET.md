@@ -26,7 +26,7 @@
 | `js/serie.js` | Web Serial : connexion, console, téléversement dans `code.py` par REPL brut |
 | `js/app.js` | Espace de travail, liaisons bandeau ↔ Galaxia : menus, fichiers (.json, .py, capture .png), panneaux, console, simulation, téléversement |
 | `app.py` / `lancer_projet.bat` | Serveur local sans cache, port 8031 |
-| `lib/` | Blockly 10.4.3 (copie locale, plus `javascript_compressed.js`), police Inter |
+| `lib/` | Blockly 13.5.1 (copie locale, plus `javascript_compressed.js` et le champ couleur `field_colour.js`), police Inter |
 
 ## Origine de l'API
 
@@ -241,6 +241,32 @@ blocs standard rédigés ici, corrections) ; `fiches-standard.txt` contient 32 f
 la micro:bit (exemples traduits en blocs Galaxia par les aides de `fiches-entete.js`). Puis :
 `python outils/fiches/assembler.py`, `python outils/fiches/serveur-fiches.py 8042`, ouvrir http://localhost:8042, charger
 `outils/fiches/fiches-data.js` et `outils/fiches/generer-fiches.js` dans la page, et lancer `await genererFiches()`.
+
+## Passage à Blockly 13.5.1 (20/12/2026)
+
+`lib/blockly` : Blockly 13.5.1 (paquet npm `blockly@13.5.1`, version notée dans `lib/blockly/VERSION.txt`) à la
+place de la 10.4.3 (toujours dans l'historique git). Adaptations :
+- **champ couleur** : `field_colour` a quitté le cœur de Blockly en v11 ; il vient de `lib/blockly/field_colour.js`
+  (`@blockly/field-colour` 13.5.1, chargé après les générateurs). `js/blocs.js` l'enregistre, puis le remplace par une
+  sous-classe qui donne aux 70 couleurs de la palette des noms français (infobulles, lecteurs d'écran) ;
+- **variables** : `workspace.getAllVariables()` n'existe plus → `workspace.getVariableMap().getAllVariables()`,
+  `v.getName()` / `v.getType()` (`js/blocs.js` : `global` des fonctions d'événement ; `js/bandeau.js` : recherche) ;
+- **classes CSS de la boîte à outils** renommées (`css/interface.css`, `js/bandeau.js`, `js/tuto.js`) :
+  `blocklyToolboxDiv` → `blocklyToolbox`, `blocklyToolboxContents` → `blocklyToolboxCategoryGroup`, conteneur
+  `blocklyToolboxCategory` → `blocklyToolboxCategoryContainer`, ligne `blocklyTreeRow` → `blocklyToolboxCategory`,
+  `blocklyTreeLabel` → `blocklyToolboxCategoryLabel`, `blocklyTreeIcon(Open|Closed)` → `blocklyToolboxCategoryIcon(…)`,
+  `blocklyTreeSelected` → `blocklyToolboxSelected`. Sans ce renommage, la recherche de blocs et le style des
+  catégories disparaissaient sans message d'erreur.
+- Inchangé et contrôlé : alias `Blockly.Python` / `Blockly.JavaScript` (toujours posés par les scripts compressés),
+  `forBlock`, priorités d'opérateurs (valeurs identiques), rendu `thrasos`, thèmes, menus contextuels, sérialisation.
+
+Vérifié le 20/12/2026 (navigateur intégré) : les 197 blocs produisent un Python, un code de simulation et des pilotes
+**identiques** à ceux de la 10.4.3 (seules deux traductions de Blockly changent : `lists_split`, info-bulle de
+`controls_for`) ; les 47 programmes des exercices (solutions et départs) se génèrent sans erreur ; 18 catégories
+s'ouvrent ; palette de couleurs ; simulation (LED) ; clic droit et « Expliquer ce bloc » ; recherche ; vue montage,
+alerte de conflit, câblage automatique et annulation ; validation automatique d'un exercice ; aucune erreur en console.
+Non vérifié : navigation au clavier de la v13 combinée aux raccourcis de l'application, visites guidées pas à pas,
+multi-éditeur, vue Réseau. **L'exécutable `dist/EasyBlocGalaxia_V0.9` contient encore la 10.4.3 : le reconstruire.**
 
 ## Vérifié (navigateur intégré, sans carte)
 

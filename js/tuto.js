@@ -23,8 +23,8 @@ function ouvrir(btnId) { const b = bouton(btnId); if (b && b.classList.contains(
 
 // Ligne de la boite a outils (colonne de categories) portant ce nom.
 function categorie(nom) {
-    for (const e of document.querySelectorAll('.blocklyToolboxCategory')) {
-        const lib = $('.blocklyTreeLabel', e);
+    for (const e of document.querySelectorAll('.blocklyToolboxCategoryContainer')) {
+        const lib = $('.blocklyToolboxCategoryLabel', e);
         // En anglais (langue.js), le libelle affiche est traduit : on compare aux deux
         if (lib && (lib.textContent.trim() === nom || lib.textContent.trim() === trad(nom))) return e;
     }
@@ -73,7 +73,7 @@ const ETAPES_GENERAL = [
         texte: 'Les blocs sont rangés par catégories dans cette colonne : Affichage, Boutons et touches, Capteurs, Son, ' +
             'Radio… Cliquer sur une catégorie ouvre la liste de ses blocs. Les blocs se prennent avec la souris et se ' +
             'déposent dans la grande zone de droite.',
-        cible: () => $('.blocklyToolboxDiv'),
+        cible: () => $('.blocklyToolbox'),
         consigne: 'Cliquez sur « Affichage » pour voir ses blocs.',
         attendre: () => {
             const boite = window.workspace && window.workspace.getToolbox && window.workspace.getToolbox();
@@ -439,7 +439,7 @@ function aller(i) {
     setTimeout(() => {
         const c = cibleDe(etape);
         // Idem pour une ligne de la colonne de categories (« IA » est en bas : avec les extensions, elle sortait de l'ecran).
-        if (c && c.closest && (c.closest('#ia-panneau') || c.closest('.blocklyToolboxDiv'))) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (c && c.closest && (c.closest('#ia-panneau') || c.closest('.blocklyToolbox'))) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         if (indice === i) appliquerDecor(etape);
         placer();
     }, 150);

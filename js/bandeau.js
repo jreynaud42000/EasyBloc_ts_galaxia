@@ -482,9 +482,9 @@ if (lancer) {
 // La puce a EXACTEMENT la couleur des blocs de sa categorie (table PALETTE_CATEGORIES, un.js) ; une sous-categorie
 // prend la couleur de sa categorie principale.
 function colorerPuces() {
-    document.querySelectorAll('.blocklyToolboxCategory .blocklyTreeRow').forEach(ligne => {
+    document.querySelectorAll('.blocklyToolboxCategoryContainer .blocklyToolboxCategory').forEach(ligne => {
         // Colonne de 160 px : « Entrees/Sorties » passe a la ligne apres la barre oblique, pas au milieu d'un mot.
-        const nom = ligne.querySelector('.blocklyTreeLabel');
+        const nom = ligne.querySelector('.blocklyToolboxCategoryLabel');
         if (nom && nom.textContent.includes('/') && !nom.textContent.includes('/​')) nom.textContent = nom.textContent.replace(/\//g, '/​');
         const base = getComputedStyle(ligne).borderLeftColor;
         if (!base || ligne.dataset.puceBase === base) return;
@@ -493,7 +493,7 @@ function colorerPuces() {
     });
 }
 colorerPuces();
-const boiteOutils = document.querySelector('.blocklyToolboxDiv');
+const boiteOutils = document.querySelector('.blocklyToolbox');
 if (boiteOutils) {
     // La boite a outils est reconstruite (panneau administrateur, changement de langue...) : on recolore.
     new MutationObserver(colorerPuces).observe(boiteOutils, { childList: true, subtree: true });
@@ -501,11 +501,11 @@ if (boiteOutils) {
 // Categorie parente (Radio, Grove, Cartes d'extension, Robots) d'une sous-categorie ouverte : classe contient-actif
 // (lisere et texte blanc, voir index.html), comme la version Arduino R4.
 function marquerParentActif() {
-    document.querySelectorAll('.blocklyTreeRow.contient-actif').forEach(l => l.classList.remove('contient-actif'));
+    document.querySelectorAll('.blocklyToolboxCategory.contient-actif').forEach(l => l.classList.remove('contient-actif'));
     const boite = window.workspace && window.workspace.getToolbox && window.workspace.getToolbox();
     const choix = boite && boite.getSelectedItem && boite.getSelectedItem();
     const parent = choix && choix.getParent && choix.getParent();
-    const ligne = parent && parent.getDiv && parent.getDiv() && parent.getDiv().querySelector('.blocklyTreeRow');
+    const ligne = parent && parent.getDiv && parent.getDiv() && parent.getDiv().querySelector('.blocklyToolboxCategory');
     if (ligne) ligne.classList.add('contient-actif');
 }
 if (window.workspace && window.Blockly) {
@@ -572,7 +572,10 @@ function blocsDynamiques() {
         let defs = [];
         try { defs = Blockly.utils.toolbox.convertFlyoutDefToJsonArray(generateur(ws)); } catch (erreur) { return; }
         const scratch = new Blockly.Workspace();
-        try { ws.getAllVariables().forEach(v => scratch.createVariable(v.name, v.type, v.getId())); } catch (erreur) { /* variables absentes : texte de repli */ }
+        try {   // Blockly 13 : carte des variables, getName() / getType() (plus de ws.getAllVariables ni v.name)
+            const carte = ws.getVariableMap(), carteScratch = scratch.getVariableMap();
+            carte.getAllVariables().forEach(v => carteScratch.createVariable(v.getName(), v.getType(), v.getId()));
+        } catch (erreur) { /* variables absentes : texte de repli */ }
         for (const def of defs) {
             let texte = '';
             if (String(def.kind).toUpperCase() === 'BUTTON') {
@@ -640,7 +643,7 @@ const champRecherche = zoneRecherche.querySelector('input');
 const boutonEffacer = zoneRecherche.querySelector('button');
 
 function installerRecherche() {
-    const boite = document.querySelector('.blocklyToolboxDiv');
+    const boite = document.querySelector('.blocklyToolbox');
     if (!boite) return;
     if (zoneRecherche.parentElement !== boite) boite.insertBefore(zoneRecherche, boite.firstChild);
 }
@@ -672,7 +675,7 @@ champRecherche.addEventListener('keydown', e => {
 boutonEffacer.addEventListener('click', () => { effacerRecherche(); champRecherche.focus(); });
 // Choisir une categorie vide la recherche (le tiroir montre alors cette categorie).
 document.addEventListener('click', e => {
-    if (e.target.closest && e.target.closest('.blocklyToolboxCategory')) {
+    if (e.target.closest && e.target.closest('.blocklyToolboxCategoryContainer')) {
         if (champRecherche.value) { champRecherche.value = ''; zoneRecherche.classList.remove('remplie'); }
         const toolbox = window.workspace && window.workspace.getToolbox && window.workspace.getToolbox();
         const tiroir = toolbox && toolbox.getFlyout && toolbox.getFlyout();
@@ -682,7 +685,7 @@ document.addEventListener('click', e => {
 
 installerRecherche();
 {
-    const boite = document.querySelector('.blocklyToolboxDiv');
+    const boite = document.querySelector('.blocklyToolbox');
     // La boite a outils est reconstruite (panneau administrateur) : la zone de recherche doit rester en tete.
     if (boite) new MutationObserver(installerRecherche).observe(boite, { childList: true });
 }
